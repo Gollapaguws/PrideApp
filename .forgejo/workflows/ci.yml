@@ -1,4 +1,5 @@
 name: CI
+
 on:
   push:
     branches: [main]
@@ -7,8 +8,25 @@ on:
 jobs:
   check:
     runs-on: docker
+    env:
+      # The build must not need a live database.
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci?schema=public
+      NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - name: Show environment
+      - name: Check out
         run: |
-          echo "Runner OK on $(uname -srm)"
+          git clone --depth 1 --branch "${GITHUB_REF_NAME:-main}" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+      - name: Show versions
+        run: |
           node --version
+          npm --version
+      - name: Install
+        run: npm ci
+      - name: Generate client
+        run: npx prisma generate
+      - name: Validate schema
+        run: npx prisma validate
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build

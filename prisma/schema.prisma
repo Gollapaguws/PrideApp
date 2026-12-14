@@ -1,0 +1,458 @@
+// WorldPride Cape Town 2028 - database schema (M0)
+// This is a discussion proposal, not a live service.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ORGANISER
+  VENDOR
+  ADMIN
+}
+
+// Trust label shown on every listing. Only an admin action may move it.
+enum TrustStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED_OWNED
+  VERIFIED_FRIENDLY
+  COMMUNITY_SUPPORTER
+  REJECTED
+  SUSPENDED
+}
+
+enum OwnershipKind {
+  QUEER_OWNED
+  ALLIED
+  UNKNOWN
+}
+
+enum VerificationKind {
+  OWNERSHIP
+  CONDUCT
+  LICENCE
+  IDENTITY
+  EMERGENCY_NUMBER
+}
+
+enum VerificationOutcome {
+  PENDING
+  PASSED
+  FAILED
+}
+
+enum EventTicketMode {
+  FREE
+  EXTERNAL
+  INTERNAL
+}
+
+enum RelationshipKind {
+  FRIEND
+  BLOCK
+  FOLLOW
+}
+
+enum SosContactKind {
+  POLICE
+  AMBULANCE
+  FIRE
+  CRISIS
+  LEGAL
+  CONSULAR
+  OTHER
+}
+
+enum ReportState {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  phone         String?
+  locale        String    @default("en")
+  homeCountry   String?
+  role          Role      @default(USER)
+  ageVerifiedAt DateTime?
+  status        String    @default("active")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  sessions        Session[]
+  profile         Profile?
+  groupMembers    GroupMember[]
+  trustedContacts TrustedContact[]
+  consents        Consent[]
+  listings        Listing[]        @relation("ListingOwner")
+  listingsAdded   Listing[]        @relation("ListingSubmitter")
+  events          Event[]          @relation("EventOrganiser")
+  tickets         EventTicket[]
+  bookings        Booking[]
+  reportsMade     Report[]         @relation("ReportReporter")
+  outRelationships Relationship[]  @relation("RelationshipFrom")
+  inRelationships  Relationship[]  @relation("RelationshipTo")
+
+  @@index([homeCountry])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  displayName String
+  bio         String?
+  avatarUrl   String?
+  visibility  String   @default("members")
+  datingOptIn Boolean  @default(false)
+  adultOptIn  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Country {
+  code     String  @id
+  name     String
+  flag     String?
+  isActive Boolean @default(true)
+
+  groups Group[]
+}
+
+model Group {
+  id              String   @id @default(cuid())
+  countryCode     String
+  name            String
+  slug            String   @unique
+  description     String?
+  memberCount     Int      @default(0)
+  moderationState String   @default("open")
+  createdAt       DateTime @default(now())
+
+  country Country       @relation(fields: [countryCode], references: [code])
+  members GroupMember[]
+
+  @@index([countryCode])
+}
+
+model GroupMember {
+  id       String   @id @default(cuid())
+  groupId  String
+  userId   String
+  role     String   @default("member")
+  joinedAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+model TrustedContact {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  phone       String?
+  email       String?
+  notifyScope String   @default("sos")
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// The 13 directory categories.
+model Category {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  name      String
+  icon      String?
+  group     String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  listings Listing[]
+}
+
+model Listing {
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  name          String
+  categoryId    String
+  description   String?
+  address       String?
+  lat           Float?
+  lng           Float?
+  phone         String?
+  website       String?
+  priceBand     String?
+  accessibility String?
+  languages     String[]    @default([])
+  ownerUserId   String?
+  submittedById String?
+  trustStatus   TrustStatus @default(UNVERIFIED)
+  // Health listings must never look sponsored.
+  sponsorship   Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  deletedAt     DateTime?
+
+  category     Category       @relation(fields: [categoryId], references: [id])
+  owner        User?          @relation("ListingOwner", fields: [ownerUserId], references: [id])
+  submittedBy  User?          @relation("ListingSubmitter", fields: [submittedById], references: [id])
+  verifications Verification[]
+  plans        ListingPlan[]
+  ownership    OwnershipRecord?
+  events       Event[]
+  bookings     Booking[]
+
+  @@index([categoryId, trustStatus])
+  @@index([lat, lng])
+}
+
+// Append-only. Corrections are new rows.
+model Verification {
+  id         String              @id @default(cuid())
+  listingId  String
+  kind       VerificationKind
+  evidenceUrl String?
+  reference  String?
+  checkedById String?
+  checkedAt  DateTime?
+  validUntil DateTime?
+  outcome    VerificationOutcome @default(PENDING)
+  notes      String?
+  createdAt  DateTime            @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, kind])
+}
+
+// Spends and ownership are separate from the trust label.
+model OwnershipRecord {
+  id           String        @id @default(cuid())
+  listingId    String        @unique
+  ownershipKind OwnershipKind @default(UNKNOWN)
+  evidenceUrl  String?
+  verifiedAt   DateTime?
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Plan {
+  code        String  @id
+  name        String
+  priceZar    Int
+  period      String  @default("year")
+  description String?
+  isActive    Boolean @default(true)
+
+  listingPlans ListingPlan[]
+}
+
+model ListingPlan {
+  id         String    @id @default(cuid())
+  listingId  String
+  planCode   String
+  startsAt   DateTime  @default(now())
+  endsAt     DateTime?
+  waived     Boolean   @default(false)
+  invoiceRef String?
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  plan    Plan    @relation(fields: [planCode], references: [code])
+
+  @@index([listingId])
+}
+
+model Event {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  title            String
+  listingId        String?
+  organiserUserId  String?
+  startsAt         DateTime
+  endsAt           DateTime?
+  venue            String?
+  lat              Float?
+  lng              Float?
+  ticketMode       EventTicketMode @default(FREE)
+  capacity         Int?
+  status           String          @default("draft")
+  createdAt        DateTime        @default(now())
+
+  listing   Listing?      @relation(fields: [listingId], references: [id])
+  organiser User?         @relation("EventOrganiser", fields: [organiserUserId], references: [id])
+  tickets   EventTicket[]
+
+  @@index([startsAt])
+}
+
+model EventTicket {
+  id         String    @id @default(cuid())
+  eventId    String
+  userId     String
+  code       String    @unique
+  status     String    @default("issued")
+  issuedAt   DateTime  @default(now())
+  checkedInAt DateTime?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+// Pilot only: bookings link out to the vendor. No money moves here.
+model Booking {
+  id          String   @id @default(cuid())
+  userId      String
+  listingId   String
+  externalUrl String?
+  note        String?
+  status      String   @default("referred")
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id])
+
+  @@index([userId])
+}
+
+model SosContact {
+  id         String         @id @default(cuid())
+  region     String
+  country    String
+  label      String
+  number     String
+  kind       SosContactKind
+  verifiedAt DateTime?
+  verifiedBy String?
+  source     String?
+  needsRecheck Boolean      @default(false)
+  isActive   Boolean        @default(true)
+
+  events SosEvent[]
+
+  @@index([region, isActive])
+}
+
+model SosEvent {
+  id         String    @id @default(cuid())
+  userId     String?
+  lat        Float?
+  lng        Float?
+  accuracy   Float?
+  occurredAt DateTime  @default(now())
+  action     String
+  contactId  String?
+
+  contact SosContact? @relation(fields: [contactId], references: [id])
+
+  @@index([occurredAt])
+}
+
+model Relationship {
+  id         String           @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  kind       RelationshipKind
+  state      String           @default("active")
+  createdAt  DateTime         @default(now())
+
+  from User @relation("RelationshipFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to   User @relation("RelationshipTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId, kind])
+}
+
+model Report {
+  id         String      @id @default(cuid())
+  reporterId String?
+  targetType String
+  targetId   String
+  reason     String
+  detail     String?
+  state      ReportState @default(OPEN)
+  handledBy  String?
+  createdAt  DateTime    @default(now())
+
+  reporter User? @relation("ReportReporter", fields: [reporterId], references: [id])
+
+  @@index([state])
+}
+
+model ModerationLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  reason     String?
+  createdAt  DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
+
+model Consent {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      String
+  version   String
+  grantedAt DateTime?
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The 14-day Pride Pass must never charge the user automatically.
+model Pass {
+  id          String    @id @default(cuid())
+  userId      String
+  kind        String    @default("international-pride")
+  startsAt    DateTime  @default(now())
+  endsAt      DateTime
+  autoConvert Boolean   @default(false)
+  cardRequired Boolean  @default(false)
+
+  @@index([userId])
+}

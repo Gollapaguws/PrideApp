@@ -1,0 +1,82 @@
+/**
+ * Seed for M0: the 13 directory categories, the plans and a few countries.
+ * Prices live in the database, not in the code. Run with: npm run db:seed
+ */
+const { PrismaClient } = require("@prisma/client");
+
+const prisma = new PrismaClient();
+
+// The 13 categories from the proposal deck, in deck order.
+const categories = [
+  { slug: "travel-transport", name: "Travel & Transport", group: "Travel & Stay", icon: "plane", sortOrder: 1 },
+  { slug: "accommodation", name: "Accommodation", group: "Travel & Stay", icon: "bed", sortOrder: 2 },
+  { slug: "health-wellness", name: "Health, Clinics & Wellness", group: "Care & Experiences", icon: "heart-pulse", sortOrder: 3 },
+  { slug: "events-entertainment", name: "Queer Events & Entertainment", group: "Care & Experiences", icon: "sparkles", sortOrder: 4 },
+  { slug: "tours-experiences", name: "Tours, Guides & Experiences", group: "Care & Experiences", icon: "map", sortOrder: 5 },
+  { slug: "food-drink", name: "Food, Drink & Hospitality", group: "Local Economy", icon: "utensils", sortOrder: 6 },
+  { slug: "shopping-business", name: "Shopping & Queer Businesses", group: "Local Economy", icon: "shopping-bag", sortOrder: 7 },
+  { slug: "connect-dating", name: "Connect, Dating & Community", group: "Community & Safety", icon: "users", sortOrder: 8 },
+  { slug: "safety-legal", name: "Safety, Legal & Visitor Assistance", group: "Community & Safety", icon: "shield", sortOrder: 9 },
+  { slug: "organisations-advocacy", name: "LGBTQ+ Organisations & Advocacy", group: "Community & Safety", icon: "flag", sortOrder: 10 },
+  { slug: "vendors-suppliers", name: "Vendors, Suppliers & Partnerships", group: "Infrastructure", icon: "briefcase", sortOrder: 11 },
+  { slug: "bookings-wallet", name: "Bookings, Tickets & Wallet", group: "Infrastructure", icon: "ticket", sortOrder: 12 },
+  { slug: "verification-trust", name: "Verification & Trust", group: "Infrastructure", icon: "badge-check", sortOrder: 13 },
+];
+
+// Vendor tiers and the membership cap from the proposal. All in ZAR.
+const plans = [
+  { code: "free-ngo", name: "NGO & emergency listing", priceZar: 0, period: "year", description: "Free for NGOs and essential health or emergency listings." },
+  { code: "small-queer-owned", name: "Small LGBTQ+-owned business", priceZar: 200, period: "year", description: "R200 a year. First year may be waived." },
+  { code: "verified-friendly", name: "Verified LGBTQ+-friendly business", priceZar: 300, period: "year", description: "R300 a year." },
+  { code: "commercial-partner", name: "Hotel, operator or commercial partner", priceZar: 500, period: "year", description: "R500 a year." },
+  { code: "pride-plus", name: "Pride+ membership", priceZar: 200, period: "year", description: "Capped at R200 a year. Emergency help is never paywalled." },
+];
+
+const countries = [
+  { code: "ZA", name: "South Africa", flag: "🇿🇦" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+  { code: "US", name: "United States", flag: "🇺🇸" },
+];
+
+async function main() {
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { slug: category.slug },
+      update: category,
+      create: category,
+    });
+  }
+
+  for (const plan of plans) {
+    await prisma.plan.upsert({
+      where: { code: plan.code },
+      update: plan,
+      create: plan,
+    });
+  }
+
+  for (const country of countries) {
+    await prisma.country.upsert({
+      where: { code: country.code },
+      update: country,
+      create: country,
+    });
+  }
+
+  const counts = {
+    categories: await prisma.category.count(),
+    plans: await prisma.plan.count(),
+    countries: await prisma.country.count(),
+  };
+  console.log("Seed done:", counts);
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
