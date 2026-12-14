@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased">
         <header className="sticky top-0 z-20 bg-[rgba(23,14,27,0.82)] backdrop-blur-[10px]">
           <div className="wrap">
-            <nav className="flex h-[68px] items-center gap-7 text-[15px]">
+            <nav className="flex h-[68px] items-center gap-3 text-[15px] sm:gap-7">
               <Link href="/" className="serif text-[22px] tracking-[0.2px]">
                 Glimmer<span className="text-[var(--pink)]">Trail</span>
               </Link>
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/signin" className="btn">
                 Sign in
               </Link>
-              <span className="chip hidden md:inline-flex">Proposal</span>
+              <span className="hidden md:inline-flex"><span className="chip">Proposal</span></span>
             </nav>
           </div>
           <div className="trail" aria-hidden="true" />
