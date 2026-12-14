@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,8 +14,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <header className="border-b border-black/10">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <span className="font-semibold tracking-tight">WorldPride Cape Town 2028</span>
-            <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
+            <Link href="/" className="font-semibold tracking-tight">
+              WorldPride Cape Town 2028
+            </Link>
+            <nav className="flex items-center gap-4 text-sm">
+              <Link href="/directory" className="underline-offset-4 hover:underline">
+                Directory
+              </Link>
+              <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
+            </nav>
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>

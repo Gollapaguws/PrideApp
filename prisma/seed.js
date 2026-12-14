@@ -3,6 +3,7 @@
  * Prices live in the database, not in the code. Run with: npm run db:seed
  */
 const { PrismaClient } = require("@prisma/client");
+const { buildListings } = require("./seed-listings");
 
 const prisma = new PrismaClient();
 
@@ -64,10 +65,26 @@ async function main() {
     });
   }
 
+  const categoriesBySlug = new Map(
+    (await prisma.category.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]),
+  );
+
+  for (const listing of buildListings()) {
+    const { categorySlug, ...rest } = listing;
+    const categoryId = categoriesBySlug.get(categorySlug);
+    if (!categoryId) throw new Error(`Unknown category in seed: ${categorySlug}`);
+    await prisma.listing.upsert({
+      where: { slug: listing.slug },
+      update: { ...rest, categoryId },
+      create: { ...rest, categoryId },
+    });
+  }
+
   const counts = {
     categories: await prisma.category.count(),
     plans: await prisma.plan.count(),
     countries: await prisma.country.count(),
+    listings: await prisma.listing.count(),
   };
   console.log("Seed done:", counts);
 }
