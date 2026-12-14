@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Contact = { id: string; name: string; number: string };
@@ -7,7 +8,7 @@ type Contact = { id: string; name: string; number: string };
 const LOCATION_KEY = "wp.sos.location";
 const CONTACTS_KEY = "wp.sos.contacts";
 
-function readContacts(): Contact[] {
+function readDeviceContacts(): Contact[] {
   try {
     const raw = window.localStorage.getItem(CONTACTS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
@@ -17,20 +18,28 @@ function readContacts(): Contact[] {
   }
 }
 
-export default function SosTools() {
+export default function SosTools({
+  signedIn,
+  initialContacts,
+}: {
+  signedIn: boolean;
+  initialContacts: Contact[];
+}) {
   const [ready, setReady] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [location, setLocation] = useState("");
   const [savedLocation, setSavedLocation] = useState("");
-  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [name, setName] = useState("");
   const [number, setNumber] = useState("");
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     setLocation(window.localStorage.getItem(LOCATION_KEY) ?? "");
     setSavedLocation(window.localStorage.getItem(LOCATION_KEY) ?? "");
-    setContacts(readContacts());
+    // Signed out: contacts live on this device. Signed in: they come from the database.
+    if (!signedIn) setContacts(readDeviceContacts());
     setReady(true);
 
     if ("serviceWorker" in navigator) {
@@ -39,7 +48,7 @@ export default function SosTools() {
         .then(() => setOfflineReady(true))
         .catch(() => setOfflineReady(false));
     }
-  }, []);
+  }, [signedIn]);
 
   function saveLocation(event: React.FormEvent) {
     event.preventDefault();
@@ -48,19 +57,54 @@ export default function SosTools() {
     setSavedLocation(value);
   }
 
-  function saveContacts(next: Contact[]) {
+  function saveDeviceContacts(next: Contact[]) {
     setContacts(next);
     window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(next));
   }
 
-  function addContact(event: React.FormEvent) {
+  async function addContact(event: React.FormEvent) {
     event.preventDefault();
     const cleanName = name.trim();
     const cleanNumber = number.trim();
     if (!cleanName || !cleanNumber) return;
-    saveContacts([...contacts, { id: crypto.randomUUID(), name: cleanName, number: cleanNumber }]);
+    setError("");
+
+    if (!signedIn) {
+      saveDeviceContacts([...contacts, { id: crypto.randomUUID(), name: cleanName, number: cleanNumber }]);
+      setName("");
+      setNumber("");
+      return;
+    }
+
+    const response = await fetch("/api/trusted-contacts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: cleanName, phone: cleanNumber }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setError(data.error ?? "The contact was not saved.");
+      return;
+    }
+    setContacts([...contacts, { id: data.id, name: data.name, number: data.phone ?? "" }]);
     setName("");
     setNumber("");
+  }
+
+  async function removeContact(contact: Contact) {
+    setError("");
+    if (!signedIn) {
+      saveDeviceContacts(contacts.filter((item) => item.id !== contact.id));
+      return;
+    }
+
+    const response = await fetch(`/api/trusted-contacts/${contact.id}`, { method: "DELETE" });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      setError(data.error ?? "The contact was not removed.");
+      return;
+    }
+    setContacts(contacts.filter((item) => item.id !== contact.id));
   }
 
   const message = [
@@ -112,9 +156,11 @@ export default function SosTools() {
           Trusted contacts
         </h2>
         <p className="max-w-2xl text-sm text-black/60">
-          People the operator or a friend can call. Stored on this device only. There is no account
-          yet, so nobody else can see them.
+          {signedIn
+            ? "Saved to your account, so they follow you to another device. Only you can see them."
+            : "Stored on this device only. Sign in to save them to an account and keep them on a new phone."}
         </p>
+
         <form onSubmit={addContact} className="flex flex-wrap gap-2">
           <label htmlFor="contact-name" className="sr-only">
             Contact name
@@ -141,6 +187,9 @@ export default function SosTools() {
             Add
           </button>
         </form>
+
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+
         {contacts.length > 0 ? (
           <ul className="space-y-2">
             {contacts.map((contact) => (
@@ -161,7 +210,7 @@ export default function SosTools() {
                   </a>
                   <button
                     type="button"
-                    onClick={() => saveContacts(contacts.filter((item) => item.id !== contact.id))}
+                    onClick={() => removeContact(contact)}
                     className="rounded-lg border border-black/10 px-3 py-1 text-sm text-black/60"
                   >
                     Remove
@@ -171,7 +220,14 @@ export default function SosTools() {
             ))}
           </ul>
         ) : ready ? (
-          <p className="text-sm text-black/50">No contacts yet.</p>
+          <p className="text-sm text-black/50">
+            No contacts yet.{" "}
+            {signedIn ? null : (
+              <Link href="/signin" className="underline">
+                Sign in
+              </Link>
+            )}
+          </p>
         ) : null}
       </section>
 

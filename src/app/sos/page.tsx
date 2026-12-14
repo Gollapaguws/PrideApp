@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/age-gate";
 import SosTools from "./sos-tools";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Emergency help | WorldPride Cape Town 2028",
+  title: "Emergency help | GlimmerTrail",
   description: "Cape Town emergency numbers, your location and your trusted contacts. Works offline.",
 };
 
@@ -16,6 +17,15 @@ function telHref(number: string) {
 }
 
 export default async function SosPage() {
+  const user = await getSessionUser();
+  const savedContacts = user
+    ? await prisma.trustedContact.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, name: true, phone: true },
+      })
+    : [];
+
   const contacts = await prisma.sosContact.findMany({
     where: { region: "Cape Town", country: "ZA", isActive: true },
     select: { id: true, label: true, number: true, kind: true, source: true, needsRecheck: true, verifiedAt: true },
@@ -75,7 +85,10 @@ export default async function SosPage() {
         ) : null}
       </section>
 
-      <SosTools />
+      <SosTools
+        signedIn={Boolean(user)}
+        initialContacts={savedContacts.map((c) => ({ id: c.id, name: c.name, number: c.phone ?? "" }))}
+      />
 
       <p className="max-w-2xl text-xs text-black/50">
         Emergency help is never paywalled. The app shows no adverts here and asks for no payment.

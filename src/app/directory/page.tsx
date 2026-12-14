@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_TRUST_STATUSES, TrustBadge } from "@/components/trust-badge";
+import DirectoryMap from "./map";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,8 @@ export default async function DirectoryPage({
       address: true,
       priceBand: true,
       trustStatus: true,
+      lat: true,
+      lng: true,
       category: { select: { name: true, slug: true } },
     },
   });
@@ -133,6 +136,29 @@ export default async function DirectoryPage({
           </Link>
         ))}
       </nav>
+
+      <section aria-label="Map of these listings" className="space-y-2">
+        <DirectoryMap
+          points={listings.flatMap((listing) =>
+            listing.lat !== null && listing.lng !== null
+              ? [
+                  {
+                    slug: listing.slug,
+                    name: listing.name,
+                    lat: listing.lat,
+                    lng: listing.lng,
+                    trustStatus: listing.trustStatus,
+                    address: listing.address,
+                  },
+                ]
+              : [],
+          )}
+        />
+        <p className="text-xs text-black/50">
+          Map of the places on this page. Colours match the trust label. Map data from
+          OpenStreetMap.
+        </p>
+      </section>
 
       {listings.length === 0 ? (
         <p className="rounded-lg border border-black/10 bg-white p-6 text-black/60">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WorldPride Cape Town 2028 — One Community. One Journey. One App.",
+  title: "GlimmerTrail — One Community. One Journey. One App.",
   description:
     "A proposal for a global LGBTQ+ travel, social, events and queer-economy app. Not a live or officially endorsed service.",
 };
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="border-b border-black/10">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
             <Link href="/" className="font-semibold tracking-tight">
-              WorldPride Cape Town 2028
+              GlimmerTrail
             </Link>
             <nav className="flex items-center gap-4 text-sm">
               <Link href="/directory" className="underline-offset-4 hover:underline">
@@ -23,6 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <Link href="/sos" className="font-medium text-red-700 underline-offset-4 hover:underline">
                 SOS
+              </Link>
+              <Link href="/signin" className="underline-offset-4 hover:underline">
+                Sign in
               </Link>
               <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
             </nav>
