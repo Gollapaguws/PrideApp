@@ -84,25 +84,29 @@ model User {
   locale        String    @default("en")
   homeCountry   String?
   role          Role      @default(USER)
+  // Attested at signup. This is a statement by the user, not an ID check.
+  is18Plus      Boolean   @default(false)
+  // Set only by an admin or a passed identity check.
   ageVerifiedAt DateTime?
   status        String    @default("active")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   deletedAt     DateTime?
 
-  sessions        Session[]
-  profile         Profile?
-  groupMembers    GroupMember[]
-  trustedContacts TrustedContact[]
-  consents        Consent[]
-  listings        Listing[]        @relation("ListingOwner")
-  listingsAdded   Listing[]        @relation("ListingSubmitter")
-  events          Event[]          @relation("EventOrganiser")
-  tickets         EventTicket[]
-  bookings        Booking[]
-  reportsMade     Report[]         @relation("ReportReporter")
-  outRelationships Relationship[]  @relation("RelationshipFrom")
-  inRelationships  Relationship[]  @relation("RelationshipTo")
+  sessions         Session[]
+  profile          Profile?
+  groupMembers     GroupMember[]
+  trustedContacts  TrustedContact[]
+  consents         Consent[]
+  listings         Listing[]        @relation("ListingOwner")
+  listingsAdded    Listing[]        @relation("ListingSubmitter")
+  events           Event[]          @relation("EventOrganiser")
+  rsvps            Rsvp[]
+  tickets          EventTicket[]
+  bookings         Booking[]
+  reportsMade      Report[]         @relation("ReportReporter")
+  outRelationships Relationship[]   @relation("RelationshipFrom")
+  inRelationships  Relationship[]   @relation("RelationshipTo")
 
   @@index([homeCountry])
 }
@@ -122,16 +126,23 @@ model Session {
 }
 
 model Profile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  displayName String
-  bio         String?
-  avatarUrl   String?
-  visibility  String   @default("members")
-  datingOptIn Boolean  @default(false)
-  adultOptIn  Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  handle                String?  @unique
+  displayName           String
+  pronouns              String?
+  bio                   String?
+  suburb                String?
+  avatarUrl             String?
+  visibility            String   @default("rooms_only")
+  // Attendance stays hidden until the user opts in, per the 2027 plan.
+  defaultRsvpVisibility String   @default("hidden")
+  allowRoomInvites      Boolean  @default(true)
+  showSuburb            Boolean  @default(false)
+  datingOptIn           Boolean  @default(false)
+  adultOptIn            Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -224,14 +235,14 @@ model Listing {
   updatedAt     DateTime    @updatedAt
   deletedAt     DateTime?
 
-  category     Category       @relation(fields: [categoryId], references: [id])
-  owner        User?          @relation("ListingOwner", fields: [ownerUserId], references: [id])
-  submittedBy  User?          @relation("ListingSubmitter", fields: [submittedById], references: [id])
+  category      Category         @relation(fields: [categoryId], references: [id])
+  owner         User?            @relation("ListingOwner", fields: [ownerUserId], references: [id])
+  submittedBy   User?            @relation("ListingSubmitter", fields: [submittedById], references: [id])
   verifications Verification[]
-  plans        ListingPlan[]
-  ownership    OwnershipRecord?
-  events       Event[]
-  bookings     Booking[]
+  plans         ListingPlan[]
+  ownership     OwnershipRecord?
+  events        Event[]
+  bookings      Booking[]
 
   @@index([categoryId, trustStatus])
   @@index([lat, lng])
@@ -239,17 +250,17 @@ model Listing {
 
 // Append-only. Corrections are new rows.
 model Verification {
-  id         String              @id @default(cuid())
-  listingId  String
-  kind       VerificationKind
+  id          String              @id @default(cuid())
+  listingId   String
+  kind        VerificationKind
   evidenceUrl String?
-  reference  String?
+  reference   String?
   checkedById String?
-  checkedAt  DateTime?
-  validUntil DateTime?
-  outcome    VerificationOutcome @default(PENDING)
-  notes      String?
-  createdAt  DateTime            @default(now())
+  checkedAt   DateTime?
+  validUntil  DateTime?
+  outcome     VerificationOutcome @default(PENDING)
+  notes       String?
+  createdAt   DateTime            @default(now())
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
@@ -258,11 +269,11 @@ model Verification {
 
 // Spends and ownership are separate from the trust label.
 model OwnershipRecord {
-  id           String        @id @default(cuid())
-  listingId    String        @unique
+  id            String        @id @default(cuid())
+  listingId     String        @unique
   ownershipKind OwnershipKind @default(UNKNOWN)
-  evidenceUrl  String?
-  verifiedAt   DateTime?
+  evidenceUrl   String?
+  verifiedAt    DateTime?
 
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
@@ -294,35 +305,76 @@ model ListingPlan {
 }
 
 model Event {
-  id               String          @id @default(cuid())
-  slug             String          @unique
-  title            String
-  listingId        String?
-  organiserUserId  String?
-  startsAt         DateTime
-  endsAt           DateTime?
-  venue            String?
-  lat              Float?
-  lng              Float?
-  ticketMode       EventTicketMode @default(FREE)
-  capacity         Int?
-  status           String          @default("draft")
-  createdAt        DateTime        @default(now())
+  id                 String          @id @default(cuid())
+  slug               String          @unique
+  title              String
+  summary            String?
+  description        String?
+  organiserName      String?
+  organiserUrl       String?
+  ticketUrl          String?
+  listingId          String?
+  organiserUserId    String?
+  startsAt           DateTime
+  endsAt             DateTime?
+  timezone           String          @default("Africa/Johannesburg")
+  venue              String?
+  venueArea          String?
+  lat                Float?
+  lng                Float?
+  // party / march / cultural / workshop / sport / community / wellness
+  category           String?
+  tags               String[]        @default([])
+  accessibilityNotes String?
+  priceNote          String?
+  ticketMode         EventTicketMode @default(FREE)
+  capacity           Int?
+  status             String          @default("draft")
+  // Sample rows are invented for testing and say so on every screen.
+  isSample           Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
 
   listing   Listing?      @relation(fields: [listingId], references: [id])
   organiser User?         @relation("EventOrganiser", fields: [organiserUserId], references: [id])
   tickets   EventTicket[]
+  rsvps     Rsvp[]
 
   @@index([startsAt])
+  @@index([category, startsAt])
+}
+
+enum RsvpStatus {
+  GOING
+  INTERESTED
+  CANCELLED
+}
+
+// A user sees and writes only their own row. Counts are aggregate only.
+model Rsvp {
+  id         String     @id @default(cuid())
+  userId     String
+  eventId    String
+  status     RsvpStatus @default(GOING)
+  // hidden / public. The attendee list is never shown.
+  visibility String     @default("hidden")
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([eventId, status])
 }
 
 model EventTicket {
-  id         String    @id @default(cuid())
-  eventId    String
-  userId     String
-  code       String    @unique
-  status     String    @default("issued")
-  issuedAt   DateTime  @default(now())
+  id          String    @id @default(cuid())
+  eventId     String
+  userId      String
+  code        String    @unique
+  status      String    @default("issued")
+  issuedAt    DateTime  @default(now())
   checkedInAt DateTime?
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -348,17 +400,17 @@ model Booking {
 }
 
 model SosContact {
-  id         String         @id @default(cuid())
-  region     String
-  country    String
-  label      String
-  number     String
-  kind       SosContactKind
-  verifiedAt DateTime?
-  verifiedBy String?
-  source     String?
-  needsRecheck Boolean      @default(false)
-  isActive   Boolean        @default(true)
+  id           String         @id @default(cuid())
+  region       String
+  country      String
+  label        String
+  number       String
+  kind         SosContactKind
+  verifiedAt   DateTime?
+  verifiedBy   String?
+  source       String?
+  needsRecheck Boolean        @default(false)
+  isActive     Boolean        @default(true)
 
   events SosEvent[]
 
@@ -366,12 +418,12 @@ model SosContact {
 }
 
 model SosEvent {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   userId     String?
   lat        Float?
   lng        Float?
   accuracy   Float?
-  occurredAt DateTime  @default(now())
+  occurredAt DateTime @default(now())
   action     String
   contactId  String?
 
@@ -433,6 +485,7 @@ model AuditLog {
   @@index([entity, entityId])
 }
 
+// Append-only. A change is a new row, never an edit.
 model Consent {
   id        String    @id @default(cuid())
   userId    String
@@ -440,18 +493,23 @@ model Consent {
   version   String
   grantedAt DateTime?
   revokedAt DateTime?
+  // onboarding / settings
+  source    String?
+  createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
 }
 
 // The 14-day Pride Pass must never charge the user automatically.
 model Pass {
-  id          String    @id @default(cuid())
-  userId      String
-  kind        String    @default("international-pride")
-  startsAt    DateTime  @default(now())
-  endsAt      DateTime
-  autoConvert Boolean   @default(false)
+  id           String   @id @default(cuid())
+  userId       String
+  kind         String   @default("international-pride")
+  startsAt     DateTime @default(now())
+  endsAt       DateTime
+  autoConvert  Boolean  @default(false)
   cardRequired Boolean  @default(false)
 
   @@index([userId])

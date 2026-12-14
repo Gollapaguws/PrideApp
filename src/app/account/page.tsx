@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/age-gate";
+import { CONSENT_KINDS, CONSENT_TEXT, REQUIRED_CONSENTS, consentState } from "@/lib/consent";
+import { prisma } from "@/lib/prisma";
+import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "More | GlimmerTrail",
+  robots: { index: false, follow: false },
+};
+
+function when(date: Date | null) {
+  return date ? new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(date) : "";
+}
+
+export default async function AccountPage() {
+  const user = await getSessionUser();
+
+  if (!user) {
+    return (
+      <div className="wrap narrow space-y-4 py-10">
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">More</h1>
+        <p className="panel p-4 text-sm">
+          <Link href="/signin" className="underline">
+            Sign in
+          </Link>{" "}
+          to see your profile, your consents and your privacy settings.
+        </p>
+      </div>
+    );
+  }
+
+  const profile = await prisma.profile.findUnique({
+    where: { userId: user.id },
+    select: {
+      handle: true,
+      displayName: true,
+      pronouns: true,
+      bio: true,
+      suburb: true,
+      visibility: true,
+      defaultRsvpVisibility: true,
+      showSuburb: true,
+      allowRoomInvites: true,
+    },
+  });
+
+  if (!profile) redirect("/welcome");
+
+  const consents = await prisma.consent.findMany({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, kind: true, version: true, grantedAt: true, revokedAt: true, source: true },
+  });
+
+  const state = consentState(consents);
+
+  return (
+    <div className="wrap max-w-3xl space-y-10 py-10">
+      <header className="space-y-2">
+        <p className="kicker">More</p>
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">@{profile.handle}</h1>
+        <p className="muted">
+          Your profile, your privacy and your consent history. Nothing here is shared without your
+          choice.
+        </p>
+      </header>
+
+      <section className="space-y-4">
+        <h2 className="text-xl">Profile</h2>
+        <ProfileForm
+          profile={{
+            displayName: profile.displayName,
+            pronouns: profile.pronouns,
+            bio: profile.bio,
+            suburb: profile.suburb,
+            visibility: profile.visibility,
+            defaultRsvpVisibility: profile.defaultRsvpVisibility,
+            showSuburb: profile.showSuburb,
+            allowRoomInvites: profile.allowRoomInvites,
+          }}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl">Consent</h2>
+        <p className="text-sm muted">
+          A grant or a withdrawal is a new entry. The history below never changes.
+        </p>
+        <div className="panel px-4 py-2">
+          {(Object.keys(CONSENT_KINDS) as (keyof typeof CONSENT_KINDS)[]).map((kind) => (
+            <ConsentToggle
+              key={kind}
+              kind={kind}
+              label={CONSENT_TEXT[kind]}
+              granted={Boolean(state.get(kind))}
+              required={REQUIRED_CONSENTS.includes(kind)}
+            />
+          ))}
+        </div>
+
+        <details className="panel p-4 text-sm">
+          <summary className="cursor-pointer">Consent history ({consents.length})</summary>
+          <ul className="mt-3 space-y-2">
+            {consents.map((row) => (
+              <li key={row.id} className="text-xs muted">
+                {when(row.grantedAt ?? row.revokedAt)} · {CONSENT_KINDS[row.kind as keyof typeof CONSENT_KINDS] ?? row.kind} ·{" "}
+                {row.revokedAt ? "withdrawn" : "granted"} · version {row.version}
+                {row.source ? ` · ${row.source}` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl">Delete my account</h2>
+        <DeleteAccount />
+      </section>
+
+      <p className="text-xs faint">
+        Policies are drafts until a South African privacy lawyer reviews them. Account deletion
+        removes you from public surfaces at once; the full purge follows within 30 days.
+      </p>
+    </div>
+  );
+}
