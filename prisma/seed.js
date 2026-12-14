@@ -4,6 +4,7 @@
  */
 const { PrismaClient } = require("@prisma/client");
 const { buildListings } = require("./seed-listings");
+const { buildEvents } = require("./seed-events");
 
 const prisma = new PrismaClient();
 
@@ -148,12 +149,22 @@ async function main() {
     }
   }
 
+  // Sample events. Upsert by slug so a restart does not add rows twice.
+  for (const event of buildEvents()) {
+    await prisma.event.upsert({
+      where: { slug: event.slug },
+      update: event,
+      create: event,
+    });
+  }
+
   const counts = {
     sosContacts: await prisma.sosContact.count(),
     categories: await prisma.category.count(),
     plans: await prisma.plan.count(),
     countries: await prisma.country.count(),
     listings: await prisma.listing.count(),
+    events: await prisma.event.count(),
   };
   console.log("Seed done:", counts);
 }
