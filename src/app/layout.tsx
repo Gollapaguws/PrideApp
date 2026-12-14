@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "WorldPride Cape Town 2028 — One Community. One Journey. One App.",
+  description:
+    "A proposal for a global LGBTQ+ travel, social, events and queer-economy app. Not a live or officially endorsed service.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className="min-h-screen antialiased">
+        <header className="border-b border-black/10">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+            <span className="font-semibold tracking-tight">WorldPride Cape Town 2028</span>
+            <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
+          </div>
+        </header>
+        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <footer className="mx-auto max-w-5xl px-4 py-10 text-xs leading-relaxed text-black/50">
+          Discussion proposal. Not a live or officially endorsed service. Prices, figures and
+          translations are illustrative and must be re-checked before publication. The app is a
+          dialler and referral tool. It does not dispatch emergency services.
+        </footer>
+      </body>
+    </html>
+  );
+}
