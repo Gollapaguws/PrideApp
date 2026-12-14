@@ -31,8 +31,8 @@ export default async function HomePage() {
       <section className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight">One Community. One Journey. One App.</h1>
         <p className="max-w-2xl text-black/70">
-          Arrive connected. Explore confidently. Spend with purpose. A Cape Town flagship launch
-          for WorldPride 2028, built to stay useful all year.
+          Arrive connected. Explore confidently. Spend with purpose. GlimmerTrail starts with a
+          Cape Town flagship launch for WorldPride 2028, and stays useful all year.
         </p>
         <p className="text-sm text-black/50">
           {listingCount} listings in the database. {categories.length} of 13 categories loaded.

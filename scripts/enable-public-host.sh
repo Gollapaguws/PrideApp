@@ -12,7 +12,7 @@
 # and says so if the record is missing, because certbot cannot issue without it.
 set -e
 
-HOST="${1:-app.essentialsedm.com}"
+HOST="${1:-glimmertrail.refraktapps.com}"
 UPSTREAM="${UPSTREAM:-http://127.0.0.1:3002}"
 CONF="/etc/nginx/sites-available/$HOST.conf"
 VPS_IP="$(curl -s https://api.ipify.org || true)"
