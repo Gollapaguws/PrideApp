@@ -126,6 +126,104 @@ export function TrustForm({ slug, current }: { slug: string; current: string }) 
   );
 }
 
+const CHECK_KINDS = [
+  ["OWNERSHIP", "Ownership"],
+  ["CONDUCT", "Conduct"],
+  ["LICENCE", "Licence"],
+  ["IDENTITY", "Identity"],
+  ["EMERGENCY_NUMBER", "Emergency number"],
+] as const;
+
+const CHECK_OUTCOMES = [
+  ["PASSED", "Passed"],
+  ["FAILED", "Failed"],
+  ["PENDING", "Pending"],
+] as const;
+
+export function VerificationForm({ slug }: { slug: string }) {
+  const { busy, result, run } = useAction();
+  const [kind, setKind] = useState<string>("OWNERSHIP");
+  const [outcome, setOutcome] = useState<string>("PASSED");
+  const [reference, setReference] = useState("");
+  const [notes, setNotes] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(`/api/admin/listings/${encodeURIComponent(slug)}/verifications`, {
+      kind,
+      outcome,
+      reference,
+      notes,
+    });
+    setReference("");
+    setNotes("");
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="sr-only" htmlFor={`kind-${slug}`}>
+        Check type
+      </label>
+      <select
+        id={`kind-${slug}`}
+        value={kind}
+        onChange={(event) => setKind(event.target.value)}
+        className="rounded border border-black/15 bg-white px-2 py-1 text-xs"
+      >
+        {CHECK_KINDS.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label} check
+          </option>
+        ))}
+      </select>
+      <label className="sr-only" htmlFor={`outcome-${slug}`}>
+        Outcome
+      </label>
+      <select
+        id={`outcome-${slug}`}
+        value={outcome}
+        onChange={(event) => setOutcome(event.target.value)}
+        className="rounded border border-black/15 bg-white px-2 py-1 text-xs"
+      >
+        {CHECK_OUTCOMES.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <label className="sr-only" htmlFor={`ref-${slug}`}>
+        Reference
+      </label>
+      <input
+        id={`ref-${slug}`}
+        value={reference}
+        onChange={(event) => setReference(event.target.value)}
+        required={outcome !== "PENDING"}
+        placeholder="Reference (file or call)"
+        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+      />
+      <label className="sr-only" htmlFor={`notes-${slug}`}>
+        Notes
+      </label>
+      <input
+        id={`notes-${slug}`}
+        value={notes}
+        onChange={(event) => setNotes(event.target.value)}
+        placeholder="Notes (optional)"
+        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+      />
+      <button
+        type="submit"
+        disabled={busy}
+        className="rounded border border-black/20 bg-white px-2 py-1 text-xs font-medium disabled:opacity-50"
+      >
+        {busy ? "Saving…" : "Record check"}
+      </button>
+      <Message result={result} />
+    </form>
+  );
+}
+
 export function AgeForm({ userId, verified }: { userId: string; verified: boolean }) {
   const { busy, result, run } = useAction();
   const [reason, setReason] = useState("");
