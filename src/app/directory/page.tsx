@@ -80,12 +80,12 @@ export default async function DirectoryPage({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="wrap space-y-8 py-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">
           {activeCategory ? activeCategory.name : "Directory"}
         </h1>
-        <p className="text-black/60">
+        <p className="muted">
           {total} listed {total === 1 ? "place" : "places"}
           {query ? ` that match "${query}"` : ""}. Every listing shows how it was checked.
         </p>
@@ -102,9 +102,9 @@ export default async function DirectoryPage({
           name="q"
           defaultValue={query}
           placeholder="Search by name or area, e.g. Sea Point"
-          className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+          className="min-w-0 flex-1 field px-3 py-2 text-sm"
         />
-        <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
+        <button type="submit" className="btn-solid">
           Search
         </button>
         {query ? (
@@ -115,21 +115,15 @@ export default async function DirectoryPage({
       </form>
 
       <nav className="flex flex-wrap gap-2">
-        <Link
-          href={chipHref()}
-          className={`rounded-full border px-3 py-1 text-sm ${
-            category ? "border-black/10 bg-white" : "border-black/30 bg-black text-white"
-          }`}
-        >
+        <Link href={chipHref()} className="chip" aria-current={category ? undefined : true}>
           All
         </Link>
         {categories.map((item) => (
           <Link
             key={item.slug}
             href={chipHref(item.slug)}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              item.slug === category ? "border-black/30 bg-black text-white" : "border-black/10 bg-white"
-            }`}
+            className="chip"
+            aria-current={item.slug === category ? true : undefined}
           >
             {item.name}
             <span className="ml-1 text-xs opacity-60">{item._count.listings}</span>
@@ -154,14 +148,14 @@ export default async function DirectoryPage({
               : [],
           )}
         />
-        <p className="text-xs text-black/50">
+        <p className="text-xs muted">
           Map of the places on this page. Colours match the trust label. Map data from
           OpenStreetMap.
         </p>
       </section>
 
       {listings.length === 0 ? (
-        <p className="rounded-lg border border-black/10 bg-white p-6 text-black/60">
+        <p className="panel p-6 muted">
           {query ? (
             <>
               No listing matches "{query}" here. Try another word, or pick All.{" "}
@@ -176,14 +170,14 @@ export default async function DirectoryPage({
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => (
-            <li key={listing.slug} className="rounded-lg border border-black/10 bg-white p-4">
+            <li key={listing.slug} className="panel p-4">
               <div className="mb-2 flex items-start justify-between gap-2">
                 <Link href={`/directory/${listing.slug}`} className="font-medium underline-offset-4 hover:underline">
                   {listing.name}
                 </Link>
-                <span className="whitespace-nowrap text-xs text-black/40">{listing.priceBand}</span>
+                <span className="whitespace-nowrap text-xs faint">{listing.priceBand}</span>
               </div>
-              <p className="mb-3 text-xs text-black/50">{listing.address}</p>
+              <p className="mb-3 text-xs muted">{listing.address}</p>
               <TrustBadge status={listing.trustStatus} />
             </li>
           ))}
@@ -199,7 +193,7 @@ export default async function DirectoryPage({
           ) : (
             <span />
           )}
-          <span className="text-black/50">
+          <span className="muted">
             Page {currentPage} of {pageCount}
           </span>
           {currentPage < pageCount ? (
@@ -212,7 +206,7 @@ export default async function DirectoryPage({
         </nav>
       ) : null}
 
-      <p className="text-xs text-black/50">
+      <p className="text-xs muted">
         Sample data. These places are invented for testing and are not real businesses.
       </p>
     </div>

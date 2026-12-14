@@ -83,21 +83,21 @@ export default function SignInForm({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
-            className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+            className="min-w-0 flex-1 field px-3 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="btn-solid disabled:opacity-50"
           >
             Send link
           </button>
         </div>
-        {message ? <p className="text-sm text-black/60">{message}</p> : null}
+        {message ? <p className="text-sm muted">{message}</p> : null}
       </form>
 
       {demoToken ? (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-xs">
           Demo build: no email was sent. Press Use this link to sign in now.
         </p>
       ) : null}
@@ -112,12 +112,12 @@ export default function SignInForm({
             value={token}
             onChange={(event) => setToken(event.target.value)}
             placeholder="Paste the code from the link"
-            className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+            className="min-w-0 flex-1 field px-3 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={busy || token.length === 0}
-            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="btn-solid disabled:opacity-50"
           >
             Use this link
           </button>

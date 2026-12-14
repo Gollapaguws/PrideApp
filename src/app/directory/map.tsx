@@ -15,7 +15,7 @@ export type MapPoint = {
 const DirectoryMapInner = dynamic(() => import("./map-inner"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-80 items-center justify-center rounded-lg border border-black/10 bg-white text-sm text-black/50">
+    <div className="panel flex h-80 items-center justify-center text-sm muted">
       Loading map…
     </div>
   ),
@@ -24,7 +24,7 @@ const DirectoryMapInner = dynamic(() => import("./map-inner"), {
 export default function DirectoryMap({ points }: { points: MapPoint[] }) {
   if (points.length === 0) {
     return (
-      <p className="rounded-lg border border-black/10 bg-white p-4 text-sm text-black/60">
+      <p className="panel p-4 text-sm muted">
         No places with a location on this page.
       </p>
     );

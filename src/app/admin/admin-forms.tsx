@@ -94,7 +94,7 @@ export function TrustForm({ slug, current }: { slug: string; current: string }) 
         id={`status-${slug}`}
         value={status}
         onChange={(event) => setStatus(event.target.value)}
-        className="rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="field px-2 py-1 text-xs"
       >
         {TRUST_STATUSES.map((value) => (
           <option key={value} value={value}>
@@ -112,12 +112,12 @@ export function TrustForm({ slug, current }: { slug: string; current: string }) 
         required
         minLength={5}
         placeholder="Reason (5+ characters)"
-        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="w-40 field px-2 py-1 text-xs"
       />
       <button
         type="submit"
         disabled={busy}
-        className="rounded bg-black px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
+        className="btn-solid px-2 py-1 text-xs disabled:opacity-50"
       >
         {busy ? "Saving…" : "Save"}
       </button>
@@ -168,7 +168,7 @@ export function VerificationForm({ slug }: { slug: string }) {
         id={`kind-${slug}`}
         value={kind}
         onChange={(event) => setKind(event.target.value)}
-        className="rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="field px-2 py-1 text-xs"
       >
         {CHECK_KINDS.map(([value, label]) => (
           <option key={value} value={value}>
@@ -183,7 +183,7 @@ export function VerificationForm({ slug }: { slug: string }) {
         id={`outcome-${slug}`}
         value={outcome}
         onChange={(event) => setOutcome(event.target.value)}
-        className="rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="field px-2 py-1 text-xs"
       >
         {CHECK_OUTCOMES.map(([value, label]) => (
           <option key={value} value={value}>
@@ -200,7 +200,7 @@ export function VerificationForm({ slug }: { slug: string }) {
         onChange={(event) => setReference(event.target.value)}
         required={outcome !== "PENDING"}
         placeholder="Reference (file or call)"
-        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="w-40 field px-2 py-1 text-xs"
       />
       <label className="sr-only" htmlFor={`notes-${slug}`}>
         Notes
@@ -210,12 +210,12 @@ export function VerificationForm({ slug }: { slug: string }) {
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
         placeholder="Notes (optional)"
-        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="w-40 field px-2 py-1 text-xs"
       />
       <button
         type="submit"
         disabled={busy}
-        className="rounded border border-black/20 bg-white px-2 py-1 text-xs font-medium disabled:opacity-50"
+        className="btn px-2 py-1 text-xs disabled:opacity-50"
       >
         {busy ? "Saving…" : "Record check"}
       </button>
@@ -254,14 +254,12 @@ export function AgeForm({ userId, verified }: { userId: string; verified: boolea
         required
         minLength={5}
         placeholder="Reason (5+ characters)"
-        className="w-40 rounded border border-black/15 bg-white px-2 py-1 text-xs"
+        className="w-40 field px-2 py-1 text-xs"
       />
       <button
         type="submit"
         disabled={busy}
-        className={`rounded px-2 py-1 text-xs font-medium text-white disabled:opacity-50 ${
-          verified ? "bg-red-700" : "bg-black"
-        }`}
+        className={`${verified ? "btn-danger" : "btn-solid"} px-2 py-1 text-xs`}
       >
         {busy ? "Saving…" : verified ? "Clear age check" : "Set age check"}
       </button>
