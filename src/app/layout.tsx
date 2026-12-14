@@ -21,6 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/directory" className="underline-offset-4 hover:underline">
                 Directory
               </Link>
+              <Link href="/sos" className="font-medium text-red-700 underline-offset-4 hover:underline">
+                SOS
+              </Link>
               <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
             </nav>
           </div>

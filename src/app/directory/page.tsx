@@ -6,15 +6,31 @@ export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 24;
 
-type SearchParams = { category?: string; page?: string };
+type SearchParams = { category?: string; q?: string; page?: string };
 
 export default async function DirectoryPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const { category, page } = await searchParams;
+  const { category, q, page } = await searchParams;
   const currentPage = Math.max(1, Number(page) || 1);
+  const query = (q ?? "").trim();
+
+  // One filter, used for the count and the page, so the two cannot drift apart.
+  const where = {
+    deletedAt: null,
+    trustStatus: { in: [...PUBLIC_TRUST_STATUSES] },
+    ...(category ? { category: { slug: category } } : {}),
+    ...(query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" as const } },
+            { address: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
 
   const [categories, total] = await Promise.all([
     prisma.category.findMany({
@@ -22,21 +38,11 @@ export default async function DirectoryPage({
       orderBy: { sortOrder: "asc" },
       select: { slug: true, name: true, _count: { select: { listings: true } } },
     }),
-    prisma.listing.count({
-      where: {
-        deletedAt: null,
-        trustStatus: { in: [...PUBLIC_TRUST_STATUSES] },
-        ...(category ? { category: { slug: category } } : {}),
-      },
-    }),
+    prisma.listing.count({ where }),
   ]);
 
   const listings = await prisma.listing.findMany({
-    where: {
-      deletedAt: null,
-      trustStatus: { in: [...PUBLIC_TRUST_STATUSES] },
-      ...(category ? { category: { slug: category } } : {}),
-    },
+    where,
     orderBy: [{ name: "asc" }],
     skip: (currentPage - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
@@ -56,9 +62,18 @@ export default async function DirectoryPage({
   function pageHref(next: number) {
     const params = new URLSearchParams();
     if (category) params.set("category", category);
+    if (query) params.set("q", query);
     if (next > 1) params.set("page", String(next));
-    const query = params.toString();
-    return query ? `/directory?${query}` : "/directory";
+    const queryString = params.toString();
+    return queryString ? `/directory?${queryString}` : "/directory";
+  }
+
+  function chipHref(slug?: string) {
+    const params = new URLSearchParams();
+    if (slug) params.set("category", slug);
+    if (query) params.set("q", query);
+    const queryString = params.toString();
+    return queryString ? `/directory?${queryString}` : "/directory";
   }
 
   return (
@@ -68,13 +83,37 @@ export default async function DirectoryPage({
           {activeCategory ? activeCategory.name : "Directory"}
         </h1>
         <p className="text-black/60">
-          {total} listed places. Every listing shows how it was checked.
+          {total} listed {total === 1 ? "place" : "places"}
+          {query ? ` that match "${query}"` : ""}. Every listing shows how it was checked.
         </p>
       </header>
 
+      <form action="/directory" method="get" className="flex flex-wrap gap-2" role="search">
+        {category ? <input type="hidden" name="category" value={category} /> : null}
+        <label htmlFor="directory-search" className="sr-only">
+          Search by name or area
+        </label>
+        <input
+          id="directory-search"
+          type="search"
+          name="q"
+          defaultValue={query}
+          placeholder="Search by name or area, e.g. Sea Point"
+          className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+        />
+        <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
+          Search
+        </button>
+        {query ? (
+          <Link href={chipHref(category)} className="self-center text-sm underline">
+            Clear search
+          </Link>
+        ) : null}
+      </form>
+
       <nav className="flex flex-wrap gap-2">
         <Link
-          href="/directory"
+          href={chipHref()}
           className={`rounded-full border px-3 py-1 text-sm ${
             category ? "border-black/10 bg-white" : "border-black/30 bg-black text-white"
           }`}
@@ -84,7 +123,7 @@ export default async function DirectoryPage({
         {categories.map((item) => (
           <Link
             key={item.slug}
-            href={`/directory?category=${item.slug}`}
+            href={chipHref(item.slug)}
             className={`rounded-full border px-3 py-1 text-sm ${
               item.slug === category ? "border-black/30 bg-black text-white" : "border-black/10 bg-white"
             }`}
@@ -97,7 +136,16 @@ export default async function DirectoryPage({
 
       {listings.length === 0 ? (
         <p className="rounded-lg border border-black/10 bg-white p-6 text-black/60">
-          Nothing listed here yet.
+          {query ? (
+            <>
+              No listing matches "{query}" here. Try another word, or pick All.{" "}
+              <Link href={chipHref(category)} className="underline">
+                Clear search
+              </Link>
+            </>
+          ) : (
+            "Nothing listed here yet."
+          )}
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
