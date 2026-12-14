@@ -1,0 +1,14 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: docker
+    steps:
+      - name: Show environment
+        run: |
+          echo "Runner OK on $(uname -srm)"
+          node --version
