@@ -14,18 +14,17 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - name: Check out
-        run: |
-          git clone --depth 1 --branch "${GITHUB_REF_NAME:-main}" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+        uses: https://code.forgejo.org/actions/checkout@v4
       - name: Show versions
         run: |
           node --version
           npm --version
       - name: Install
         run: npm ci
-      - name: Generate client
-        run: npx prisma generate
       - name: Validate schema
         run: npx prisma validate
+      - name: Generate client
+        run: npx prisma generate
       - name: Typecheck
         run: npm run typecheck
       - name: Build
