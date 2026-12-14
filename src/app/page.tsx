@@ -51,7 +51,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden pb-16 pt-20 sm:pt-24">
+      <section className="relative overflow-hidden pb-10 pt-20 sm:pt-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -inset-x-1/4 -top-1/3 h-[600px]"

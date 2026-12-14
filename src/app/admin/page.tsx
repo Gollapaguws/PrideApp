@@ -30,7 +30,7 @@ export default async function AdminPage({
 
   if (!user || user.role !== "ADMIN") {
     return (
-      <div className="wrap max-w-lg space-y-4 py-10">
+      <div className="wrap narrow space-y-4 py-10">
         <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Admin</h1>
         <p className="panel p-4 text-sm">
           Only an admin may open this page.{" "}

@@ -19,7 +19,7 @@ export default async function SignInPage({
   const user = await getSessionUser();
 
   return (
-    <div className="wrap max-w-lg space-y-6 py-10">
+    <div className="wrap narrow space-y-6 py-10">
       <header className="space-y-2">
         <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Sign in</h1>
         <p className="muted">A link by email. No password to remember.</p>

@@ -233,3 +233,8 @@ select option {
   color: #1a0a11;
   font-weight: 700;
 }
+
+/* Narrow pages: sign-in and the admin guard. */
+.wrap.narrow {
+  max-width: 36rem;
+}
