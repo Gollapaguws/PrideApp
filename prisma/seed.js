@@ -40,6 +40,55 @@ const countries = [
   { code: "US", name: "United States", flag: "🇺🇸" },
 ];
 
+// Emergency numbers for Cape Town. Checked against the Western Cape Government
+// page "Know who you can call in an emergency" and the City of Cape Town
+// emergency page on 14 December 2026. Nobody has phoned them yet, so they stay
+// needsRecheck until the owner signs them off.
+const sosContacts = [
+  {
+    label: "Emergency from a cellphone",
+    number: "112",
+    kind: "OTHER",
+    source: "https://www.westerncape.gov.za/health-wellness/know-who-you-can-call-emergency",
+  },
+  {
+    label: "City of Cape Town emergency (landline)",
+    number: "107",
+    kind: "FIRE",
+    source: "https://www.capetown.gov.za/general/contact-us",
+  },
+  {
+    label: "City of Cape Town emergency (cellphone)",
+    number: "021 480 7700",
+    kind: "FIRE",
+    source: "https://www.capetown.gov.za/general/contact-us",
+  },
+  {
+    label: "Police (SAPS)",
+    number: "10111",
+    kind: "POLICE",
+    source: "https://www.westerncape.gov.za/health-wellness/know-who-you-can-call-emergency",
+  },
+{
+    label: "Ambulance",
+    number: "10177",
+    kind: "AMBULANCE",
+    source: "https://www.westerncape.gov.za/health-wellness/know-who-you-can-call-emergency",
+  },
+  {
+    label: "Lifeline counselling",
+    number: "021 461 1113",
+    kind: "CRISIS",
+    source: "https://www.westerncape.gov.za/health-wellness/know-who-you-can-call-emergency",
+  },
+  {
+    label: "Childline",
+    number: "116",
+    kind: "CRISIS",
+    source: "https://www.westerncape.gov.za/local-government/know-who-you-can-call-emergency",
+  },
+];
+
 async function main() {
   for (const category of categories) {
     await prisma.category.upsert({
@@ -80,7 +129,27 @@ async function main() {
     });
   }
 
+  for (const contact of sosContacts) {
+    const existing = await prisma.sosContact.findFirst({
+      where: { region: "Cape Town", country: "ZA", label: contact.label },
+    });
+    const data = {
+      ...contact,
+      region: "Cape Town",
+      country: "ZA",
+      verifiedAt: null,
+      needsRecheck: true,
+      isActive: true,
+    };
+    if (existing) {
+      await prisma.sosContact.update({ where: { id: existing.id }, data });
+    } else {
+      await prisma.sosContact.create({ data });
+    }
+  }
+
   const counts = {
+    sosContacts: await prisma.sosContact.count(),
     categories: await prisma.category.count(),
     plans: await prisma.plan.count(),
     countries: await prisma.country.count(),
