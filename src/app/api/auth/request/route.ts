@@ -5,6 +5,7 @@ import {
   createSignInToken,
   normaliseEmail,
 } from "@/lib/auth";
+import { isMailConfigured, sendMail, signInMail, siteUrl } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +25,32 @@ export async function POST(request: Request) {
       userAgent: request.headers.get("user-agent") ?? undefined,
     });
 
+    const link = `${siteUrl()}/signin?token=${token}`;
+
+    if (isMailConfigured()) {
+      try {
+        await sendMail({ to: email, ...signInMail(link, SIGNIN_TTL_MINUTES) });
+        console.log(`[auth] sign-in link sent to ${email}`);
+        return NextResponse.json({
+          ok: true,
+          message: `If that address works, a sign-in link is on its way. It lasts ${SIGNIN_TTL_MINUTES} minutes.`,
+        });
+      } catch (error) {
+        // The token stays valid, so asking again is safe: the old link just expires.
+        console.error("[auth] mail send failed", error);
+        return NextResponse.json(
+          { error: "The email could not be sent. Try again in a moment." },
+          { status: 503 },
+        );
+      }
+    }
+
     // No email service is connected yet, so the link goes to the server log.
     console.log(`[auth] sign-in link for ${email}: /signin?token=${token}`);
 
     return NextResponse.json({
       ok: true,
-      message: `If that address works, a sign-in link is on its way. It lasts ${SIGNIN_TTL_MINUTES} minutes.`,
+      message: `Email delivery is not connected. The link shows below. It lasts ${SIGNIN_TTL_MINUTES} minutes.`,
       ...(DEMO_SIGNIN_LINKS ? { demoToken: token } : {}),
     });
   } catch (error) {
