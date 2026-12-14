@@ -30,9 +30,9 @@ export default async function AdminPage({
 
   if (!user || user.role !== "ADMIN") {
     return (
-      <div className="max-w-lg space-y-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
-        <p className="rounded-lg border border-black/10 bg-white p-4 text-sm">
+      <div className="wrap max-w-lg space-y-4 py-10">
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Admin</h1>
+        <p className="panel p-4 text-sm">
           Only an admin may open this page.{" "}
           <Link href="/signin" className="underline">
             Sign in
@@ -111,10 +111,10 @@ export default async function AdminPage({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="wrap space-y-8 py-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
-        <p className="text-black/60">
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Admin</h1>
+        <p className="muted">
           Every change here runs the same server checks as the API, and writes an audit row. A
           reason is required. Verification cannot be bought.
         </p>
@@ -123,17 +123,15 @@ export default async function AdminPage({
       <nav className="flex gap-2 text-sm">
         <Link
           href={href({ tab: "listings", page: 1 })}
-          className={`rounded-full border px-3 py-1 ${
-            view === "listings" ? "border-black/30 bg-black text-white" : "border-black/10 bg-white"
-          }`}
+          className="chip"
+          aria-current={view === "listings" ? true : undefined}
         >
           Listings <span className="text-xs opacity-60">{listingCount}</span>
         </Link>
         <Link
           href={href({ tab: "users", page: 1 })}
-          className={`rounded-full border px-3 py-1 ${
-            view === "users" ? "border-black/30 bg-black text-white" : "border-black/10 bg-white"
-          }`}
+          className="chip"
+          aria-current={view === "users" ? true : undefined}
         >
           Users <span className="text-xs opacity-60">{userCount}</span>
         </Link>
@@ -150,9 +148,9 @@ export default async function AdminPage({
           name="q"
           defaultValue={query}
           placeholder={view === "users" ? "Search by email" : "Search by name or area"}
-          className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+          className="min-w-0 flex-1 field px-3 py-2 text-sm"
         />
-        <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
+        <button type="submit" className="btn-solid">
           Search
         </button>
         {query ? (
@@ -162,7 +160,7 @@ export default async function AdminPage({
         ) : null}
       </form>
 
-      <p className="text-sm text-black/50">
+      <p className="text-sm muted">
         {total} {view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}
         {query ? ` that match "${query}"` : ""}
       </p>
@@ -172,7 +170,7 @@ export default async function AdminPage({
           {listings.map((listing) => (
             <li
               key={listing.slug}
-              className="space-y-2 rounded-lg border border-black/10 bg-white p-4"
+              className="space-y-2 panel p-4"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -182,11 +180,11 @@ export default async function AdminPage({
                   {listing.name}
                 </Link>
                 <TrustBadge status={listing.trustStatus} />
-                <span className="text-xs text-black/40">
+                <span className="text-xs faint">
                   {listing.category.name} · {listing.address}
                 </span>
               </div>
-              <p className="text-xs text-black/50">
+              <p className="text-xs muted">
                 Passed checks:{" "}
                 {listing.verifications.length === 0
                   ? "none yet"
@@ -202,16 +200,16 @@ export default async function AdminPage({
       ) : (
         <ul className="space-y-2">
           {users.map((item) => (
-            <li key={item.id} className="space-y-2 rounded-lg border border-black/10 bg-white p-4">
+            <li key={item.id} className="space-y-2 panel p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{item.email}</span>
-                <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs text-black/60">
+                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
                   {item.role}
                 </span>
-                <span className="text-xs text-black/50">
+                <span className="text-xs muted">
                   Adult check: {item.ageVerifiedAt ? `passed on ${formatDate(item.ageVerifiedAt)}` : "not passed"}
                 </span>
-                <span className="text-xs text-black/40">Joined {formatDate(item.createdAt)}</span>
+                <span className="text-xs faint">Joined {formatDate(item.createdAt)}</span>
               </div>
               <AgeForm userId={item.id} verified={Boolean(item.ageVerifiedAt)} />
             </li>
@@ -220,7 +218,7 @@ export default async function AdminPage({
       )}
 
       {total === 0 ? (
-        <p className="rounded-lg border border-black/10 bg-white p-6 text-black/60">
+        <p className="panel p-6 muted">
           {query ? `Nothing matches "${query}".` : "Nothing here yet."}
         </p>
       ) : null}
@@ -234,7 +232,7 @@ export default async function AdminPage({
           ) : (
             <span />
           )}
-          <span className="text-black/50">
+          <span className="muted">
             Page {currentPage} of {pageCount}
           </span>
           {currentPage < pageCount ? (
@@ -247,7 +245,7 @@ export default async function AdminPage({
         </nav>
       ) : null}
 
-      <p className="text-xs text-black/50">
+      <p className="text-xs muted">
         A verified label needs a passed check on the listing first. The API returns 409 if the check
         is missing. An admin cannot set their own age check.
       </p>

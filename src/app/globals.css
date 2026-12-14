@@ -1,11 +1,235 @@
 @import "tailwindcss";
 
+/* GlimmerTrail design system: plum ground, cream text, pink and cyan accents. */
 :root {
-  --ink: #17151c;
-  --paper: #fbf8f4;
+  --plum: #170e1b;
+  --plum-2: #211227;
+  --plum-3: #2c1833;
+  --cream: #f7f0e7;
+  --cream-dim: #bfafc2;
+  --pink: #ff4d8d;
+  --cyan: #6fe3d6;
+  --line: rgba(247, 240, 231, 0.14);
+  --serif: "Hoefler Text", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--plum);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.serif {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--pink);
+  color: var(--plum);
+}
+
+/* Layout */
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.trail {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #ff4d8d 0%,
+    #ff9e5e 20%,
+    #ffe066 40%,
+    #6fe3d6 60%,
+    #6f9bff 80%,
+    #c77dff 100%
+  );
+  opacity: 0.85;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.kicker {
+  font-size: 12.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin: 0 0 22px;
+}
+
+.dot {
+  color: var(--pink);
+}
+
+.muted {
+  color: var(--cream-dim);
+}
+
+.faint {
+  color: var(--cream-dim);
+  opacity: 0.7;
+}
+
+/* Surfaces */
+.panel {
+  background: var(--plum-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--cream);
+}
+
+.card {
+  display: block;
+  background: var(--plum-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  transition: 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 77, 141, 0.55);
+  background: var(--plum-3);
+}
+
+.tag {
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* Buttons */
+.btn,
+.btn-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 15px;
+  line-height: 1.2;
+  border: 1px solid var(--line);
+  color: var(--cream);
+  background: transparent;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.btn:hover {
+  border-color: var(--pink);
+  color: #fff;
+}
+
+.btn-solid {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #1a0a11;
+  font-weight: 700;
+}
+
+.btn-solid:hover {
+  filter: brightness(1.08);
+}
+
+.btn-solid:disabled,
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: rgba(255, 77, 141, 0.6);
+  color: var(--pink);
+}
+
+.btn-danger:hover {
+  background: rgba(255, 77, 141, 0.12);
+  color: #fff;
+}
+
+/* Form fields */
+.field,
+input[type="search"],
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+  background: var(--plum-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--cream);
+  font-size: 15px;
+}
+
+.field::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: rgba(191, 175, 194, 0.7);
+}
+
+.field:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(255, 77, 141, 0.55);
+  outline-offset: 1px;
+}
+
+select option {
+  background: var(--plum-2);
+  color: var(--cream);
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+  background: var(--plum-2);
+  color: var(--cream);
+  transition: 0.18s;
+}
+
+.chip:hover {
+  border-color: var(--pink);
+}
+
+.chip[aria-current="true"] {
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #1a0a11;
+  font-weight: 700;
 }

@@ -122,10 +122,10 @@ export default function SosTools({
   return (
     <div className="space-y-8">
       <section aria-labelledby="where" className="space-y-3">
-        <h2 id="where" className="text-lg font-semibold">
+        <h2 id="where" className="text-xl">
           Where you are
         </h2>
-        <p className="max-w-2xl text-sm text-black/60">
+        <p className="max-w-2xl text-sm muted">
           Type the place you are in. The app does not read your GPS and keeps this on your device
           only. Read it to the operator.
         </p>
@@ -138,9 +138,9 @@ export default function SosTools({
             value={location}
             onChange={(event) => setLocation(event.target.value)}
             placeholder="For example: corner of Long Street and Kloof Street"
-            className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+            className="min-w-0 flex-1 field px-3 py-2 text-sm"
           />
-          <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
+          <button type="submit" className="btn-solid">
             Save on this device
           </button>
         </form>
@@ -152,10 +152,10 @@ export default function SosTools({
       </section>
 
       <section aria-labelledby="contacts" className="space-y-3">
-        <h2 id="contacts" className="text-lg font-semibold">
+        <h2 id="contacts" className="text-xl">
           Trusted contacts
         </h2>
-        <p className="max-w-2xl text-sm text-black/60">
+        <p className="max-w-2xl text-sm muted">
           {signedIn
             ? "Saved to your account, so they follow you to another device. Only you can see them."
             : "Stored on this device only. Sign in to save them to an account and keep them on a new phone."}
@@ -170,7 +170,7 @@ export default function SosTools({
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Name"
-            className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+            className="min-w-0 flex-1 field px-3 py-2 text-sm"
           />
           <label htmlFor="contact-number" className="sr-only">
             Contact number
@@ -181,9 +181,9 @@ export default function SosTools({
             onChange={(event) => setNumber(event.target.value)}
             placeholder="Number"
             inputMode="tel"
-            className="min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
+            className="min-w-0 flex-1 field px-3 py-2 text-sm"
           />
-          <button type="submit" className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
+          <button type="submit" className="btn-solid">
             Add
           </button>
         </form>
@@ -195,23 +195,23 @@ export default function SosTools({
             {contacts.map((contact) => (
               <li
                 key={contact.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-3"
+                className="flex items-center justify-between gap-3 panel p-3"
               >
                 <div>
                   <p className="text-sm font-medium">{contact.name}</p>
-                  <p className="text-xs text-black/50">{contact.number}</p>
+                  <p className="text-xs muted">{contact.number}</p>
                 </div>
                 <div className="flex gap-2">
                   <a
                     href={`tel:${contact.number.replace(/[^+\d]/g, "")}`}
-                    className="rounded-lg border border-black/20 px-3 py-1 text-sm"
+                    className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm"
                   >
                     Call
                   </a>
                   <button
                     type="button"
                     onClick={() => removeContact(contact)}
-                    className="rounded-lg border border-black/10 px-3 py-1 text-sm text-black/60"
+                    className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm muted"
                   >
                     Remove
                   </button>
@@ -220,7 +220,7 @@ export default function SosTools({
             ))}
           </ul>
         ) : ready ? (
-          <p className="text-sm text-black/50">
+          <p className="text-sm muted">
             No contacts yet.{" "}
             {signedIn ? null : (
               <Link href="/signin" className="underline">
@@ -232,20 +232,20 @@ export default function SosTools({
       </section>
 
       <section aria-labelledby="say" className="space-y-3">
-        <h2 id="say" className="text-lg font-semibold">
+        <h2 id="say" className="text-xl">
           What to say
         </h2>
-        <p className="rounded-lg border border-black/10 bg-white p-3 text-sm">{message}</p>
+        <p className="panel p-3 text-sm">{message}</p>
         <button
           type="button"
           onClick={copyMessage}
-          className="rounded-lg border border-black/20 bg-white px-4 py-2 text-sm font-medium"
+          className="btn"
         >
           {copied ? "Copied" : "Copy this text"}
         </button>
       </section>
 
-      <p className="text-xs text-black/50">
+      <p className="text-xs muted">
         {offlineReady
           ? "This page is stored on your device and opens without data."
           : "The page could not be stored for offline use. Keep the numbers written down as well."}

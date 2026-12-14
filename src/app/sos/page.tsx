@@ -37,35 +37,35 @@ export default async function SosPage() {
   const anyUnchecked = sorted.some((c) => c.needsRecheck || !c.verifiedAt);
 
   return (
-    <div className="space-y-8">
+    <div className="wrap space-y-8 py-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Emergency help</h1>
-        <p className="max-w-2xl text-black/70">
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Emergency help</h1>
+        <p className="max-w-2xl muted">
           If a life is in danger, call <a className="font-semibold underline" href="tel:112">112</a> now.
           This app does not send help for you and does not track you.
         </p>
-        <p className="text-xs text-black/50">
+        <p className="text-xs muted">
           Save this page to your home screen. It keeps working when you have no data.
         </p>
       </header>
 
       <section aria-labelledby="numbers" className="space-y-3">
-        <h2 id="numbers" className="text-lg font-semibold">
+        <h2 id="numbers" className="text-xl">
           Cape Town numbers
         </h2>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {sorted.map((contact) => (
             <li
               key={contact.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-white p-3"
+              className="flex items-center justify-between gap-3 panel p-3"
             >
               <div>
                 <p className="text-sm font-medium">{contact.label}</p>
-                <p className="text-xs text-black/50">{contact.number}</p>
+                <p className="text-xs muted">{contact.number}</p>
               </div>
               <a
                 href={telHref(contact.number)}
-                className="whitespace-nowrap rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white"
+                className="btn-solid whitespace-nowrap px-4 py-2 text-sm"
               >
                 Call
               </a>
@@ -73,12 +73,12 @@ export default async function SosPage() {
           ))}
         </ul>
         {sorted.length === 0 ? (
-          <p className="rounded-lg border border-black/10 bg-white p-4 text-sm text-black/60">
+          <p className="panel p-4 text-sm muted">
             No numbers loaded. Call 112 from any cellphone.
           </p>
         ) : null}
         {anyUnchecked ? (
-          <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+          <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-xs">
             These numbers come from the Western Cape Government and City of Cape Town pages. Nobody
             has phoned them to confirm. The owner must confirm them before launch.
           </p>
@@ -90,7 +90,7 @@ export default async function SosPage() {
         initialContacts={savedContacts.map((c) => ({ id: c.id, name: c.name, number: c.phone ?? "" }))}
       />
 
-      <p className="max-w-2xl text-xs text-black/50">
+      <p className="max-w-2xl text-xs muted">
         Emergency help is never paywalled. The app shows no adverts here and asks for no payment.
       </p>
     </div>

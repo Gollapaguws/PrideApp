@@ -11,31 +11,45 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">
-        <header className="border-b border-black/10">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <Link href="/" className="font-semibold tracking-tight">
-              GlimmerTrail
-            </Link>
-            <nav className="flex items-center gap-4 text-sm">
-              <Link href="/directory" className="underline-offset-4 hover:underline">
+      <body className="antialiased">
+        <header className="sticky top-0 z-20 bg-[rgba(23,14,27,0.82)] backdrop-blur-[10px]">
+          <div className="wrap">
+            <nav className="flex h-[68px] items-center gap-7 text-[15px]">
+              <Link href="/" className="serif text-[22px] tracking-[0.2px]">
+                Glimmer<span className="text-[var(--pink)]">Trail</span>
+              </Link>
+              <span className="flex-1" />
+              <Link href="/directory" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] sm:inline">
                 Directory
               </Link>
-              <Link href="/sos" className="font-medium text-red-700 underline-offset-4 hover:underline">
+              <Link href="/#plans" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] sm:inline">
+                Plans
+              </Link>
+              <Link
+                href="/sos"
+                className="text-[15px] font-bold tracking-[0.5px] text-[var(--pink)] hover:text-white"
+              >
                 SOS
               </Link>
-              <Link href="/signin" className="underline-offset-4 hover:underline">
+              <Link href="/signin" className="btn">
                 Sign in
               </Link>
-              <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-black/60">Proposal</span>
+              <span className="chip hidden md:inline-flex">Proposal</span>
             </nav>
           </div>
+          <div className="trail" aria-hidden="true" />
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-5xl px-4 py-10 text-xs leading-relaxed text-black/50">
-          Discussion proposal. Not a live or officially endorsed service. Prices, figures and
-          translations are illustrative and must be re-checked before publication. The app is a
-          dialler and referral tool. It does not dispatch emergency services.
+
+        <main>{children}</main>
+
+        <footer className="mt-16 border-t border-[var(--line)] py-10 pb-16 text-[13.5px] text-[var(--cream-dim)]">
+          <div className="wrap flex flex-wrap justify-between gap-5">
+            <span>Discussion proposal. Not a live or officially endorsed service.</span>
+            <span className="max-w-xl">
+              Prices and figures are illustrative and must be re-checked before publication. The app
+              is a dialler and referral tool. It does not dispatch emergency services.
+            </span>
+          </div>
         </footer>
       </body>
     </html>

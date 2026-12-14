@@ -40,8 +40,8 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
   const isSample = listing.slug.startsWith("sample-");
 
   return (
-    <article className="space-y-6">
-      <nav className="text-sm text-black/50">
+    <article className="wrap space-y-6 py-10">
+      <nav className="text-sm muted">
         <Link href="/directory" className="underline">
           Directory
         </Link>
@@ -52,17 +52,17 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       {isSample ? (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-sm">
           Sample data. This place is invented for testing and is not a real business.
         </p>
       ) : null}
 
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{listing.name}</h1>
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">{listing.name}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <TrustBadge status={listing.trustStatus} />
           {latestCheck?.checkedAt ? (
-            <span className="text-xs text-black/50">
+            <span className="text-xs muted">
               Checked {latestCheck.checkedAt.toISOString().slice(0, 10)}
               {latestCheck.validUntil
                 ? `, valid to ${latestCheck.validUntil.toISOString().slice(0, 10)}`
@@ -70,28 +70,28 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
             </span>
           ) : null}
           {listing.sponsorship ? (
-            <span className="text-xs text-amber-800">Sponsored listing</span>
+            <span className="text-xs text-amber-300">Sponsored listing</span>
           ) : null}
         </div>
       </header>
 
-      <p className="max-w-2xl text-black/70">{listing.description}</p>
+      <p className="max-w-2xl muted">{listing.description}</p>
 
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-black/10 bg-white p-3">
-          <dt className="text-xs uppercase tracking-wide text-black/40">Address</dt>
+        <div className="panel p-3">
+          <dt className="text-xs uppercase tracking-wide faint">Address</dt>
           <dd>{listing.address ?? "Not given"}</dd>
         </div>
-        <div className="rounded-lg border border-black/10 bg-white p-3">
-          <dt className="text-xs uppercase tracking-wide text-black/40">Price band</dt>
+        <div className="panel p-3">
+          <dt className="text-xs uppercase tracking-wide faint">Price band</dt>
           <dd>{listing.priceBand ?? "Not given"}</dd>
         </div>
-        <div className="rounded-lg border border-black/10 bg-white p-3">
-          <dt className="text-xs uppercase tracking-wide text-black/40">Accessibility</dt>
+        <div className="panel p-3">
+          <dt className="text-xs uppercase tracking-wide faint">Accessibility</dt>
           <dd>{listing.accessibility ?? "Not assessed yet"}</dd>
         </div>
-        <div className="rounded-lg border border-black/10 bg-white p-3">
-          <dt className="text-xs uppercase tracking-wide text-black/40">Languages</dt>
+        <div className="panel p-3">
+          <dt className="text-xs uppercase tracking-wide faint">Languages</dt>
           <dd>{listing.languages.length ? listing.languages.join(", ") : "Not given"}</dd>
         </div>
       </dl>
@@ -100,7 +100,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         {listing.phone ? (
           <a
             href={`tel:${listing.phone.replace(/\s+/g, "")}`}
-            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white"
+            className="btn-solid"
           >
             Call {listing.phone}
           </a>
@@ -110,14 +110,14 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
             href={listing.website}
             rel="noopener noreferrer nofollow"
             target="_blank"
-            className="rounded-lg border border-black/20 bg-white px-4 py-2 text-sm font-medium"
+            className="btn"
           >
             Website
           </a>
         ) : null}
       </div>
 
-      <p className="max-w-2xl text-xs text-black/50">
+      <p className="max-w-2xl text-xs muted">
         A label can never be bought. It comes from an ownership or conduct check that an admin
         records. Emergency help is never paywalled.
       </p>

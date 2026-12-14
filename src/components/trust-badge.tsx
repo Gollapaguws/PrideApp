@@ -1,11 +1,11 @@
 const LABELS: Record<string, { text: string; className: string }> = {
-  VERIFIED_OWNED: { text: "LGBTQ+-owned", className: "bg-violet-100 text-violet-900 ring-violet-300" },
-  VERIFIED_FRIENDLY: { text: "LGBTQ+-friendly", className: "bg-teal-100 text-teal-900 ring-teal-300" },
-  COMMUNITY_SUPPORTER: { text: "Community supporter", className: "bg-amber-100 text-amber-900 ring-amber-300" },
-  PENDING: { text: "Verification pending", className: "bg-black/5 text-black/60 ring-black/10" },
-  UNVERIFIED: { text: "Not verified", className: "bg-black/5 text-black/60 ring-black/10" },
-  REJECTED: { text: "Not listed", className: "bg-red-100 text-red-900 ring-red-300" },
-  SUSPENDED: { text: "Suspended", className: "bg-red-100 text-red-900 ring-red-300" },
+  VERIFIED_OWNED: { text: "LGBTQ+-owned", className: "bg-violet-500/15 text-violet-200 ring-violet-400/40" },
+  VERIFIED_FRIENDLY: { text: "LGBTQ+-friendly", className: "bg-teal-500/15 text-teal-200 ring-teal-400/40" },
+  COMMUNITY_SUPPORTER: { text: "Community supporter", className: "bg-amber-500/15 text-amber-200 ring-amber-400/40" },
+  PENDING: { text: "Verification pending", className: "bg-white/5 text-[var(--cream-dim)] ring-white/15" },
+  UNVERIFIED: { text: "Not verified", className: "bg-white/5 text-[var(--cream-dim)] ring-white/15" },
+  REJECTED: { text: "Not listed", className: "bg-red-500/15 text-red-200 ring-red-400/40" },
+  SUSPENDED: { text: "Suspended", className: "bg-red-500/15 text-red-200 ring-red-400/40" },
 };
 
 // Only these labels may appear in the public directory.

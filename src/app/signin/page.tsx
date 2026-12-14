@@ -19,21 +19,21 @@ export default async function SignInPage({
   const user = await getSessionUser();
 
   return (
-    <div className="max-w-lg space-y-6">
+    <div className="wrap max-w-lg space-y-6 py-10">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Sign in</h1>
-        <p className="text-black/60">A link by email. No password to remember.</p>
+        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Sign in</h1>
+        <p className="muted">A link by email. No password to remember.</p>
       </header>
 
       {user ? (
-        <p className="rounded-lg border border-black/10 bg-white p-3 text-sm">
+        <p className="panel p-3 text-sm">
           You are signed in{user.role === "ADMIN" ? " as an admin" : ""}.
         </p>
       ) : null}
 
       <SignInForm initialToken={token ?? ""} signedIn={Boolean(user)} />
 
-      <p className="text-xs text-black/50">
+      <p className="text-xs muted">
         {isMailConfigured()
           ? "We send a link to your inbox. The link works once and expires in 15 minutes. We do not sell your address."
           : "Email delivery is not connected yet. The link shows on this page and in the server log. Do not use a work address you would not want in a demo database."}
