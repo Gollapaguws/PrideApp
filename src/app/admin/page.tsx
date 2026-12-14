@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
 import { TrustBadge } from "@/components/trust-badge";
-import { AgeForm, TrustForm } from "./admin-forms";
+import { AgeForm, TrustForm, VerificationForm } from "./admin-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +80,11 @@ export default async function AdminPage({
             address: true,
             trustStatus: true,
             category: { select: { name: true } },
+            verifications: {
+              where: { outcome: "PASSED" },
+              orderBy: { createdAt: "desc" },
+              select: { kind: true },
+            },
           },
         })
       : [];
@@ -181,7 +186,16 @@ export default async function AdminPage({
                   {listing.category.name} · {listing.address}
                 </span>
               </div>
+              <p className="text-xs text-black/50">
+                Passed checks:{" "}
+                {listing.verifications.length === 0
+                  ? "none yet"
+                  : [...new Set(listing.verifications.map((item) => item.kind))]
+                      .map((kind) => kind.toLowerCase().replace("_", " "))
+                      .join(", ")}
+              </p>
               <TrustForm slug={listing.slug} current={listing.trustStatus} />
+              <VerificationForm slug={listing.slug} />
             </li>
           ))}
         </ul>
