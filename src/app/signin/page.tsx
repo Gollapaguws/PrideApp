@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSessionUser } from "@/lib/age-gate";
+import { isMailConfigured } from "@/lib/mail";
 import SignInForm from "./signin-form";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +34,9 @@ export default async function SignInPage({
       <SignInForm initialToken={token ?? ""} signedIn={Boolean(user)} />
 
       <p className="text-xs text-black/50">
-        Email delivery is not connected yet. The link shows on this page and in the server log.
-        Do not use a work address you would not want in a demo database.
+        {isMailConfigured()
+          ? "We send a link to your inbox. The link works once and expires in 15 minutes. We do not sell your address."
+          : "Email delivery is not connected yet. The link shows on this page and in the server log. Do not use a work address you would not want in a demo database."}
       </p>
     </div>
   );

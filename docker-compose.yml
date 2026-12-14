@@ -23,9 +23,16 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://prideapp:${POSTGRES_PASSWORD:-changeme}@db:5432/prideapp?schema=public
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://glimmertrail.refraktapps.com}
-      # No email service is connected yet, so the sign-in link is also shown on the
-      # page. Set this to 0 once email delivery works.
-      DEMO_SIGNIN_LINKS: ${DEMO_SIGNIN_LINKS:-1}
+      # 1 = show the sign-in link on the page as well as sending it. Only for a
+      # demo build. 0 = send by email only.
+      DEMO_SIGNIN_LINKS: ${DEMO_SIGNIN_LINKS:-0}
+      # Mail delivery. When these are empty, no mail is sent and the link is logged.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-0}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     ports:
       - "3002:3000"
     depends_on:
