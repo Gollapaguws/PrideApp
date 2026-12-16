@@ -158,6 +158,24 @@ export default function PushSettings({
     }
   }
 
+  async function withdrawConsent() {
+    setBusy(true);
+    setMessage("");
+    try {
+      await fetch("/api/consents", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: "push", granted: false }),
+      });
+      setMessage("Push consent is off.");
+      router.refresh();
+    } catch {
+      setMessage("Could not turn off push consent.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function turnOff() {
     setBusy(true);
     setMessage("");
@@ -233,6 +251,16 @@ export default function PushSettings({
         {state === "on" ? (
           <button type="button" onClick={turnOff} disabled={busy} className="btn disabled:opacity-50">
             {busy ? "Working…" : "Turn off push notifications"}
+          </button>
+        ) : null}
+        {consentGranted && state !== "on" && state !== "checking" ? (
+          <button
+            type="button"
+            onClick={withdrawConsent}
+            disabled={busy}
+            className="btn disabled:opacity-50"
+          >
+            {busy ? "Working…" : "Turn off push consent"}
           </button>
         ) : null}
         <span className="text-xs faint">
