@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { POLICIES, policyPublished } from "@/lib/policy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -65,6 +66,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               is a dialler and referral tool. It does not dispatch emergency services.
             </span>
           </div>
+          {policyPublished() ? (
+            <div className="wrap mt-4 flex flex-wrap gap-5">
+              <Link href="/policies" className="underline">
+                Policies
+              </Link>
+              <Link href={POLICIES.privacy.href} className="underline">
+                Privacy policy
+              </Link>
+              <Link href={POLICIES.paia.href} className="underline">
+                PAIA manual
+              </Link>
+            </div>
+          ) : null}
         </footer>
       </body>
     </html>

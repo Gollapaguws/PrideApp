@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
+    "policy:check": "node scripts/policy-check.mjs",
     "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio"
   },

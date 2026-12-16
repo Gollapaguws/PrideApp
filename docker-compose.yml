@@ -42,6 +42,11 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       # Secret for the reminder cron endpoint (/api/cron/reminders).
       CRON_SECRET: ${CRON_SECRET:-}
+      # 1 = show the policy pages (/policies/*) and their links. Keep 0 until a
+      # South African privacy lawyer has reviewed docs/popia and the placeholders
+      # are filled. The pages also refuse to show text that still has a DRAFT
+      # notice or [bracketed] placeholders.
+      POLICY_PUBLISHED: ${POLICY_PUBLISHED:-0}
     volumes:
       - agecheckmedia:/app/private
     ports:

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/age-gate";
+import { POLICIES, policyPublished } from "@/lib/policy";
 import { prisma } from "@/lib/prisma";
 import WelcomeForm from "./welcome-form";
 
@@ -47,7 +48,7 @@ export default async function WelcomePage() {
           number needed.
         </p>
       </header>
-      <WelcomeForm />
+      <WelcomeForm privacyHref={policyPublished() ? POLICIES.privacy.href : null} />
     </div>
   );
 }

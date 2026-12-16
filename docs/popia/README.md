@@ -56,10 +56,28 @@ document that still contains a bracket.
    checks. Confirm the open points in that schedule with the lawyer (consent
    period, reported messages, open reports, age-check decision row, backups and
    logs).
-6. **Publish and link.** Publish the reviewed policy pages in the app, link
-   them from signup, the consent step and More, and bump `POLICY_VERSION` in
-   `src/lib/consent.ts` and the `CONSENT_TEXT` wording if the reviewed wording
-   changes.
+6. **Publish and link.** The app is ready for the pages. The source text stays
+   in this folder; the app reads `privacy-policy.md` and `paia-manual.md` from
+   `docs/popia/` at runtime. Do this in order:
+   - Fill every placeholder and remove the draft notice at the top of each
+     document. Put the final reviewed text in `privacy-policy.md` and
+     `paia-manual.md`.
+   - Run `npm run policy:check`. It lists what still blocks publication and
+     must report both documents ready.
+   - Set `POLICY_PUBLISHED="1"` in the server `.env` and rebuild
+     (`docker compose up -d --build`). With `0` (the default) the routes
+     `/policies`, `/policies/privacy` and `/policies/paia` return 404 and no
+     page links to them. With `1`, the footer, the signup consent step and
+     More link to them. If the flag is `1` but the text still has a draft
+     notice or `[brackets]`, the page shows a short "not ready" message and
+     no policy text.
+   - Bump `POLICY_VERSION` in `src/lib/consent.ts` and the `CONSENT_TEXT`
+     wording if the reviewed wording changes.
+   - Worker-owned internal documents (processor register, retention schedule,
+     security safeguards) stay internal. Links to them from the public
+     documents show as plain text in the app.
+   - Do not commit the real `.env`. Keep the placeholders filled only in the
+     deployed source or in a separate reviewed copy.
 7. **PAIA manual availability.** Place the manual on the website and keep a
    copy at the organisation's address, as PAIA requires.
 

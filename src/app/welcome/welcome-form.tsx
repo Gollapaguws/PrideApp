@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CONSENT_TEXT, REQUIRED_CONSENTS, type ConsentKind } from "@/lib/consent";
 
 const OPTIONAL: ConsentKind[] = ["email", "push"];
 
-export default function WelcomeForm() {
+export default function WelcomeForm({ privacyHref = null }: { privacyHref?: string | null }) {
   const router = useRouter();
   const [handle, setHandle] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -138,6 +139,14 @@ export default function WelcomeForm() {
             />
             <span>
               {CONSENT_TEXT[kind]}
+              {kind === "privacy" && privacyHref ? (
+                <>
+                  {" "}
+                  <Link href={privacyHref} className="underline" target="_blank">
+                    Read the privacy policy
+                  </Link>
+                </>
+              ) : null}
               {REQUIRED_CONSENTS.includes(kind) ? (
                 <span className="text-[var(--pink)]"> Required.</span>
               ) : (

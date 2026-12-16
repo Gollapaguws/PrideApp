@@ -9,6 +9,7 @@ import {
   SETTINGS_CONSENT_KINDS,
   consentState,
 } from "@/lib/consent";
+import { POLICIES, policyPublished } from "@/lib/policy";
 import { prisma } from "@/lib/prisma";
 import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
 import AgeCheckForm from "./age-check-form";
@@ -141,6 +142,13 @@ export default async function AccountPage() {
         <p className="text-sm muted">
           A grant or a withdrawal is a new entry. The history below never changes.
         </p>
+        {policyPublished() ? (
+          <p className="text-sm">
+            <Link href={POLICIES.privacy.href} className="underline">
+              Read the privacy policy
+            </Link>
+          </p>
+        ) : null}
         <div className="panel px-4 py-2">
           {SETTINGS_CONSENT_KINDS.map((kind) => (
             <ConsentToggle
@@ -201,8 +209,22 @@ export default async function AccountPage() {
       </section>
 
       <p className="text-xs faint">
-        Policies are drafts until a South African privacy lawyer reviews them. Account deletion
-        removes you from public surfaces at once; the full purge follows within 30 days.
+        {policyPublished() ? (
+          <>
+            <Link href={POLICIES.privacy.href} className="underline">
+              Privacy policy
+            </Link>{" "}
+            ·{" "}
+            <Link href={POLICIES.paia.href} className="underline">
+              PAIA manual
+            </Link>
+            . 
+          </>
+        ) : (
+          "Policies are drafts until a South African privacy lawyer reviews them. "
+        )}
+        Account deletion removes you from public surfaces at once; the full purge follows within 30
+        days.
       </p>
     </div>
   );
