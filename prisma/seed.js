@@ -5,6 +5,7 @@
 const { PrismaClient } = require("@prisma/client");
 const { buildListings } = require("./seed-listings");
 const { buildEvents } = require("./seed-events");
+const { buildRooms } = require("./seed-rooms");
 
 const prisma = new PrismaClient();
 
@@ -158,6 +159,15 @@ async function main() {
     });
   }
 
+  // Sample rooms. Upsert by slug so a restart does not add rows twice.
+  for (const room of buildRooms()) {
+    await prisma.room.upsert({
+      where: { slug: room.slug },
+      update: room,
+      create: room,
+    });
+  }
+
   const counts = {
     sosContacts: await prisma.sosContact.count(),
     categories: await prisma.category.count(),
@@ -165,6 +175,7 @@ async function main() {
     countries: await prisma.country.count(),
     listings: await prisma.listing.count(),
     events: await prisma.event.count(),
+    rooms: await prisma.room.count(),
   };
   console.log("Seed done:", counts);
 }
