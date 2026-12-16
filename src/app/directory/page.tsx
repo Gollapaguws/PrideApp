@@ -89,6 +89,13 @@ export default async function DirectoryPage({
           {total} listed {total === 1 ? "place" : "places"}
           {query ? ` that match "${query}"` : ""}. Every listing shows how it was checked.
         </p>
+        <p className="text-sm">
+          Know a place that should be here?{" "}
+          <Link href="/directory/submit" className="underline">
+            Suggest a listing
+          </Link>
+          .
+        </p>
       </header>
 
       <form action="/directory" method="get" className="flex flex-wrap gap-2" role="search">
