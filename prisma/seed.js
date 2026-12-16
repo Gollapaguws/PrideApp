@@ -43,6 +43,34 @@ const countries = [
   { code: "US", name: "United States", flag: "🇺🇸" },
 ];
 
+// One country group per country. The group has a member count and no member list.
+const groups = [
+  {
+    countryCode: "ZA",
+    slug: "south-africa",
+    name: "South Africa",
+    description: "For people who live in South Africa and everyone coming to Cape Town. Join to show you are here. There is no member list and no group chat.",
+  },
+  {
+    countryCode: "GB",
+    slug: "united-kingdom",
+    name: "United Kingdom",
+    description: "For people travelling from the United Kingdom, and for anyone with ties there. Join to show you are here. There is no member list and no group chat.",
+  },
+  {
+    countryCode: "DE",
+    slug: "germany",
+    name: "Germany",
+    description: "For people travelling from Germany, and for anyone with ties there. Join to show you are here. There is no member list and no group chat.",
+  },
+  {
+    countryCode: "US",
+    slug: "united-states",
+    name: "United States",
+    description: "For people travelling from the United States, and for anyone with ties there. Join to show you are here. There is no member list and no group chat.",
+  },
+];
+
 // Emergency numbers for Cape Town. Checked against the Western Cape Government
 // page "Know who you can call in an emergency" and the City of Cape Town
 // emergency page on 14 December 2026. Nobody has phoned them yet, so they stay
@@ -114,6 +142,18 @@ async function main() {
       where: { code: country.code },
       update: country,
       create: country,
+    });
+  }
+
+  for (const group of groups) {
+    await prisma.group.upsert({
+      where: { slug: group.slug },
+      update: {
+        countryCode: group.countryCode,
+        name: group.name,
+        description: group.description,
+      },
+      create: group,
     });
   }
 
@@ -192,6 +232,7 @@ async function main() {
     categories: await prisma.category.count(),
     plans: await prisma.plan.count(),
     countries: await prisma.country.count(),
+    groups: await prisma.group.count(),
     listings: await prisma.listing.count(),
     events: await prisma.event.count(),
     rooms: await prisma.room.count(),

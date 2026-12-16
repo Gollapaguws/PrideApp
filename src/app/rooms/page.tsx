@@ -41,7 +41,11 @@ export default async function RoomsPage() {
         <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Talk in the open</h1>
         <p className="muted max-w-2xl">
           Rooms are the only place where people talk in this pilot. There are no private messages.
-          Every room has a member cap and a slow mode.
+          Every room has a member cap and a slow mode. Looking for people by country? See{" "}
+          <Link href="/groups" className="underline">
+            Groups
+          </Link>
+          .
         </p>
       </header>
 

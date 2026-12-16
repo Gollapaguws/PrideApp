@@ -188,6 +188,22 @@ export default async function AccountPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-xl">Groups and rooms</h2>
+        <p className="text-sm muted">
+          Find people by country in Groups, or talk in the open in Rooms. There are no private
+          messages.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/groups" className="btn">
+            Groups
+          </Link>
+          <Link href="/rooms" className="btn">
+            Rooms
+          </Link>
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl">Guides and care</h2>
         <p className="text-sm muted">
           Short guides for the festival, and a list of care services. Each care entry names its

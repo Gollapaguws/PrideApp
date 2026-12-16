@@ -29,6 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/rooms" className="text-[var(--cream-dim)] hover:text-[var(--cream)]">
                 Rooms
               </Link>
+              <Link href="/groups" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] sm:inline">
+                Groups
+              </Link>
               <Link href="/guides" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] lg:inline">
                 Guides
               </Link>
