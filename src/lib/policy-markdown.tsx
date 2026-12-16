@@ -47,7 +47,10 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       const label = parts?.[1] ?? token;
       const link = parts ? resolveLink(parts[2]) : null;
       if (!link) {
-        nodes.push(<span key={key}>{label}</span>);
+        // Internal documents are not public. Show the name as plain text, without
+        // the .md file extension or hyphens.
+        const clean = label.replace(/\.md$/i, "").replace(/-/g, " ");
+        nodes.push(<span key={key}>{clean}</span>);
       } else if (link.external) {
         nodes.push(
           <a
