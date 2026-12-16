@@ -170,6 +170,7 @@ export function VerificationForm({ slug }: { slug: string }) {
   const [outcome, setOutcome] = useState<string>("PASSED");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
+  const [validUntil, setValidUntil] = useState("");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -178,9 +179,11 @@ export function VerificationForm({ slug }: { slug: string }) {
       outcome,
       reference,
       notes,
+      validUntil: validUntil ? new Date(`${validUntil}T23:59:59+02:00`).toISOString() : null,
     });
     setReference("");
     setNotes("");
+    setValidUntil("");
   }
 
   return (
@@ -235,6 +238,17 @@ export function VerificationForm({ slug }: { slug: string }) {
         onChange={(event) => setNotes(event.target.value)}
         placeholder="Notes (optional)"
         className="w-40 field px-2 py-1 text-xs"
+      />
+      <label className="text-xs faint" htmlFor={`valid-${slug}`}>
+        Valid until
+      </label>
+      <input
+        id={`valid-${slug}`}
+        type="date"
+        value={validUntil}
+        onChange={(event) => setValidUntil(event.target.value)}
+        className="field px-2 py-1 text-xs"
+        title="Optional. A passed check stops counting after this date."
       />
       <button
         type="submit"
