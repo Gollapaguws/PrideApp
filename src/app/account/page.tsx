@@ -5,6 +5,7 @@ import { getSessionUser } from "@/lib/age-gate";
 import { CONSENT_KINDS, CONSENT_TEXT, REQUIRED_CONSENTS, consentState } from "@/lib/consent";
 import { prisma } from "@/lib/prisma";
 import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
+import BlockedList from "./blocked-list";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,19 @@ export default async function AccountPage() {
   });
 
   const state = consentState(consents);
+
+  const blocks = await prisma.relationship.findMany({
+    where: { fromUserId: user.id, kind: "BLOCK", state: "active" },
+    orderBy: { createdAt: "desc" },
+    select: {
+      to: { select: { id: true, profile: { select: { displayName: true, handle: true } } } },
+    },
+  });
+  const blockedPeople = blocks.map((row) => ({
+    userId: row.to.id,
+    name: row.to.profile?.displayName?.trim() || "Member",
+    handle: row.to.profile?.handle ?? null,
+  }));
 
   return (
     <div className="wrap max-w-3xl space-y-10 py-10">
@@ -115,6 +129,18 @@ export default async function AccountPage() {
             ))}
           </ul>
         </details>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl">Blocked people</h2>
+        <p className="text-sm muted">
+          A block hides your messages from each other in rooms. The other person is not told.
+        </p>
+        {blockedPeople.length > 0 ? (
+          <BlockedList people={blockedPeople} />
+        ) : (
+          <p className="panel p-4 text-sm muted">You have not blocked anyone.</p>
+        )}
       </section>
 
       <section className="space-y-3">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getBlockedIds } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
 import {
   PAGE_SIZE,
@@ -32,6 +33,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   if (!room || room.status === "CLOSED") notFound();
 
   const viewer = await getRoomViewer();
+  const blockedIds = viewer.state === "ok" ? await getBlockedIds(viewer.user.id) : [];
 
   const [memberCount, membership, rows] = await Promise.all([
     prisma.roomMember.count({ where: { roomId: room.id } }),
@@ -43,7 +45,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
       : Promise.resolve(null),
     viewer.state === "ok"
       ? prisma.message.findMany({
-          where: { roomId: room.id },
+          where: {
+            roomId: room.id,
+            ...(blockedIds.length > 0 ? { userId: { notIn: blockedIds } } : {}),
+          },
           orderBy: { createdAt: "desc" },
           take: PAGE_SIZE,
           select: messageSelect,

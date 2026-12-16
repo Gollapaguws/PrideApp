@@ -37,6 +37,10 @@ export default function RoomChat({
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("harassment");
+  const [reportDetail, setReportDetail] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(false);
   const lastIdRef = useRef<string | null>(
@@ -178,6 +182,58 @@ export default function RoomChat({
     }
   }
 
+  async function report(messageId: string) {
+    setReportBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          targetType: "message",
+          targetId: messageId,
+          reason: reportReason,
+          detail: reportDetail,
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "That did not work.");
+        return;
+      }
+      setReportFor(null);
+      setReportDetail("");
+      setReportReason("harassment");
+      setNotice("Report sent. A moderator will look at it. The other person is not told.");
+    } catch {
+      setError("Could not reach the server.");
+    } finally {
+      setReportBusy(false);
+    }
+  }
+
+  async function block(authorId: string) {
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/blocks/${encodeURIComponent(authorId)}`, { method: "POST" });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "That did not work.");
+        return;
+      }
+      setMessages((prev) => prev.filter((message) => message.authorId !== authorId));
+      setReportFor((current) => {
+        const target = messages.find((message) => message.id === current);
+        return target?.authorId === authorId ? null : current;
+      });
+      setNotice("You blocked this person. Their messages are hidden from you and yours from them. Undo this in More.");
+    } catch {
+      setError("Could not reach the server.");
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -214,10 +270,78 @@ export default function RoomChat({
                     Remove
                   </button>
                 ) : null}
+                {!message.mine && !message.deleted ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReportFor(reportFor === message.id ? null : message.id);
+                        setReportDetail("");
+                      }}
+                      className="underline text-[var(--cream-dim)] hover:text-[var(--pink)]"
+                    >
+                      Report
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => block(message.authorId)}
+                      className="underline text-[var(--cream-dim)] hover:text-[var(--pink)]"
+                    >
+                      Block
+                    </button>
+                  </>
+                ) : null}
               </div>
               <p className={message.deleted ? "faint text-sm italic" : "whitespace-pre-wrap break-words text-[15px]"}>
                 {message.body}
               </p>
+              {reportFor === message.id ? (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void report(message.id);
+                  }}
+                  className="space-y-2 rounded border border-white/10 p-3 text-xs"
+                >
+                  <label className="block space-y-1">
+                    <span className="font-medium">Why are you reporting this message?</span>
+                    <select
+                      value={reportReason}
+                      onChange={(event) => setReportReason(event.target.value)}
+                      className="field w-full px-2 py-1 text-xs"
+                    >
+                      <option value="harassment">Harassment or threats</option>
+                      <option value="hate">Hate speech</option>
+                      <option value="spam">Spam or selling</option>
+                      <option value="safety">Safety risk or doxxing</option>
+                      <option value="other">Something else</option>
+                    </select>
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="font-medium">More detail (optional)</span>
+                    <input
+                      value={reportDetail}
+                      onChange={(event) => setReportDetail(event.target.value)}
+                      maxLength={500}
+                      placeholder="What should the moderator know?"
+                      className="field w-full px-2 py-1 text-xs"
+                    />
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="submit" disabled={reportBusy} className="btn-solid px-2 py-1 text-xs">
+                      {reportBusy ? "Sending…" : "Send report"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReportFor(null)}
+                      className="btn px-2 py-1 text-xs"
+                    >
+                      Cancel
+                    </button>
+                    <span className="faint">Only a moderator sees this. The author is not told.</span>
+                  </div>
+                </form>
+              ) : null}
             </article>
           ))
         )}

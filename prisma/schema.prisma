@@ -89,6 +89,8 @@ model User {
   // Set only by an admin or a passed identity check.
   ageVerifiedAt DateTime?
   status        String    @default("active")
+  // Set by a moderator. While muted a user cannot post in rooms.
+  mutedUntil    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   deletedAt     DateTime?
@@ -518,11 +520,14 @@ model Report {
   detail     String?
   state      ReportState @default(OPEN)
   handledBy  String?
+  handledAt  DateTime?
+  resolution String?
   createdAt  DateTime    @default(now())
 
   reporter User? @relation("ReportReporter", fields: [reporterId], references: [id])
 
   @@index([state])
+  @@index([targetType, targetId])
 }
 
 model ModerationLog {

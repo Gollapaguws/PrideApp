@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
+import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
 import { TrustBadge } from "@/components/trust-badge";
-import { AgeForm, TrustForm, VerificationForm } from "./admin-forms";
+import {
+  AgeForm,
+  RemoveMessageForm,
+  ReportForm,
+  TrustForm,
+  UserModerationForm,
+  VerificationForm,
+} from "./admin-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -44,13 +52,14 @@ export default async function AdminPage({
   }
 
   const { tab, q, page } = await searchParams;
-  const view = tab === "users" ? "users" : "listings";
+  const view = tab === "users" ? "users" : tab === "reports" ? "reports" : "listings";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [listingCount, userCount] = await Promise.all([
+  const [listingCount, userCount, openReportCount] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
+    prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
   ]);
 
   const listingWhere = {
@@ -64,7 +73,12 @@ export default async function AdminPage({
     ...(query ? { email: { contains: query, mode: "insensitive" as const } } : {}),
   };
 
-  const total = view === "users" ? await prisma.user.count({ where: userWhere }) : await prisma.listing.count({ where: listingWhere });
+  const total =
+    view === "reports"
+      ? openReportCount
+      : view === "users"
+        ? await prisma.user.count({ where: userWhere })
+        : await prisma.listing.count({ where: listingWhere });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listings =
@@ -96,14 +110,77 @@ export default async function AdminPage({
           orderBy: { createdAt: "desc" },
           skip: (currentPage - 1) * PAGE_SIZE,
           take: PAGE_SIZE,
-          select: { id: true, email: true, role: true, ageVerifiedAt: true, createdAt: true },
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            status: true,
+            mutedUntil: true,
+            ageVerifiedAt: true,
+            createdAt: true,
+          },
         })
       : [];
+
+  const reports =
+    view === "reports"
+      ? await prisma.report.findMany({
+          orderBy: [{ state: "asc" }, { createdAt: "desc" }],
+          take: 100,
+          select: {
+            id: true,
+            targetType: true,
+            targetId: true,
+            reason: true,
+            detail: true,
+            state: true,
+            resolution: true,
+            createdAt: true,
+            handledAt: true,
+            reporter: { select: { email: true } },
+          },
+        })
+      : [];
+
+  const reportMessageIds = reports.filter((r) => r.targetType === "message").map((r) => r.targetId);
+  const reportUserIds = reports.filter((r) => r.targetType === "user").map((r) => r.targetId);
+
+  const [reportMessages, reportUsers] = await Promise.all([
+    reportMessageIds.length > 0
+      ? prisma.message.findMany({
+          where: { id: { in: reportMessageIds } },
+          select: {
+            id: true,
+            body: true,
+            deletedAt: true,
+            userId: true,
+            room: { select: { slug: true, name: true } },
+            user: {
+              select: { email: true, status: true, mutedUntil: true, profile: { select: { displayName: true } } },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    reportUserIds.length > 0
+      ? prisma.user.findMany({
+          where: { id: { in: reportUserIds } },
+          select: {
+            id: true,
+            email: true,
+            status: true,
+            mutedUntil: true,
+            profile: { select: { displayName: true } },
+          },
+        })
+      : Promise.resolve([]),
+  ]);
+  const messageById = new Map(reportMessages.map((m) => [m.id, m]));
+  const userById = new Map(reportUsers.map((u) => [u.id, u]));
 
   function href(next: { tab?: string; page?: number }) {
     const params = new URLSearchParams();
     const nextTab = next.tab ?? view;
-    if (nextTab === "users") params.set("tab", "users");
+    if (nextTab === "users" || nextTab === "reports") params.set("tab", nextTab);
     if (query) params.set("q", query);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const qs = params.toString();
@@ -135,8 +212,16 @@ export default async function AdminPage({
         >
           Users <span className="text-xs opacity-60">{userCount}</span>
         </Link>
+        <Link
+          href={href({ tab: "reports", page: 1 })}
+          className="chip"
+          aria-current={view === "reports" ? true : undefined}
+        >
+          Reports <span className="text-xs opacity-60">{openReportCount}</span>
+        </Link>
       </nav>
 
+      {view !== "reports" ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
         {view === "users" ? <input type="hidden" name="tab" value="users" /> : null}
         <label htmlFor="admin-search" className="sr-only">
@@ -159,10 +244,12 @@ export default async function AdminPage({
           </Link>
         ) : null}
       </form>
+      ) : null}
 
       <p className="text-sm muted">
-        {total} {view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}
-        {query ? ` that match "${query}"` : ""}
+        {view === "reports"
+          ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
+          : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
       {view === "listings" ? (
@@ -197,7 +284,7 @@ export default async function AdminPage({
             </li>
           ))}
         </ul>
-      ) : (
+      ) : view === "users" ? (
         <ul className="space-y-2">
           {users.map((item) => (
             <li key={item.id} className="space-y-2 panel p-4">
@@ -206,24 +293,108 @@ export default async function AdminPage({
                 <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
                   {item.role}
                 </span>
+                {item.status !== "active" ? (
+                  <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">{item.status}</span>
+                ) : null}
+                {isMuted(item.mutedUntil) ? (
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                    Muted until {muteLabel(item.mutedUntil)}
+                  </span>
+                ) : null}
                 <span className="text-xs muted">
                   Adult check: {item.ageVerifiedAt ? `passed on ${formatDate(item.ageVerifiedAt)}` : "not passed"}
                 </span>
                 <span className="text-xs faint">Joined {formatDate(item.createdAt)}</span>
               </div>
               <AgeForm userId={item.id} verified={Boolean(item.ageVerifiedAt)} />
+              <UserModerationForm userId={item.id} status={item.status} muted={isMuted(item.mutedUntil)} />
             </li>
           ))}
         </ul>
+      ) : (
+        <ul className="space-y-2">
+          {reports.map((report) => {
+            const message = report.targetType === "message" ? messageById.get(report.targetId) : undefined;
+            const user = report.targetType === "user" ? userById.get(report.targetId) : undefined;
+            const author = message
+              ? {
+                  id: message.userId,
+                  email: message.user.email,
+                  name: message.user.profile?.displayName?.trim() || "Member",
+                  status: message.user.status,
+                  mutedUntil: message.user.mutedUntil,
+                }
+              : user
+                ? {
+                    id: user.id,
+                    email: user.email,
+                    name: user.profile?.displayName?.trim() || "Member",
+                    status: user.status,
+                    mutedUntil: user.mutedUntil,
+                  }
+                : null;
+            const closed = report.state === "RESOLVED" || report.state === "DISMISSED";
+            return (
+              <li key={report.id} className="space-y-2 panel p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">
+                    {REPORT_REASONS[report.reason as keyof typeof REPORT_REASONS] ?? report.reason}
+                  </span>
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{report.state}</span>
+                  <span className="text-xs faint">
+                    {report.targetType} report · {formatDate(report.createdAt)}
+                    {report.reporter?.email ? ` · by ${report.reporter.email}` : ""}
+                  </span>
+                </div>
+                {report.detail ? <p className="muted">“{report.detail}”</p> : null}
+                {report.targetType === "message" ? (
+                  message ? (
+                    <div className="rounded border border-white/10 p-2 text-xs">
+                      <p className="faint">
+                        In {message.room.name} · by {author?.name} ({author?.email})
+                        {message.deletedAt ? " · already removed" : ""}
+                      </p>
+                      <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                    </div>
+                  ) : (
+                    <p className="text-xs muted">The message was deleted before review.</p>
+                  )
+                ) : user ? (
+                  <p className="text-xs muted">
+                    Profile: {user.profile?.displayName?.trim() || "Member"} ({author?.email})
+                    {author?.status !== "active" ? ` · ${author?.status}` : ""}
+                    {isMuted(author?.mutedUntil) ? ` · muted until ${muteLabel(author?.mutedUntil)}` : ""}
+                  </p>
+                ) : (
+                  <p className="text-xs muted">The reported account no longer exists.</p>
+                )}
+                {!closed && author ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {report.targetType === "message" && message && !message.deletedAt ? (
+                      <RemoveMessageForm slug={message.room.slug} messageId={message.id} />
+                    ) : null}
+                    <UserModerationForm
+                      userId={author.id}
+                      status={author.status}
+                      muted={isMuted(author.mutedUntil)}
+                    />
+                  </div>
+                ) : null}
+                {report.resolution ? <p className="text-xs muted">Note: {report.resolution}</p> : null}
+                <ReportForm reportId={report.id} state={report.state} />
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {total === 0 ? (
+      {(view === "reports" ? reports.length === 0 : total === 0) ? (
         <p className="panel p-6 muted">
-          {query ? `Nothing matches "${query}".` : "Nothing here yet."}
+          {view === "reports" ? "The report queue is empty." : query ? `Nothing matches "${query}".` : "Nothing here yet."}
         </p>
       ) : null}
 
-      {pageCount > 1 ? (
+      {view !== "reports" && pageCount > 1 ? (
         <nav className="flex items-center justify-between text-sm">
           {currentPage > 1 ? (
             <Link href={href({ page: currentPage - 1 })} className="underline">
