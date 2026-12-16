@@ -2,11 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBlockedIds } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
+import { AGE_RESTRICTED_MESSAGE } from "@/lib/age-check";
 import {
   PAGE_SIZE,
   ROOM_RULES,
+  canEnterRoom,
   getRoomViewer,
   messageSelect,
+  roomGate,
   toPublicMessage,
 } from "@/lib/rooms";
 import RoomChat from "./room-chat";
@@ -27,23 +30,26 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
       status: true,
       maxMembers: true,
       slowModeSeconds: true,
+      ageRestricted: true,
       isSample: true,
     },
   });
   if (!room || room.status === "CLOSED") notFound();
 
   const viewer = await getRoomViewer();
-  const blockedIds = viewer.state === "ok" ? await getBlockedIds(viewer.user.id) : [];
+  const gate = roomGate(viewer, room);
+  const allowed = canEnterRoom(viewer, room);
+  const blockedIds = viewer.state === "ok" && allowed ? await getBlockedIds(viewer.user.id) : [];
 
   const [memberCount, membership, rows] = await Promise.all([
     prisma.roomMember.count({ where: { roomId: room.id } }),
-    viewer.state === "ok"
+    allowed && viewer.state === "ok"
       ? prisma.roomMember.findUnique({
           where: { roomId_userId: { userId: viewer.user.id, roomId: room.id } },
           select: { id: true },
         })
       : Promise.resolve(null),
-    viewer.state === "ok"
+    allowed && viewer.state === "ok"
       ? prisma.message.findMany({
           where: {
             roomId: room.id,
@@ -57,10 +63,10 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
   ]);
 
   const messages =
-    viewer.state === "ok"
+    allowed && viewer.state === "ok"
       ? rows
           .reverse()
-          .map((row) => toPublicMessage(row, viewer.state === "ok" ? viewer.user.id : ""))
+          .map((row) => toPublicMessage(row, viewer.user.id))
       : [];
 
   return (
@@ -85,6 +91,7 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
           {room.topic ? <span className="tag">{room.topic}</span> : null}
           <span className="chip">No DMs</span>
           <span className="chip">{slowModeLabel(room.slowModeSeconds)} slow mode</span>
+          {room.ageRestricted ? <span className="chip">Adults with an ID check</span> : null}
           {room.status === "READ_ONLY" ? <span className="chip">Read only</span> : null}
         </div>
       </header>
@@ -107,7 +114,20 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
         </div>
       ) : null}
 
-      {viewer.state === "ok" ? (
+      {gate === "age" ? (
+        <div className="panel space-y-3 p-5 text-sm">
+          <p className="muted">{AGE_RESTRICTED_MESSAGE}</p>
+          <p className="text-xs faint">
+            The check needs a live selfie and a photo of your ID. An admin looks at both and deletes
+            them after the decision. Your ID number is not stored.
+          </p>
+          <Link href="/account#adult-check" className="btn-solid inline-block">
+            Pass the adult check
+          </Link>
+        </div>
+      ) : null}
+
+      {allowed && viewer.state === "ok" ? (
         <RoomChat
           slug={room.slug}
           initialMessages={messages}

@@ -27,7 +27,10 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
-RUN chmod +x ./docker-entrypoint.sh
+# Private media folder for identity and age check photos. It is a Docker volume,
+# not public/, and only an admin-only route may read from it.
+ENV AGE_CHECK_MEDIA_DIR=/app/private/age-checks
+RUN chmod +x ./docker-entrypoint.sh && mkdir -p /app/private/age-checks && chmod 700 /app/private
 EXPOSE 3000
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
 CMD ["npm", "run", "start"]

@@ -1,6 +1,8 @@
 /**
  * Consent, POPIA style.
  *
+ * `age_check` is granted in the identity check flow and is never pre-ticked.
+ *
  * Consent rows are append-only. A withdrawal is a new row with revokedAt set,
  * so the history can be shown to the user and to a regulator later.
  */
@@ -13,6 +15,7 @@ export const CONSENT_KINDS = {
   privacy: "Privacy policy",
   email: "Email about safety and account matters",
   push: "Push notifications",
+  age_check: "Identity and age check for age-restricted rooms",
 } as const;
 
 export type ConsentKind = keyof typeof CONSENT_KINDS;
@@ -27,7 +30,14 @@ export const CONSENT_TEXT: Record<ConsentKind, string> = {
   privacy: "I have read the privacy policy.",
   email: "Send me email about my account and about safety.",
   push: "Send me push notifications.",
+  age_check:
+    "I agree that GlimmerTrail may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.",
 };
+
+// Age-check consent is recorded by the check itself, not from the settings toggles.
+export const SETTINGS_CONSENT_KINDS = (Object.keys(CONSENT_KINDS) as ConsentKind[]).filter(
+  (kind) => kind !== "age_check",
+);
 
 export function consentState(rows: { kind: string; grantedAt: Date | null; revokedAt: Date | null }[]) {
   const state = new Map<string, boolean>();

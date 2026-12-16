@@ -40,6 +40,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
         maxMembers: true,
         slowModeSeconds: true,
         sortOrder: true,
+        ageRestricted: true,
       },
     });
     if (!room) {
@@ -59,10 +60,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
           maxMembers: true,
           slowModeSeconds: true,
           sortOrder: true,
+          ageRestricted: true,
         },
       });
 
-      const before: Record<string, string | number | null> = {};
+      const before: Record<string, string | number | boolean | null> = {};
       for (const key of Object.keys(patch) as (keyof typeof patch)[]) {
         before[key] = room[key];
       }

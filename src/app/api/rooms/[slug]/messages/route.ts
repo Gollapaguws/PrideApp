@@ -3,9 +3,11 @@ import { AuthError } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
 import { getBlockedIds, isMuted, muteLabel } from "@/lib/moderation";
 import {
+  AGE_RESTRICTED_MESSAGE,
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES_PER_HOUR,
   PAGE_SIZE,
+  canEnterRoom,
   getRoomViewer,
   messageSelect,
   toPublicMessage,
@@ -35,10 +37,13 @@ export async function GET(request: Request, context: Context) {
     const { slug } = await context.params;
     const room = await prisma.room.findUnique({
       where: { slug },
-      select: { id: true, status: true, maxMembers: true },
+      select: { id: true, status: true, maxMembers: true, ageRestricted: true },
     });
     if (!room || room.status === "CLOSED") {
       return NextResponse.json({ error: "No such room." }, { status: 404 });
+    }
+    if (!canEnterRoom(viewer, room)) {
+      return NextResponse.json({ error: AGE_RESTRICTED_MESSAGE }, { status: 403 });
     }
 
     const after = new URL(request.url).searchParams.get("after");
@@ -99,10 +104,13 @@ export async function POST(request: Request, context: Context) {
     const { slug } = await context.params;
     const room = await prisma.room.findUnique({
       where: { slug },
-      select: { id: true, status: true, maxMembers: true, slowModeSeconds: true },
+      select: { id: true, status: true, maxMembers: true, slowModeSeconds: true, ageRestricted: true },
     });
     if (!room || room.status === "CLOSED") {
       return NextResponse.json({ error: "No such room." }, { status: 404 });
+    }
+    if (!canEnterRoom(viewer, room)) {
+      return NextResponse.json({ error: AGE_RESTRICTED_MESSAGE }, { status: 403 });
     }
     if (room.status !== "OPEN") {
       return NextResponse.json({ error: "This room is read-only right now." }, { status: 403 });

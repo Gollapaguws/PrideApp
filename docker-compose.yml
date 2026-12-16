@@ -33,6 +33,10 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Private photos for the identity and age check. Deleted after the decision.
+      AGE_CHECK_MEDIA_DIR: /app/private/age-checks
+    volumes:
+      - agecheckmedia:/app/private
     ports:
       - "3002:3000"
     depends_on:
@@ -47,3 +51,4 @@ services:
 
 volumes:
   pgdata:
+  agecheckmedia:

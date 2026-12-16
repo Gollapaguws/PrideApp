@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthError } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
-import { getRoomViewer } from "@/lib/rooms";
+import { AGE_RESTRICTED_MESSAGE, canEnterRoom, getRoomViewer } from "@/lib/rooms";
 
 export const dynamic = "force-dynamic";
 
@@ -29,13 +29,24 @@ export async function DELETE(
     const { slug, id } = await context.params;
     const message = await prisma.message.findFirst({
       where: { id, room: { slug } },
-      select: { id: true, roomId: true, userId: true, deletedAt: true },
+      select: {
+        id: true,
+        roomId: true,
+        userId: true,
+        deletedAt: true,
+        room: { select: { ageRestricted: true } },
+      },
     });
     if (!message) {
       return NextResponse.json({ error: "No such message." }, { status: 404 });
     }
 
     const isAdmin = viewer.user.role === "ADMIN";
+    // A member needs a passed age check for a restricted room. An admin keeps the
+    // moderator route into the room for reports, as with the report queue.
+    if (!canEnterRoom(viewer, message.room) && !isAdmin) {
+      return NextResponse.json({ error: AGE_RESTRICTED_MESSAGE }, { status: 403 });
+    }
     if (message.userId !== viewer.user.id && !isAdmin) {
       return NextResponse.json({ error: "You can remove only your own messages." }, { status: 403 });
     }
