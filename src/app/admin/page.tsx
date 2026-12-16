@@ -537,27 +537,32 @@ export default async function AdminPage({
                     Sample events come from the seed. The label stays on every screen.
                   </p>
                 ) : null}
-                <EventForm
-                  event={{
-                    slug: event.slug,
-                    title: event.title,
-                    summary: event.summary,
-                    description: event.description,
-                    organiserName: event.organiserName,
-                    organiserUrl: event.organiserUrl,
-                    ticketUrl: event.ticketUrl,
-                    startsAt: event.startsAt.toISOString(),
-                    endsAt: event.endsAt ? event.endsAt.toISOString() : null,
-                    venue: event.venue,
-                    venueArea: event.venueArea,
-                    category: event.category,
-                    tags: event.tags,
-                    accessibilityNotes: event.accessibilityNotes,
-                    priceNote: event.priceNote,
-                    ticketMode: event.ticketMode,
-                    status: event.status,
-                  }}
-                />
+                <details className="text-xs">
+                  <summary className="cursor-pointer underline">Edit event</summary>
+                  <div className="pt-2">
+                    <EventForm
+                      event={{
+                        slug: event.slug,
+                        title: event.title,
+                        summary: event.summary,
+                        description: event.description,
+                        organiserName: event.organiserName,
+                        organiserUrl: event.organiserUrl,
+                        ticketUrl: event.ticketUrl,
+                        startsAt: event.startsAt.toISOString(),
+                        endsAt: event.endsAt ? event.endsAt.toISOString() : null,
+                        venue: event.venue,
+                        venueArea: event.venueArea,
+                        category: event.category,
+                        tags: event.tags,
+                        accessibilityNotes: event.accessibilityNotes,
+                        priceNote: event.priceNote,
+                        ticketMode: event.ticketMode,
+                        status: event.status,
+                      }}
+                    />
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
