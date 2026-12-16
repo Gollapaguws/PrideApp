@@ -10,10 +10,12 @@ import {
   AgeForm,
   CareForm,
   EventForm,
+  GroupForm,
   GuideForm,
   ImportEventsForm,
   NewCareForm,
   NewEventForm,
+  NewGroupForm,
   NewGuideForm,
   NewRoomForm,
   RemoveMessageForm,
@@ -70,7 +72,9 @@ export default async function AdminPage({
         ? "reports"
         : tab === "rooms"
           ? "rooms"
-          : tab === "events"
+          : tab === "groups"
+            ? "groups"
+            : tab === "events"
             ? "events"
             : tab === "guides"
               ? "guides"
@@ -87,6 +91,7 @@ export default async function AdminPage({
     userCount,
     openReportCount,
     roomCount,
+    groupCount,
     eventCount,
     guideCount,
     careCount,
@@ -96,6 +101,7 @@ export default async function AdminPage({
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
     prisma.room.count(),
+    prisma.group.count(),
     prisma.event.count(),
     prisma.guide.count(),
     prisma.careResource.count(),
@@ -130,7 +136,9 @@ export default async function AdminPage({
           ? await prisma.user.count({ where: userWhere })
           : view === "rooms"
             ? roomCount
-            : view === "events"
+            : view === "groups"
+              ? groupCount
+              : view === "events"
               ? await prisma.event.count({ where: eventWhere })
               : view === "guides"
                 ? guideCount
@@ -218,6 +226,30 @@ export default async function AdminPage({
             isSample: true,
             _count: { select: { members: true, messages: true } },
           },
+        })
+      : [];
+
+  const groups =
+    view === "groups"
+      ? await prisma.group.findMany({
+          orderBy: [{ country: { name: "asc" } }, { name: "asc" }],
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            description: true,
+            moderationState: true,
+            country: { select: { code: true, name: true, flag: true } },
+            _count: { select: { members: true } },
+          },
+        })
+      : [];
+  const groupCountries =
+    view === "groups"
+      ? await prisma.country.findMany({
+          where: { isActive: true },
+          orderBy: { name: "asc" },
+          select: { code: true, name: true, flag: true },
         })
       : [];
 
@@ -413,6 +445,13 @@ export default async function AdminPage({
           Rooms <span className="text-xs opacity-60">{roomCount}</span>
         </Link>
         <Link
+          href={href({ tab: "groups", page: 1 })}
+          className="chip"
+          aria-current={view === "groups" ? true : undefined}
+        >
+          Groups <span className="text-xs opacity-60">{groupCount}</span>
+        </Link>
+        <Link
           href={href({ tab: "events", page: 1 })}
           className="chip"
           aria-current={view === "events" ? true : undefined}
@@ -485,7 +524,9 @@ export default async function AdminPage({
             ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
             : view === "rooms"
               ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
-              : view === "events"
+              : view === "groups"
+                ? `${groupCount} ${groupCount === 1 ? "group" : "groups"}. Read-only groups show in public but take no new joins. Closed groups are hidden. A group shows a count only, never a member list.`
+                : view === "events"
                 ? `${total} ${total === 1 ? "event" : "events"}${query ? ` that match "${query}"` : ""}. Drafts stay hidden from the calendar until you publish them.`
                 : view === "guides"
                   ? `${guideCount} ${guideCount === 1 ? "guide" : "guides"}. Drafts stay hidden until you publish them.`
@@ -578,6 +619,35 @@ export default async function AdminPage({
                   </span>
                 </div>
                 <RoomForm room={room} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : view === "groups" ? (
+        <div className="space-y-4">
+          <NewGroupForm countries={groupCountries} />
+          <ul className="space-y-2">
+            {groups.map((group) => (
+              <li key={group.id} className="space-y-2 panel p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <Link
+                    href={`/groups/${group.slug}`}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {group.name}
+                  </Link>
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                    {group.country.flag ? `${group.country.flag} ` : ""}
+                    {group.country.name}
+                  </span>
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                    {group.moderationState}
+                  </span>
+                  <span className="text-xs faint">
+                    {group._count.members} {group._count.members === 1 ? "member" : "members"}
+                  </span>
+                </div>
+                <GroupForm group={group} />
               </li>
             ))}
           </ul>
@@ -942,7 +1012,9 @@ export default async function AdminPage({
           ? reports.length === 0
           : view === "rooms"
             ? rooms.length === 0
-            : view === "events"
+            : view === "groups"
+              ? groups.length === 0
+              : view === "events"
               ? events.length === 0
               : view === "guides"
                 ? guides.length === 0
@@ -956,7 +1028,9 @@ export default async function AdminPage({
               ? "The report queue is empty."
               : view === "rooms"
                 ? "No rooms yet. Make the first one above."
-                : view === "events"
+                : view === "groups"
+                  ? "No groups yet. Make the first one above."
+                  : view === "events"
                   ? "No events yet. Make the first one above."
                   : view === "guides"
                     ? "No guides yet. Make the first one above."

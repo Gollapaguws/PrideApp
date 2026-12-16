@@ -709,6 +709,238 @@ export function NewRoomForm() {
   );
 }
 
+const GROUP_STATE_OPTIONS = [
+  ["open", "Open (people can join)"],
+  ["readonly", "Read only (no new joins)"],
+  ["closed", "Closed (hidden from public)"],
+] as const;
+
+type GroupValues = {
+  countryCode: string;
+  slug: string;
+  name: string;
+  description: string;
+  moderationState: string;
+};
+
+function GroupFields({
+  values,
+  onChange,
+  editing,
+  countries,
+}: {
+  values: GroupValues;
+  onChange: (next: Partial<GroupValues>) => void;
+  editing: boolean;
+  countries: { code: string; name: string; flag: string | null }[];
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {!editing ? (
+        <>
+          <label className="sr-only" htmlFor="group-country">
+            Country
+          </label>
+          <select
+            id="group-country"
+            value={values.countryCode}
+            onChange={(event) => onChange({ countryCode: event.target.value })}
+            required
+            className="field px-2 py-1 text-xs"
+          >
+            <option value="">Country…</option>
+            {countries.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.name} ({country.code})
+              </option>
+            ))}
+          </select>
+          <label className="sr-only" htmlFor="group-slug">
+            Slug
+          </label>
+          <input
+            id="group-slug"
+            value={values.slug}
+            onChange={(event) => onChange({ slug: event.target.value })}
+            required
+            minLength={3}
+            maxLength={40}
+            placeholder="Slug (e.g. south-africa)"
+            className="w-44 field px-2 py-1 text-xs"
+          />
+        </>
+      ) : null}
+      <label className="sr-only" htmlFor={`group-name-${values.slug}`}>
+        Name
+      </label>
+      <input
+        id={`group-name-${values.slug}`}
+        value={values.name}
+        onChange={(event) => onChange({ name: event.target.value })}
+        required
+        minLength={2}
+        maxLength={80}
+        placeholder="Group name"
+        className="w-48 field px-2 py-1 text-xs"
+      />
+      <label className="sr-only" htmlFor={`group-state-${values.slug}`}>
+        State
+      </label>
+      <select
+        id={`group-state-${values.slug}`}
+        value={values.moderationState}
+        onChange={(event) => onChange({ moderationState: event.target.value })}
+        className="field px-2 py-1 text-xs"
+      >
+        {GROUP_STATE_OPTIONS.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function GroupForm({
+  group,
+}: {
+  group: {
+    slug: string;
+    name: string;
+    description: string | null;
+    moderationState: string;
+  };
+}) {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<GroupValues>({
+    countryCode: "",
+    slug: group.slug,
+    name: group.name,
+    description: group.description ?? "",
+    moderationState: group.moderationState,
+  });
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(
+      `/api/admin/groups/${encodeURIComponent(group.slug)}`,
+      {
+        name: values.name,
+        description: values.description,
+        moderationState: values.moderationState,
+        reason,
+      },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2 text-xs muted">
+        <span>/{group.slug}</span>
+      </div>
+      <GroupFields values={values} editing countries={[]} onChange={(next) => setValues((prev) => ({ ...prev, ...next }))} />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`group-desc-${group.slug}`}>
+          Description
+        </label>
+        <input
+          id={`group-desc-${group.slug}`}
+          value={values.description}
+          onChange={(event) => setValues((prev) => ({ ...prev, description: event.target.value }))}
+          maxLength={300}
+          placeholder="Description (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`group-reason-${group.slug}`}>
+          Reason
+        </label>
+        <input
+          id={`group-reason-${group.slug}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save group"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export function NewGroupForm({
+  countries,
+}: {
+  countries: { code: string; name: string; flag: string | null }[];
+}) {
+  const { busy, result, run } = useAction();
+  const empty: GroupValues = {
+    countryCode: "",
+    slug: "",
+    name: "",
+    description: "",
+    moderationState: "open",
+  };
+  const [values, setValues] = useState<GroupValues>(empty);
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run("/api/admin/groups", { ...values, reason });
+    setValues(empty);
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">New group</h2>
+      <GroupFields
+        values={values}
+        editing={false}
+        countries={countries}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="group-new-desc">
+          Description
+        </label>
+        <input
+          id="group-new-desc"
+          value={values.description}
+          onChange={(event) => setValues((prev) => ({ ...prev, description: event.target.value }))}
+          maxLength={300}
+          placeholder="Description (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor="group-new-reason">
+          Reason
+        </label>
+        <input
+          id="group-new-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Creating…" : "Create group"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
 const EVENT_CATEGORY_OPTIONS: [string, string][] = [
   ["", "No category"],
   ...EVENT_CATEGORIES.map(([value, label]) => [value, label] as [string, string]),
