@@ -70,6 +70,11 @@ export default async function SosPage() {
               <div>
                 <p className="text-sm font-medium">{contact.label}</p>
                 <p className="text-xs muted">{contact.number}</p>
+                <p className="text-xs faint">
+                  {contact.verifiedAt && !contact.needsRecheck
+                    ? `Checked on ${new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(contact.verifiedAt)}`
+                    : "Not yet checked"}
+                </p>
               </div>
               <a
                 href={telHref(contact.number)}

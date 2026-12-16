@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { CARE_KINDS } from "@/lib/content-admin";
 import { EVENT_CATEGORIES, EVENT_TAGS } from "@/lib/event-admin";
+import { SOS_KINDS } from "@/lib/sos-admin";
 
 const TRUST_STATUSES = [
   "UNVERIFIED",
@@ -2038,6 +2039,134 @@ export function NewCareForm() {
         />
         <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
           {busy ? "Creating…" : "Create care entry"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export function SosForm({
+  contact,
+}: {
+  contact: {
+    id: string;
+    label: string;
+    number: string;
+    kind: string;
+    source: string | null;
+    isActive: boolean;
+    verifiedAt: string | null;
+    needsRecheck: boolean;
+  };
+}) {
+  const { busy, result, run } = useAction();
+  const [label, setLabel] = useState(contact.label);
+  const [number, setNumber] = useState(contact.number);
+  const [kind, setKind] = useState(contact.kind);
+  const [source, setSource] = useState(contact.source ?? "");
+  const [isActive, setIsActive] = useState(contact.isActive);
+  const [markChecked, setMarkChecked] = useState(false);
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(
+      `/api/admin/sos/${encodeURIComponent(contact.id)}`,
+      { label, number, kind, source, isActive, markChecked, reason },
+      "PATCH",
+    );
+    setMarkChecked(false);
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`sos-label-${contact.id}`}>
+          Label
+        </label>
+        <input
+          id={`sos-label-${contact.id}`}
+          value={label}
+          onChange={(event) => setLabel(event.target.value)}
+          required
+          minLength={2}
+          maxLength={120}
+          placeholder="Label"
+          className="w-56 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`sos-number-${contact.id}`}>
+          Number
+        </label>
+        <input
+          id={`sos-number-${contact.id}`}
+          value={number}
+          onChange={(event) => setNumber(event.target.value)}
+          required
+          minLength={3}
+          maxLength={40}
+          placeholder="Number"
+          className="w-36 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`sos-kind-${contact.id}`}>
+          Kind
+        </label>
+        <select
+          id={`sos-kind-${contact.id}`}
+          value={kind}
+          onChange={(event) => setKind(event.target.value)}
+          className="field px-2 py-1 text-xs"
+        >
+          {SOS_KINDS.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-1 text-xs">
+          <input
+            type="checkbox"
+            checked={isActive}
+            onChange={(event) => setIsActive(event.target.checked)}
+          />
+          <span>Shown on SOS page</span>
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`sos-source-${contact.id}`}>
+          Source
+        </label>
+        <input
+          id={`sos-source-${contact.id}`}
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          maxLength={500}
+          placeholder="Source name or link (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="flex items-center gap-1 text-xs">
+          <input
+            type="checkbox"
+            checked={markChecked}
+            onChange={(event) => setMarkChecked(event.target.checked)}
+          />
+          <span>I phoned this number today</span>
+        </label>
+        <label className="sr-only" htmlFor={`sos-reason-${contact.id}`}>
+          Reason
+        </label>
+        <input
+          id={`sos-reason-${contact.id}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-40 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save number"}
         </button>
         <Message result={result} />
       </div>

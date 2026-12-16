@@ -26,7 +26,7 @@ cost weeks without making the safety features better.
 | --- | --- |
 | Sign-in | Passwordless email link, single use, 30-day session; link requests are limited to 5 per email and 20 per IP address in 15 minutes (HTTP 429 over the limit) |
 | Directory | 13 categories, 200 sample listings, trust labels, search, map |
-| SOS | Cape Town numbers in the database, offline page, trusted contacts |
+| SOS | Cape Town numbers in the database, offline page, trusted contacts; the SOS page shows "Checked on DATE" for each number an admin confirmed after a real call, and "Not yet checked" with a warning note for the rest; `/admin?tab=sos` edits label, number, kind, source and visibility, and has an "I phoned this number today" tick that sets the check date and admin; every change needs a reason and writes an audit row (`sos.verify` / `sos.update`) |
 | Admin | Listings and users, trust changes, verification checks, audit rows |
 | Calendar | `/events` with type and access filters, `/events/[slug]` detail |
 | RSVP | Going / interested / cancelled, private by default, counts only |

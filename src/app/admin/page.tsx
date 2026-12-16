@@ -21,6 +21,7 @@ import {
   RemoveMessageForm,
   ReportForm,
   RoomForm,
+  SosForm,
   TrustForm,
   UserModerationForm,
   VerificationForm,
@@ -74,7 +75,9 @@ export default async function AdminPage({
           ? "rooms"
           : tab === "groups"
             ? "groups"
-            : tab === "events"
+            : tab === "sos"
+              ? "sos"
+              : tab === "events"
             ? "events"
             : tab === "guides"
               ? "guides"
@@ -92,6 +95,7 @@ export default async function AdminPage({
     openReportCount,
     roomCount,
     groupCount,
+    sosCount,
     eventCount,
     guideCount,
     careCount,
@@ -102,6 +106,7 @@ export default async function AdminPage({
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
     prisma.room.count(),
     prisma.group.count(),
+    prisma.sosContact.count(),
     prisma.event.count(),
     prisma.guide.count(),
     prisma.careResource.count(),
@@ -138,7 +143,9 @@ export default async function AdminPage({
             ? roomCount
             : view === "groups"
               ? groupCount
-              : view === "events"
+              : view === "sos"
+                ? sosCount
+                : view === "events"
               ? await prisma.event.count({ where: eventWhere })
               : view === "guides"
                 ? guideCount
@@ -250,6 +257,24 @@ export default async function AdminPage({
           where: { isActive: true },
           orderBy: { name: "asc" },
           select: { code: true, name: true, flag: true },
+        })
+      : [];
+
+  const sosContacts =
+    view === "sos"
+      ? await prisma.sosContact.findMany({
+          orderBy: [{ region: "asc" }, { kind: "asc" }, { label: "asc" }],
+          select: {
+            id: true,
+            label: true,
+            number: true,
+            kind: true,
+            source: true,
+            region: true,
+            isActive: true,
+            verifiedAt: true,
+            needsRecheck: true,
+          },
         })
       : [];
 
@@ -452,6 +477,13 @@ export default async function AdminPage({
           Groups <span className="text-xs opacity-60">{groupCount}</span>
         </Link>
         <Link
+          href={href({ tab: "sos", page: 1 })}
+          className="chip"
+          aria-current={view === "sos" ? true : undefined}
+        >
+          SOS numbers <span className="text-xs opacity-60">{sosCount}</span>
+        </Link>
+        <Link
           href={href({ tab: "events", page: 1 })}
           className="chip"
           aria-current={view === "events" ? true : undefined}
@@ -526,7 +558,9 @@ export default async function AdminPage({
               ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
               : view === "groups"
                 ? `${groupCount} ${groupCount === 1 ? "group" : "groups"}. Read-only groups show in public but take no new joins. Closed groups are hidden. A group shows a count only, never a member list.`
-                : view === "events"
+                : view === "sos"
+                  ? `${sosCount} emergency ${sosCount === 1 ? "number" : "numbers"}. Tick "I phoned this number today" only after a real call. The public SOS page then shows the check date.`
+                  : view === "events"
                 ? `${total} ${total === 1 ? "event" : "events"}${query ? ` that match "${query}"` : ""}. Drafts stay hidden from the calendar until you publish them.`
                 : view === "guides"
                   ? `${guideCount} ${guideCount === 1 ? "guide" : "guides"}. Drafts stay hidden until you publish them.`
@@ -652,6 +686,43 @@ export default async function AdminPage({
             ))}
           </ul>
         </div>
+      ) : view === "sos" ? (
+        <ul className="space-y-2">
+          {sosContacts.map((contact) => (
+            <li key={contact.id} className="space-y-2 panel p-4">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-medium">{contact.label}</span>
+                <span className="text-xs muted">{contact.region}</span>
+                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{contact.kind}</span>
+                {!contact.isActive ? (
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">Hidden</span>
+                ) : null}
+                {contact.verifiedAt ? (
+                  <span className="text-xs faint">
+                    Checked {formatDate(contact.verifiedAt)}
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Not checked</span>
+                )}
+                {contact.needsRecheck ? (
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Needs recheck</span>
+                ) : null}
+              </div>
+              <SosForm
+                contact={{
+                  id: contact.id,
+                  label: contact.label,
+                  number: contact.number,
+                  kind: contact.kind,
+                  source: contact.source,
+                  isActive: contact.isActive,
+                  verifiedAt: contact.verifiedAt ? contact.verifiedAt.toISOString() : null,
+                  needsRecheck: contact.needsRecheck,
+                }}
+              />
+            </li>
+          ))}
+        </ul>
       ) : view === "events" ? (
         <div className="space-y-4">
           <NewEventForm />
@@ -1014,7 +1085,9 @@ export default async function AdminPage({
             ? rooms.length === 0
             : view === "groups"
               ? groups.length === 0
-              : view === "events"
+              : view === "sos"
+                ? sosContacts.length === 0
+                : view === "events"
               ? events.length === 0
               : view === "guides"
                 ? guides.length === 0
@@ -1030,7 +1103,9 @@ export default async function AdminPage({
                 ? "No rooms yet. Make the first one above."
                 : view === "groups"
                   ? "No groups yet. Make the first one above."
-                  : view === "events"
+                  : view === "sos"
+                    ? "No emergency numbers yet."
+                    : view === "events"
                   ? "No events yet. Make the first one above."
                   : view === "guides"
                     ? "No guides yet. Make the first one above."
