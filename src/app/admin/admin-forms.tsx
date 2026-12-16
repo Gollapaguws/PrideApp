@@ -411,6 +411,271 @@ export function UserModerationForm({
   );
 }
 
+const ROOM_STATUS_OPTIONS = [
+  ["OPEN", "Open"],
+  ["READ_ONLY", "Read only"],
+  ["CLOSED", "Archived (hidden from public)"],
+] as const;
+
+type RoomValues = {
+  slug: string;
+  name: string;
+  description: string;
+  topic: string;
+  status: string;
+  maxMembers: number;
+  slowModeSeconds: number;
+  sortOrder: number;
+};
+
+function RoomFields({
+  values,
+  onChange,
+  editing,
+}: {
+  values: RoomValues;
+  onChange: (next: Partial<RoomValues>) => void;
+  editing: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {!editing ? (
+        <>
+          <label className="sr-only" htmlFor="room-slug">
+            Slug
+          </label>
+          <input
+            id="room-slug"
+            value={values.slug}
+            onChange={(event) => onChange({ slug: event.target.value })}
+            required
+            minLength={3}
+            maxLength={40}
+            placeholder="Slug (e.g. pride-march)"
+            className="w-44 field px-2 py-1 text-xs"
+          />
+        </>
+      ) : null}
+      <label className="sr-only" htmlFor={`room-name-${values.slug}`}>
+        Name
+      </label>
+      <input
+        id={`room-name-${values.slug}`}
+        value={values.name}
+        onChange={(event) => onChange({ name: event.target.value })}
+        required
+        minLength={2}
+        maxLength={80}
+        placeholder="Room name"
+        className="w-48 field px-2 py-1 text-xs"
+      />
+      <label className="sr-only" htmlFor={`room-topic-${values.slug}`}>
+        Topic
+      </label>
+      <input
+        id={`room-topic-${values.slug}`}
+        value={values.topic}
+        onChange={(event) => onChange({ topic: event.target.value })}
+        maxLength={40}
+        placeholder="Topic (optional)"
+        className="w-36 field px-2 py-1 text-xs"
+      />
+      <label className="sr-only" htmlFor={`room-status-${values.slug}`}>
+        Status
+      </label>
+      <select
+        id={`room-status-${values.slug}`}
+        value={values.status}
+        onChange={(event) => onChange({ status: event.target.value })}
+        className="field px-2 py-1 text-xs"
+      >
+        {ROOM_STATUS_OPTIONS.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <label className="sr-only" htmlFor={`room-cap-${values.slug}`}>
+        Member cap
+      </label>
+      <input
+        id={`room-cap-${values.slug}`}
+        type="number"
+        min={2}
+        max={5000}
+        value={values.maxMembers}
+        onChange={(event) => onChange({ maxMembers: Number(event.target.value) })}
+        className="w-24 field px-2 py-1 text-xs"
+      />
+      <span className="text-xs faint">members</span>
+      <label className="sr-only" htmlFor={`room-slow-${values.slug}`}>
+        Slow mode in seconds
+      </label>
+      <input
+        id={`room-slow-${values.slug}`}
+        type="number"
+        min={0}
+        max={3600}
+        value={values.slowModeSeconds}
+        onChange={(event) => onChange({ slowModeSeconds: Number(event.target.value) })}
+        className="w-20 field px-2 py-1 text-xs"
+      />
+      <span className="text-xs faint">s slow mode</span>
+      <label className="sr-only" htmlFor={`room-sort-${values.slug}`}>
+        Sort order
+      </label>
+      <input
+        id={`room-sort-${values.slug}`}
+        type="number"
+        min={0}
+        max={999}
+        value={values.sortOrder}
+        onChange={(event) => onChange({ sortOrder: Number(event.target.value) })}
+        className="w-20 field px-2 py-1 text-xs"
+        title="Sort order (lower comes first)"
+      />
+    </div>
+  );
+}
+
+export function RoomForm({
+  room,
+}: {
+  room: Omit<RoomValues, "description" | "topic"> & { description: string | null; topic: string | null };
+}) {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<RoomValues>({
+    ...room,
+    description: room.description ?? "",
+    topic: room.topic ?? "",
+  });
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(
+      `/api/admin/rooms/${encodeURIComponent(room.slug)}`,
+      {
+        name: values.name,
+        description: values.description,
+        topic: values.topic,
+        status: values.status,
+        maxMembers: values.maxMembers,
+        slowModeSeconds: values.slowModeSeconds,
+        sortOrder: values.sortOrder,
+        reason,
+      },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2 text-xs muted">
+        <span>/{room.slug}</span>
+      </div>
+      <RoomFields
+        values={values}
+        editing
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`room-desc-${room.slug}`}>
+          Description
+        </label>
+        <input
+          id={`room-desc-${room.slug}`}
+          value={values.description}
+          onChange={(event) => setValues((prev) => ({ ...prev, description: event.target.value }))}
+          maxLength={300}
+          placeholder="Description (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`room-reason-${room.slug}`}>
+          Reason
+        </label>
+        <input
+          id={`room-reason-${room.slug}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save room"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export function NewRoomForm() {
+  const { busy, result, run } = useAction();
+  const empty: RoomValues = {
+    slug: "",
+    name: "",
+    description: "",
+    topic: "",
+    status: "OPEN",
+    maxMembers: 200,
+    slowModeSeconds: 15,
+    sortOrder: 0,
+  };
+  const [values, setValues] = useState<RoomValues>(empty);
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run("/api/admin/rooms", { ...values, reason });
+    setValues((prev) => ({ ...empty, sortOrder: prev.sortOrder, maxMembers: prev.maxMembers, slowModeSeconds: prev.slowModeSeconds }));
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">New room</h2>
+      <RoomFields
+        values={values}
+        editing={false}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="room-new-desc">
+          Description
+        </label>
+        <input
+          id="room-new-desc"
+          value={values.description}
+          onChange={(event) => setValues((prev) => ({ ...prev, description: event.target.value }))}
+          maxLength={300}
+          placeholder="Description (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor="room-new-reason">
+          Reason
+        </label>
+        <input
+          id="room-new-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Creating…" : "Create room"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
 export function RemoveMessageForm({ slug, messageId }: { slug: string; messageId: string }) {
   const { busy, result, run } = useAction();
 
