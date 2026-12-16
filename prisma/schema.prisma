@@ -107,6 +107,8 @@ model User {
   reportsMade      Report[]         @relation("ReportReporter")
   outRelationships Relationship[]   @relation("RelationshipFrom")
   inRelationships  Relationship[]   @relation("RelationshipTo")
+  roomMemberships  RoomMember[]
+  roomMessages     Message[]        @relation("MessageAuthor")
 
   @@index([homeCountry])
 }
@@ -430,6 +432,67 @@ model SosEvent {
   contact SosContact? @relation(fields: [contactId], references: [id])
 
   @@index([occurredAt])
+}
+
+// Rooms are the only place where people talk in the pilot. There are no DMs:
+// every message row needs a roomId.
+enum RoomStatus {
+  OPEN
+  READ_ONLY
+  CLOSED
+}
+
+model Room {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  name            String
+  description     String?
+  topic           String?
+  status          RoomStatus @default(OPEN)
+  maxMembers      Int        @default(200)
+  slowModeSeconds Int        @default(15)
+  sortOrder       Int        @default(0)
+  // Sample rooms are invented for testing and say so on every screen.
+  isSample        Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  members  RoomMember[]
+  messages Message[]
+
+  @@index([status, sortOrder])
+}
+
+model RoomMember {
+  id         String    @id @default(cuid())
+  roomId     String
+  userId     String
+  role       String    @default("member")
+  joinedAt   DateTime  @default(now())
+  lastReadAt DateTime?
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+// Soft delete keeps the row for moderators. The body is never shown again.
+model Message {
+  id          String    @id @default(cuid())
+  roomId      String
+  userId      String
+  body        String
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+  deletedById String?
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation("MessageAuthor", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@index([userId, roomId, createdAt])
 }
 
 model Relationship {
