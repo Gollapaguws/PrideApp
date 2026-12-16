@@ -49,11 +49,13 @@ document that still contains a bracket.
    written operator agreement (data processing agreement) with each operator
    in the [processor register](processor-register.md). The plan assumed EU
    hosting; the build uses a VPS, so this must be settled.
-5. **Purge job.** Build the scheduled purge that the
-   [retention schedule](retention-schedule.md) promises (30-day purge after
-   deletion, 24-month messages, 36-month reports and audit records). Today
-   account deletion clears public surfaces at once, but the full purge is not
-   built.
+5. **Purge job.** The daily purge is built (`src/lib/retention.ts`,
+   `POST /api/cron/purge`, `/etc/cron.d/prideapp-purge`). It runs the
+   [retention schedule](retention-schedule.md): 30-day purge after deletion,
+   24-month messages, 36-month reports and audit records, stale pending age
+   checks. Confirm the open points in that schedule with the lawyer (consent
+   period, reported messages, open reports, age-check decision row, backups and
+   logs).
 6. **Publish and link.** Publish the reviewed policy pages in the app, link
    them from signup, the consent step and More, and bump `POLICY_VERSION` in
    `src/lib/consent.ts` and the `CONSENT_TEXT` wording if the reviewed wording

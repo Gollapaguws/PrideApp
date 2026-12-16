@@ -151,8 +151,9 @@ benefit.
   the ID shows 18 or older; and the ID looks genuine and is not expired.
 - **The photos are private.** They sit on a private storage volume, are served
   only to an admin, and every view is recorded in an audit record.
-- **The photos are deleted when the admin saves the decision.** If a pending
-  check is left incomplete it is deleted after 24 hours.
+- **The photos are deleted when the admin saves the decision.** A pending
+  check that is left incomplete is deleted after 24 hours, including by the
+  daily purge job.
 - **We never store your ID number or your date of birth.** We store only the
   decision (passed or failed), the reason, the admin who decided, the time,
   and which of the four checks were ticked.
@@ -233,12 +234,9 @@ full table is in the [retention schedule](retention-schedule.md). In short:
 - Consent records: kept to show that consent was given or withdrawn.
 - After you delete your account: your profile is removed, your RSVPs are
   cancelled, your trusted contacts are deleted, your sessions end, and your
-  email is replaced so that the account is no longer identified by it. The
-  remaining records are purged within 30 days as described in the retention
-  schedule.
-
-[OPEN ACTION: the 30-day purge job is not built yet. Do not publish this
-paragraph as final until it is built and tested. See the retention schedule.]
+  email is replaced so that the account is no longer identified by it. A
+  daily purge job clears the rest within 30 days, as described in the
+  [retention schedule](retention-schedule.md).
 
 ## 11. Your rights
 
