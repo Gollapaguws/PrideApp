@@ -57,6 +57,8 @@ export const EVENT_LIMITS = {
 export const EVENT_IMPORT_COLUMNS = [
   "slug",
   "title",
+  "startsAt",
+  "endsAt",
   "summary",
   "description",
   "organiserName",
