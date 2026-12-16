@@ -5,6 +5,7 @@ import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
 import { TrustBadge } from "@/components/trust-badge";
 import {
+  AgeCheckDecisionForm,
   AgeForm,
   NewRoomForm,
   RemoveMessageForm,
@@ -55,15 +56,24 @@ export default async function AdminPage({
 
   const { tab, q, page } = await searchParams;
   const view =
-    tab === "users" ? "users" : tab === "reports" ? "reports" : tab === "rooms" ? "rooms" : "listings";
+    tab === "users"
+      ? "users"
+      : tab === "reports"
+        ? "reports"
+        : tab === "rooms"
+          ? "rooms"
+          : tab === "age-checks"
+            ? "age-checks"
+            : "listings";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [listingCount, userCount, openReportCount, roomCount] = await Promise.all([
+  const [listingCount, userCount, openReportCount, roomCount, pendingAgeCheckCount] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
     prisma.room.count(),
+    prisma.ageCheck.count({ where: { state: "PENDING" } }),
   ]);
 
   const listingWhere = {
@@ -78,13 +88,15 @@ export default async function AdminPage({
   };
 
   const total =
-    view === "reports"
-      ? openReportCount
-      : view === "users"
-        ? await prisma.user.count({ where: userWhere })
-        : view === "rooms"
-          ? roomCount
-          : await prisma.listing.count({ where: listingWhere });
+    view === "age-checks"
+      ? pendingAgeCheckCount
+      : view === "reports"
+        ? openReportCount
+        : view === "users"
+          ? await prisma.user.count({ where: userWhere })
+          : view === "rooms"
+            ? roomCount
+            : await prisma.listing.count({ where: listingWhere });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listings =
@@ -162,8 +174,46 @@ export default async function AdminPage({
             maxMembers: true,
             slowModeSeconds: true,
             sortOrder: true,
+            ageRestricted: true,
             isSample: true,
             _count: { select: { members: true, messages: true } },
+          },
+        })
+      : [];
+
+  const pendingAgeChecks =
+    view === "age-checks"
+      ? await prisma.ageCheck.findMany({
+          where: { state: "PENDING" },
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            challenge: true,
+            createdAt: true,
+            userId: true,
+            user: {
+              select: { email: true, profile: { select: { displayName: true } } },
+            },
+            files: {
+              orderBy: { createdAt: "asc" },
+              select: { id: true, kind: true },
+            },
+          },
+        })
+      : [];
+
+  const recentAgeChecks =
+    view === "age-checks"
+      ? await prisma.ageCheck.findMany({
+          where: { state: { not: "PENDING" } },
+          orderBy: { reviewedAt: "desc" },
+          take: 20,
+          select: {
+            id: true,
+            state: true,
+            reason: true,
+            reviewedAt: true,
+            user: { select: { email: true } },
           },
         })
       : [];
@@ -206,7 +256,7 @@ export default async function AdminPage({
   function href(next: { tab?: string; page?: number }) {
     const params = new URLSearchParams();
     const nextTab = next.tab ?? view;
-    if (nextTab === "users" || nextTab === "reports" || nextTab === "rooms") params.set("tab", nextTab);
+    if (nextTab !== "listings") params.set("tab", nextTab);
     if (query) params.set("q", query);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const qs = params.toString();
@@ -252,6 +302,13 @@ export default async function AdminPage({
         >
           Rooms <span className="text-xs opacity-60">{roomCount}</span>
         </Link>
+        <Link
+          href={href({ tab: "age-checks", page: 1 })}
+          className="chip"
+          aria-current={view === "age-checks" ? true : undefined}
+        >
+          Age checks <span className="text-xs opacity-60">{pendingAgeCheckCount}</span>
+        </Link>
       </nav>
 
       {view === "listings" || view === "users" ? (
@@ -280,11 +337,13 @@ export default async function AdminPage({
       ) : null}
 
       <p className="text-sm muted">
-        {view === "reports"
-          ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
-          : view === "rooms"
-            ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
-            : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
+        {view === "age-checks"
+          ? `${pendingAgeCheckCount} ${pendingAgeCheckCount === 1 ? "check is" : "checks are"} waiting for review. The photos are deleted when you save a decision.`
+          : view === "reports"
+            ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
+            : view === "rooms"
+              ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
+              : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
       {view === "listings" ? (
@@ -363,6 +422,9 @@ export default async function AdminPage({
                   {room.isSample ? (
                     <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Sample room</span>
                   ) : null}
+                  {room.ageRestricted ? (
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">ID check needed</span>
+                  ) : null}
                   <span className="text-xs faint">
                     {room._count.members} of {room.maxMembers} members · {room._count.messages} messages
                   </span>
@@ -371,6 +433,110 @@ export default async function AdminPage({
               </li>
             ))}
           </ul>
+        </div>
+      ) : view === "age-checks" ? (
+        <div className="space-y-4">
+          {pendingAgeChecks.map((check) => {
+            const selfies = check.files.filter((file) => file.kind === "SELFIE");
+            const fronts = check.files.filter((file) => file.kind === "ID_FRONT");
+            const backs = check.files.filter((file) => file.kind === "ID_BACK");
+            const ready = selfies.length > 0 && fronts.length > 0;
+            const ownCheck = check.userId === user.id;
+            const media = (fileId: string) =>
+              `/api/admin/age-checks/${encodeURIComponent(check.id)}/media/${encodeURIComponent(fileId)}`;
+            return (
+              <article key={check.id} className="space-y-3 panel p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{check.user.email}</span>
+                  <span className="text-xs muted">
+                    {check.user.profile?.displayName?.trim() || "Member"}
+                  </span>
+                  <span className="text-xs faint">Started {formatDate(check.createdAt)}</span>
+                </div>
+                <p className="text-xs muted">Live prompt: “{check.challenge}”</p>
+                {ownCheck ? (
+                  <p className="text-xs">
+                    This is your own check. Another admin must review it.
+                  </p>
+                ) : null}
+                {!ready ? (
+                  <p className="text-xs muted">Waiting for photos: no live selfie or no ID photo yet.</p>
+                ) : (
+                  <>
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium">Live selfie frames ({selfies.length})</p>
+                      <div className="flex flex-wrap gap-2">
+                        {selfies.map((file) => (
+                          <a key={file.id} href={media(file.id)} target="_blank" rel="noreferrer">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={media(file.id)}
+                              alt="Live selfie frame"
+                              className="h-36 w-48 rounded border border-white/10 object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                    {fronts.length > 0 ? (
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium">ID photo page</p>
+                        <div className="flex flex-wrap gap-2">
+                          {fronts.map((file) => (
+                            <a key={file.id} href={media(file.id)} target="_blank" rel="noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={media(file.id)}
+                                alt="ID photo page"
+                                className="h-36 w-56 rounded border border-white/10 object-cover"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                    {backs.length > 0 ? (
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium">ID back</p>
+                        <div className="flex flex-wrap gap-2">
+                          {backs.map((file) => (
+                            <a key={file.id} href={media(file.id)} target="_blank" rel="noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={media(file.id)}
+                                alt="ID back"
+                                className="h-36 w-56 rounded border border-white/10 object-cover"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                    <p className="text-xs faint">
+                      Check the ID is not expired. Do not write the ID number or date of birth in
+                      the reason. The photos are deleted as soon as you save.
+                    </p>
+                    {!ownCheck ? <AgeCheckDecisionForm id={check.id} /> : null}
+                  </>
+                )}
+              </article>
+            );
+          })}
+
+          {recentAgeChecks.length > 0 ? (
+            <section className="space-y-2">
+              <h2 className="serif text-lg">Recent decisions</h2>
+              <ul className="space-y-1 text-xs muted">
+                {recentAgeChecks.map((check) => (
+                  <li key={check.id}>
+                    {formatDate(check.reviewedAt)} · {check.user.email} ·{" "}
+                    {check.state === "PASSED" ? "passed" : "rejected"}
+                    {check.reason ? ` · ${check.reason}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       ) : (
         <ul className="space-y-2">
@@ -449,15 +615,23 @@ export default async function AdminPage({
         </ul>
       )}
 
-      {(view === "reports" ? reports.length === 0 : view === "rooms" ? rooms.length === 0 : total === 0) ? (
+      {(view === "age-checks"
+        ? pendingAgeChecks.length === 0
+        : view === "reports"
+          ? reports.length === 0
+          : view === "rooms"
+            ? rooms.length === 0
+            : total === 0) ? (
         <p className="panel p-6 muted">
-          {view === "reports"
-            ? "The report queue is empty."
-            : view === "rooms"
-              ? "No rooms yet. Make the first one above."
-              : query
-                ? `Nothing matches "${query}".`
-                : "Nothing here yet."}
+          {view === "age-checks"
+            ? "No checks are waiting for review."
+            : view === "reports"
+              ? "The report queue is empty."
+              : view === "rooms"
+                ? "No rooms yet. Make the first one above."
+                : query
+                  ? `Nothing matches "${query}".`
+                  : "Nothing here yet."}
         </p>
       ) : null}
 
@@ -485,7 +659,8 @@ export default async function AdminPage({
 
       <p className="text-xs muted">
         A verified label needs a passed check on the listing first. The API returns 409 if the check
-        is missing. An admin cannot set their own age check.
+        is missing. An admin cannot set or review their own age check. A passed identity check opens
+        age-restricted rooms; clearing it locks the user out of them at once.
       </p>
     </div>
   );

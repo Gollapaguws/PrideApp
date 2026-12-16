@@ -48,6 +48,7 @@ export async function POST(request: Request) {
           maxMembers: true,
           slowModeSeconds: true,
           sortOrder: true,
+          ageRestricted: true,
         },
       });
 

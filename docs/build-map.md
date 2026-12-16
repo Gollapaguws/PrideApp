@@ -33,6 +33,8 @@ cost weeks without making the safety features better.
 | Profiles | Handle, pronouns, bio, suburb, privacy settings at `/welcome` and `/account` |
 | Consent | Append-only rows with policy version and source, history shown in app |
 | Age | 18+ attestation at signup; the dating gate needs a separate admin check |
+| Age check | `/account#adult-check`: separate `age_check` consent, three live selfie frames after a random prompt, plus a photo of an ID document (front, back optional); admin reviews at `/admin?tab=age-checks` and confirms live selfie, ID photo match, date of birth 18+, and ID valid; pass sets `ageVerifiedAt`; photos live on a private volume, are served only to an admin with `no-store`, each view writes an audit row, and files are deleted when the decision is saved; ID number and date of birth are never stored; 3 tries a day; an admin cannot review their own check |
+| Restricted rooms | A room can be marked age-restricted by an admin; entry needs a passed identity check (`canEnterRoom` on the room page, message read and write, join and delete), not only the signup attestation; clearing the age check locks the user out at once |
 | Deletion | Self-service, clears public surfaces at once and ends sessions |
 | Rooms | `/rooms` and `/rooms/[slug]`: member cap, slow mode, hourly cap, no DMs, remove own message; admin remove writes an audit row |
 | Reports | Report a message in a room; reports go to the admin queue only, duplicates blocked |
@@ -52,6 +54,7 @@ cost weeks without making the safety features better.
 - Verification can never be bought; a passed check is needed before a label.
 - No fee for emergency help and no adverts on the SOS page.
 - Adult-only dating, and the check runs on the server.
+- An ID document is collected only for the age check and only with its own consent. It is never stored in the database, only the decision stays, and the photos are deleted after the decision.
 - Attendance counts are totals; the app never shows who is going.
 - Consent is explicit, unbundled and never pre-ticked.
 - Sample data is labelled as sample data on every screen.

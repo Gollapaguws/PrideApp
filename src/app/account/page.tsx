@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/age-gate";
-import { CONSENT_KINDS, CONSENT_TEXT, REQUIRED_CONSENTS, consentState } from "@/lib/consent";
+import {
+  CONSENT_KINDS,
+  CONSENT_TEXT,
+  REQUIRED_CONSENTS,
+  SETTINGS_CONSENT_KINDS,
+  consentState,
+} from "@/lib/consent";
 import { prisma } from "@/lib/prisma";
 import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
+import AgeCheckForm from "./age-check-form";
 import BlockedList from "./blocked-list";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +67,19 @@ export default async function AccountPage() {
 
   const state = consentState(consents);
 
+  const pendingCheck = await prisma.ageCheck.findFirst({
+    where: { userId: user.id, state: "PENDING" },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, files: { select: { kind: true } } },
+  });
+  const waitingForReview = Boolean(
+    pendingCheck &&
+      pendingCheck.createdAt.getTime() > Date.now() - 24 * 60 * 60 * 1000 &&
+      pendingCheck.files.some((file) => file.kind === "SELFIE") &&
+      pendingCheck.files.some((file) => file.kind === "ID_FRONT"),
+  );
+  const ageCheckPassedOn = user.ageVerifiedAt ? when(user.ageVerifiedAt) : null;
+
   const blocks = await prisma.relationship.findMany({
     where: { fromUserId: user.id, kind: "BLOCK", state: "active" },
     orderBy: { createdAt: "desc" },
@@ -100,13 +120,18 @@ export default async function AccountPage() {
         />
       </section>
 
+      <section id="adult-check" className="space-y-3">
+        <h2 className="text-xl">Adult check for restricted rooms</h2>
+        <AgeCheckForm verifiedAt={ageCheckPassedOn} waiting={waitingForReview} />
+      </section>
+
       <section className="space-y-3">
         <h2 className="text-xl">Consent</h2>
         <p className="text-sm muted">
           A grant or a withdrawal is a new entry. The history below never changes.
         </p>
         <div className="panel px-4 py-2">
-          {(Object.keys(CONSENT_KINDS) as (keyof typeof CONSENT_KINDS)[]).map((kind) => (
+          {SETTINGS_CONSENT_KINDS.map((kind) => (
             <ConsentToggle
               key={kind}
               kind={kind}

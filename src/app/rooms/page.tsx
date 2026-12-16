@@ -19,6 +19,7 @@ export default async function RoomsPage() {
       status: true,
       maxMembers: true,
       slowModeSeconds: true,
+      ageRestricted: true,
       isSample: true,
       _count: { select: { members: true } },
     },
@@ -74,6 +75,7 @@ export default async function RoomsPage() {
                   <span className="chip border-amber-500/40 bg-amber-500/10 text-amber-200">Sample room</span>
                 ) : null}
                 {room.status === "READ_ONLY" ? <span className="chip">Read only</span> : null}
+                {room.ageRestricted ? <span className="chip">Adult ID check needed</span> : null}
                 {joinedIds.has(room.id) ? <span className="chip" aria-current="true">Joined</span> : null}
               </div>
               <h2 className="serif text-[22px] leading-snug">{room.name}</h2>

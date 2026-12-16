@@ -31,6 +31,7 @@ export type RoomFields = {
   maxMembers: number;
   slowModeSeconds: number;
   sortOrder: number;
+  ageRestricted: boolean;
 };
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -107,6 +108,11 @@ export function parseNewRoom(body: unknown): Parsed<RoomFields> {
     return { ok: false, error: `Sort order must be a whole number from ${ROOM_LIMITS.sortOrderMin} to ${ROOM_LIMITS.sortOrderMax}.` };
   }
 
+  if (b.ageRestricted !== undefined && typeof b.ageRestricted !== "boolean") {
+    return { ok: false, error: "Send ageRestricted: true or false." };
+  }
+  const ageRestricted = b.ageRestricted === true;
+
   return {
     ok: true,
     value: {
@@ -118,6 +124,7 @@ export function parseNewRoom(body: unknown): Parsed<RoomFields> {
       maxMembers,
       slowModeSeconds,
       sortOrder,
+      ageRestricted,
     },
   };
 }
@@ -190,6 +197,13 @@ export function parseRoomPatch(body: unknown): Parsed<RoomPatch> {
       return { ok: false, error: `Sort order must be a whole number from ${ROOM_LIMITS.sortOrderMin} to ${ROOM_LIMITS.sortOrderMax}.` };
     }
     next.sortOrder = sortOrder;
+  }
+
+  if ("ageRestricted" in b) {
+    if (typeof b.ageRestricted !== "boolean") {
+      return { ok: false, error: "Send ageRestricted: true or false." };
+    }
+    next.ageRestricted = b.ageRestricted;
   }
 
   if (Object.keys(next).length === 0) {

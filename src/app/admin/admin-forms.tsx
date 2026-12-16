@@ -426,6 +426,7 @@ type RoomValues = {
   maxMembers: number;
   slowModeSeconds: number;
   sortOrder: number;
+  ageRestricted: boolean;
 };
 
 function RoomFields({
@@ -534,6 +535,14 @@ function RoomFields({
         className="w-20 field px-2 py-1 text-xs"
         title="Sort order (lower comes first)"
       />
+      <label className="flex items-center gap-1 text-xs">
+        <input
+          type="checkbox"
+          checked={values.ageRestricted}
+          onChange={(event) => onChange({ ageRestricted: event.target.checked })}
+        />
+        <span>Adults with an ID check only</span>
+      </label>
     </div>
   );
 }
@@ -563,6 +572,7 @@ export function RoomForm({
         maxMembers: values.maxMembers,
         slowModeSeconds: values.slowModeSeconds,
         sortOrder: values.sortOrder,
+        ageRestricted: values.ageRestricted,
         reason,
       },
       "PATCH",
@@ -624,6 +634,7 @@ export function NewRoomForm() {
     maxMembers: 200,
     slowModeSeconds: 15,
     sortOrder: 0,
+    ageRestricted: false,
   };
   const [values, setValues] = useState<RoomValues>(empty);
   const [reason, setReason] = useState("");
@@ -695,6 +706,97 @@ export function RemoveMessageForm({ slug, messageId }: { slug: string; messageId
         {busy ? "Removing…" : "Remove message"}
       </button>
       <Message result={result} />
+    </form>
+  );
+}
+
+/**
+ * Identity and age check review. A pass needs all four ticks. The reason is
+ * required for a pass and for a reject. The photos are deleted on save.
+ */
+export function AgeCheckDecisionForm({ id }: { id: string }) {
+  const { busy, result, run } = useAction();
+  const [liveness, setLiveness] = useState(false);
+  const [match, setMatch] = useState(false);
+  const [dob, setDob] = useState(false);
+  const [valid, setValid] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const allTicked = liveness && match && dob && valid;
+  const reasonOk = reason.trim().length >= 5;
+
+  async function decide(action: "pass" | "reject") {
+    if (!reasonOk || busy) return;
+    await run(`/api/admin/age-checks/${encodeURIComponent(id)}`, {
+      action,
+      livenessConfirmed: liveness,
+      photoMatched: match,
+      dobConfirmed: dob,
+      documentValid: valid,
+      reason,
+    });
+    setReason("");
+  }
+
+  const ticks: [string, boolean, (next: boolean) => void][] = [
+    ["The selfie shows a live person, not a printed photo or a screen.", liveness, setLiveness],
+    ["The photo on the ID matches the person in the selfie.", match, setMatch],
+    ["The date of birth on the ID shows 18 or older.", dob, setDob],
+    ["The ID looks genuine and is not expired.", valid, setValid],
+  ];
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void decide("pass");
+      }}
+      className="space-y-2"
+    >
+      <fieldset className="space-y-1">
+        <legend className="text-xs font-medium">Tick each check that is true</legend>
+        {ticks.map(([label, checked, set]) => (
+          <label key={label} className="flex items-start gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(event) => set(event.target.checked)}
+              className="mt-0.5"
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`age-check-reason-${id}`}>
+          Reason
+        </label>
+        <input
+          id={`age-check-reason-${id}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-56 field px-2 py-1 text-xs"
+        />
+        <button
+          type="submit"
+          disabled={busy || !allTicked || !reasonOk}
+          className="btn-solid px-2 py-1 text-xs disabled:opacity-50"
+        >
+          {busy ? "Saving…" : "Pass (18+)"}
+        </button>
+        <button
+          type="button"
+          onClick={() => void decide("reject")}
+          disabled={busy || !reasonOk}
+          className="btn-danger px-2 py-1 text-xs disabled:opacity-50"
+        >
+          Reject
+        </button>
+        <Message result={result} />
+      </div>
     </form>
   );
 }
