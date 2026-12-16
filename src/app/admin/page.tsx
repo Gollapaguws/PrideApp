@@ -6,8 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { TrustBadge } from "@/components/trust-badge";
 import {
   AgeForm,
+  NewRoomForm,
   RemoveMessageForm,
   ReportForm,
+  RoomForm,
   TrustForm,
   UserModerationForm,
   VerificationForm,
@@ -52,14 +54,16 @@ export default async function AdminPage({
   }
 
   const { tab, q, page } = await searchParams;
-  const view = tab === "users" ? "users" : tab === "reports" ? "reports" : "listings";
+  const view =
+    tab === "users" ? "users" : tab === "reports" ? "reports" : tab === "rooms" ? "rooms" : "listings";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [listingCount, userCount, openReportCount] = await Promise.all([
+  const [listingCount, userCount, openReportCount, roomCount] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
+    prisma.room.count(),
   ]);
 
   const listingWhere = {
@@ -78,7 +82,9 @@ export default async function AdminPage({
       ? openReportCount
       : view === "users"
         ? await prisma.user.count({ where: userWhere })
-        : await prisma.listing.count({ where: listingWhere });
+        : view === "rooms"
+          ? roomCount
+          : await prisma.listing.count({ where: listingWhere });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listings =
@@ -142,6 +148,26 @@ export default async function AdminPage({
         })
       : [];
 
+  const rooms =
+    view === "rooms"
+      ? await prisma.room.findMany({
+          orderBy: [{ status: "asc" }, { sortOrder: "asc" }, { name: "asc" }],
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            description: true,
+            topic: true,
+            status: true,
+            maxMembers: true,
+            slowModeSeconds: true,
+            sortOrder: true,
+            isSample: true,
+            _count: { select: { members: true, messages: true } },
+          },
+        })
+      : [];
+
   const reportMessageIds = reports.filter((r) => r.targetType === "message").map((r) => r.targetId);
   const reportUserIds = reports.filter((r) => r.targetType === "user").map((r) => r.targetId);
 
@@ -180,7 +206,7 @@ export default async function AdminPage({
   function href(next: { tab?: string; page?: number }) {
     const params = new URLSearchParams();
     const nextTab = next.tab ?? view;
-    if (nextTab === "users" || nextTab === "reports") params.set("tab", nextTab);
+    if (nextTab === "users" || nextTab === "reports" || nextTab === "rooms") params.set("tab", nextTab);
     if (query) params.set("q", query);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const qs = params.toString();
@@ -219,9 +245,16 @@ export default async function AdminPage({
         >
           Reports <span className="text-xs opacity-60">{openReportCount}</span>
         </Link>
+        <Link
+          href={href({ tab: "rooms", page: 1 })}
+          className="chip"
+          aria-current={view === "rooms" ? true : undefined}
+        >
+          Rooms <span className="text-xs opacity-60">{roomCount}</span>
+        </Link>
       </nav>
 
-      {view !== "reports" ? (
+      {view === "listings" || view === "users" ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
         {view === "users" ? <input type="hidden" name="tab" value="users" /> : null}
         <label htmlFor="admin-search" className="sr-only">
@@ -249,7 +282,9 @@ export default async function AdminPage({
       <p className="text-sm muted">
         {view === "reports"
           ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
-          : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
+          : view === "rooms"
+            ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
+            : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
       {view === "listings" ? (
@@ -311,6 +346,32 @@ export default async function AdminPage({
             </li>
           ))}
         </ul>
+      ) : view === "rooms" ? (
+        <div className="space-y-4">
+          <NewRoomForm />
+          <ul className="space-y-2">
+            {rooms.map((room) => (
+              <li key={room.id} className="space-y-2 panel p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <Link
+                    href={`/rooms/${room.slug}`}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {room.name}
+                  </Link>
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{room.status}</span>
+                  {room.isSample ? (
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Sample room</span>
+                  ) : null}
+                  <span className="text-xs faint">
+                    {room._count.members} of {room.maxMembers} members · {room._count.messages} messages
+                  </span>
+                </div>
+                <RoomForm room={room} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <ul className="space-y-2">
           {reports.map((report) => {
@@ -388,13 +449,19 @@ export default async function AdminPage({
         </ul>
       )}
 
-      {(view === "reports" ? reports.length === 0 : total === 0) ? (
+      {(view === "reports" ? reports.length === 0 : view === "rooms" ? rooms.length === 0 : total === 0) ? (
         <p className="panel p-6 muted">
-          {view === "reports" ? "The report queue is empty." : query ? `Nothing matches "${query}".` : "Nothing here yet."}
+          {view === "reports"
+            ? "The report queue is empty."
+            : view === "rooms"
+              ? "No rooms yet. Make the first one above."
+              : query
+                ? `Nothing matches "${query}".`
+                : "Nothing here yet."}
         </p>
       ) : null}
 
-      {view !== "reports" && pageCount > 1 ? (
+      {(view === "listings" || view === "users") && pageCount > 1 ? (
         <nav className="flex items-center justify-between text-sm">
           {currentPage > 1 ? (
             <Link href={href({ page: currentPage - 1 })} className="underline">
