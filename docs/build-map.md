@@ -41,13 +41,13 @@ cost weeks without making the safety features better.
 | Blocks | Block a message author; hides each side's messages from the other; undo in `/account` |
 | Moderation | `/admin?tab=reports` queue: review, resolve, dismiss with a note, remove message, mute (1h/24h/7d) or suspend a user; audit and moderation rows written |
 | Room admin | `/admin?tab=rooms`: create, edit and archive rooms without touching the database; status OPEN, READ_ONLY or CLOSED (archived, hidden from the public list, rows kept); slug stays fixed after create; every change needs a reason and writes an audit row |
+| Event admin | `/admin?tab=events`: create, edit, draft/publish and bulk import events from CSV or JSON without touching the database; slug stays fixed after create; the app never sells tickets (FREE or EXTERNAL ticket link only); import uses the same checks as the create form, skips bad rows with the row number, updates events by slug, and never overwrites a sample event; every change needs a reason and writes an audit row |
 
 ## Not built yet
 
 1. Push notifications (service worker exists for offline SOS only).
-2. Event admin: create, edit and bulk import without touching the database.
-3. Privacy policy, PAIA manual and the other POPIA documents (drafts only).
-4. Guides and the care resource list with named sources.
+2. Privacy policy, PAIA manual and the other POPIA documents (drafts only).
+3. Guides and the care resource list with named sources.
 
 ## Rules that stay true in code
 

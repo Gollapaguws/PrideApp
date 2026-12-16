@@ -3,10 +3,14 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
 import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
+import { dayLabel, timeLabel } from "@/lib/dates";
 import { TrustBadge } from "@/components/trust-badge";
 import {
   AgeCheckDecisionForm,
   AgeForm,
+  EventForm,
+  ImportEventsForm,
+  NewEventForm,
   NewRoomForm,
   RemoveMessageForm,
   ReportForm,
@@ -62,17 +66,20 @@ export default async function AdminPage({
         ? "reports"
         : tab === "rooms"
           ? "rooms"
-          : tab === "age-checks"
-            ? "age-checks"
-            : "listings";
+          : tab === "events"
+            ? "events"
+            : tab === "age-checks"
+              ? "age-checks"
+              : "listings";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [listingCount, userCount, openReportCount, roomCount, pendingAgeCheckCount] = await Promise.all([
+  const [listingCount, userCount, openReportCount, roomCount, eventCount, pendingAgeCheckCount] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
     prisma.room.count(),
+    prisma.event.count(),
     prisma.ageCheck.count({ where: { state: "PENDING" } }),
   ]);
 
@@ -86,6 +93,14 @@ export default async function AdminPage({
     deletedAt: null,
     ...(query ? { email: { contains: query, mode: "insensitive" as const } } : {}),
   };
+  const eventWhere = query
+    ? {
+        OR: [
+          { title: { contains: query, mode: "insensitive" as const } },
+          { slug: { contains: query, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
 
   const total =
     view === "age-checks"
@@ -96,7 +111,9 @@ export default async function AdminPage({
           ? await prisma.user.count({ where: userWhere })
           : view === "rooms"
             ? roomCount
-            : await prisma.listing.count({ where: listingWhere });
+            : view === "events"
+              ? await prisma.event.count({ where: eventWhere })
+              : await prisma.listing.count({ where: listingWhere });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listings =
@@ -177,6 +194,36 @@ export default async function AdminPage({
             ageRestricted: true,
             isSample: true,
             _count: { select: { members: true, messages: true } },
+          },
+        })
+      : [];
+
+  const events =
+    view === "events"
+      ? await prisma.event.findMany({
+          where: eventWhere,
+          orderBy: [{ startsAt: "asc" }, { title: "asc" }],
+          skip: (currentPage - 1) * PAGE_SIZE,
+          take: PAGE_SIZE,
+          select: {
+            slug: true,
+            title: true,
+            summary: true,
+            description: true,
+            organiserName: true,
+            organiserUrl: true,
+            ticketUrl: true,
+            startsAt: true,
+            endsAt: true,
+            venue: true,
+            venueArea: true,
+            category: true,
+            tags: true,
+            accessibilityNotes: true,
+            priceNote: true,
+            ticketMode: true,
+            status: true,
+            isSample: true,
           },
         })
       : [];
@@ -303,6 +350,13 @@ export default async function AdminPage({
           Rooms <span className="text-xs opacity-60">{roomCount}</span>
         </Link>
         <Link
+          href={href({ tab: "events", page: 1 })}
+          className="chip"
+          aria-current={view === "events" ? true : undefined}
+        >
+          Events <span className="text-xs opacity-60">{eventCount}</span>
+        </Link>
+        <Link
           href={href({ tab: "age-checks", page: 1 })}
           className="chip"
           aria-current={view === "age-checks" ? true : undefined}
@@ -311,18 +365,29 @@ export default async function AdminPage({
         </Link>
       </nav>
 
-      {view === "listings" || view === "users" ? (
+      {(view === "listings" || view === "users" || view === "events") ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
         {view === "users" ? <input type="hidden" name="tab" value="users" /> : null}
+        {view === "events" ? <input type="hidden" name="tab" value="events" /> : null}
         <label htmlFor="admin-search" className="sr-only">
-          {view === "users" ? "Search by email" : "Search by name or area"}
+          {view === "users"
+            ? "Search by email"
+            : view === "events"
+              ? "Search by title or slug"
+              : "Search by name or area"}
         </label>
         <input
           id="admin-search"
           type="search"
           name="q"
           defaultValue={query}
-          placeholder={view === "users" ? "Search by email" : "Search by name or area"}
+          placeholder={
+            view === "users"
+              ? "Search by email"
+              : view === "events"
+                ? "Search by title or slug"
+                : "Search by name or area"
+          }
           className="min-w-0 flex-1 field px-3 py-2 text-sm"
         />
         <button type="submit" className="btn-solid">
@@ -343,7 +408,9 @@ export default async function AdminPage({
             ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
             : view === "rooms"
               ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
-              : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
+              : view === "events"
+                ? `${total} ${total === 1 ? "event" : "events"}${query ? ` that match "${query}"` : ""}. Drafts stay hidden from the calendar until you publish them.`
+                : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
       {view === "listings" ? (
@@ -430,6 +497,67 @@ export default async function AdminPage({
                   </span>
                 </div>
                 <RoomForm room={room} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : view === "events" ? (
+        <div className="space-y-4">
+          <NewEventForm />
+          <ImportEventsForm />
+          <ul className="space-y-2">
+            {events.map((event) => (
+              <li key={event.slug} className="space-y-2 panel p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {event.status === "published" ? (
+                    <Link
+                      href={`/events/${event.slug}`}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {event.title}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{event.title}</span>
+                  )}
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                    {event.status}
+                  </span>
+                  {event.isSample ? (
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                      Sample event
+                    </span>
+                  ) : null}
+                  <span className="text-xs faint">
+                    {dayLabel(event.startsAt)} · {timeLabel(event.startsAt)}
+                    {event.endsAt ? `–${timeLabel(event.endsAt)}` : ""}
+                  </span>
+                </div>
+                {event.isSample ? (
+                  <p className="text-xs muted">
+                    Sample events come from the seed. The label stays on every screen.
+                  </p>
+                ) : null}
+                <EventForm
+                  event={{
+                    slug: event.slug,
+                    title: event.title,
+                    summary: event.summary,
+                    description: event.description,
+                    organiserName: event.organiserName,
+                    organiserUrl: event.organiserUrl,
+                    ticketUrl: event.ticketUrl,
+                    startsAt: event.startsAt.toISOString(),
+                    endsAt: event.endsAt ? event.endsAt.toISOString() : null,
+                    venue: event.venue,
+                    venueArea: event.venueArea,
+                    category: event.category,
+                    tags: event.tags,
+                    accessibilityNotes: event.accessibilityNotes,
+                    priceNote: event.priceNote,
+                    ticketMode: event.ticketMode,
+                    status: event.status,
+                  }}
+                />
               </li>
             ))}
           </ul>
@@ -621,6 +749,8 @@ export default async function AdminPage({
           ? reports.length === 0
           : view === "rooms"
             ? rooms.length === 0
+            : view === "events"
+              ? events.length === 0
             : total === 0) ? (
         <p className="panel p-6 muted">
           {view === "age-checks"
@@ -629,13 +759,15 @@ export default async function AdminPage({
               ? "The report queue is empty."
               : view === "rooms"
                 ? "No rooms yet. Make the first one above."
+                : view === "events"
+                  ? "No events yet. Make the first one above."
                 : query
                   ? `Nothing matches "${query}".`
                   : "Nothing here yet."}
         </p>
       ) : null}
 
-      {(view === "listings" || view === "users") && pageCount > 1 ? (
+      {(view === "listings" || view === "users" || view === "events") && pageCount > 1 ? (
         <nav className="flex items-center justify-between text-sm">
           {currentPage > 1 ? (
             <Link href={href({ page: currentPage - 1 })} className="underline">
@@ -660,7 +792,8 @@ export default async function AdminPage({
       <p className="text-xs muted">
         A verified label needs a passed check on the listing first. The API returns 409 if the check
         is missing. An admin cannot set or review their own age check. A passed identity check opens
-        age-restricted rooms; clearing it locks the user out of them at once.
+        age-restricted rooms; clearing it locks the user out of them at once. Events are drafted and
+        published here; the app does not sell tickets, and ticket links go to the organiser.
       </p>
     </div>
   );

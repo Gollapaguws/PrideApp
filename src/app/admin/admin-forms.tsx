@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { EVENT_CATEGORIES, EVENT_TAGS } from "@/lib/event-admin";
 
 const TRUST_STATUSES = [
   "UNVERIFIED",
@@ -23,7 +24,8 @@ export const TRUST_LABELS: Record<string, string> = {
   SUSPENDED: "Suspended",
 };
 
-type Result = { ok: boolean; message: string };
+type RowError = { row: number; error: string };
+type Result = { ok: boolean; message: string; errors?: RowError[] };
 
 async function request(url: string, body: unknown, method = "POST"): Promise<Result> {
   const response = await fetch(url, {
@@ -32,16 +34,32 @@ async function request(url: string, body: unknown, method = "POST"): Promise<Res
       ? {}
       : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
   });
-  const data = (await response.json().catch(() => ({}))) as { error?: string; trustStatus?: string };
+  const data = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    message?: string;
+    trustStatus?: string;
+    errors?: RowError[];
+  };
 
   // A stale page is the usual cause here: reload so the table shows the true state.
   if (response.status === 401) {
     return { ok: false, message: "Your session ended. Sign in again." };
   }
   if (!response.ok) {
-    return { ok: false, message: data.error ?? `Request failed (${response.status}).` };
+    return {
+      ok: false,
+      message: data.error ?? `Request failed (${response.status}).`,
+      errors: data.errors,
+    };
   }
-  return { ok: true, message: `Saved${data.trustStatus ? `: ${TRUST_LABELS[data.trustStatus] ?? data.trustStatus}` : ""}.` };
+  return {
+    ok: true,
+    message:
+      typeof data.message === "string"
+        ? data.message
+        : `Saved${data.trustStatus ? `: ${TRUST_LABELS[data.trustStatus] ?? data.trustStatus}` : ""}.`,
+    errors: data.errors,
+  };
 }
 
 function useAction() {
@@ -49,15 +67,18 @@ function useAction() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
 
-  async function run(url: string, body: unknown, method = "POST") {
+  async function run(url: string, body: unknown, method = "POST"): Promise<Result> {
     setBusy(true);
     setResult(null);
     try {
       const next = await request(url, body, method);
       setResult(next);
       if (next.ok) router.refresh();
+      return next;
     } catch {
-      setResult({ ok: false, message: "Could not reach the server." });
+      const next: Result = { ok: false, message: "Could not reach the server." };
+      setResult(next);
+      return next;
     } finally {
       setBusy(false);
     }
@@ -683,6 +704,576 @@ export function NewRoomForm() {
         </button>
         <Message result={result} />
       </div>
+    </form>
+  );
+}
+
+const EVENT_CATEGORY_OPTIONS: [string, string][] = [
+  ["", "No category"],
+  ...EVENT_CATEGORIES.map(([value, label]) => [value, label] as [string, string]),
+];
+
+const EVENT_STATUS_OPTIONS = [
+  ["draft", "Draft (hidden from the calendar)"],
+  ["published", "Published (shown on the calendar)"],
+] as const;
+
+const EVENT_TICKET_OPTIONS = [
+  ["FREE", "Free"],
+  ["EXTERNAL", "Tickets at the organiser (external link)"],
+] as const;
+
+export type EventFormEvent = {
+  slug: string;
+  title: string;
+  summary: string | null;
+  description: string | null;
+  organiserName: string | null;
+  organiserUrl: string | null;
+  ticketUrl: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  venue: string | null;
+  venueArea: string | null;
+  category: string | null;
+  tags: string[];
+  accessibilityNotes: string | null;
+  priceNote: string | null;
+  ticketMode: string;
+  status: string;
+};
+
+type EventValues = {
+  title: string;
+  summary: string;
+  description: string;
+  organiserName: string;
+  organiserUrl: string;
+  ticketUrl: string;
+  startsAt: string;
+  endsAt: string;
+  venue: string;
+  venueArea: string;
+  category: string;
+  tags: string[];
+  accessibilityNotes: string;
+  priceNote: string;
+  ticketMode: string;
+  status: string;
+};
+
+/** Show an ISO date as a datetime-local value in South African time. */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Johannesburg",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
+}
+
+/** Read a datetime-local value as South African time and return ISO text. */
+function fromLocalInput(value: string): string | null {
+  const clean = value.trim();
+  if (!clean) return null;
+  const withSeconds = clean.length === 16 ? `${clean}:00` : clean;
+  const date = new Date(`${withSeconds}+02:00`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function eventPayload(values: EventValues) {
+  return {
+    title: values.title,
+    summary: values.summary,
+    description: values.description,
+    organiserName: values.organiserName,
+    organiserUrl: values.organiserUrl,
+    ticketUrl: values.ticketUrl,
+    startsAt: fromLocalInput(values.startsAt) ?? values.startsAt,
+    endsAt: fromLocalInput(values.endsAt),
+    venue: values.venue,
+    venueArea: values.venueArea,
+    category: values.category,
+    tags: values.tags,
+    accessibilityNotes: values.accessibilityNotes,
+    priceNote: values.priceNote,
+    ticketMode: values.ticketMode,
+    status: values.status,
+  };
+}
+
+function EventField({
+  label,
+  children,
+  wide,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <label className={`flex flex-col gap-0.5 text-xs ${wide ? "sm:col-span-2" : ""}`}>
+      <span className="muted">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function EventFieldGrid({
+  values,
+  onChange,
+  editing,
+  slug,
+  onSlug,
+}: {
+  values: EventValues;
+  onChange: (next: Partial<EventValues>) => void;
+  editing: boolean;
+  slug: string;
+  onSlug: (next: string) => void;
+}) {
+  function toggleTag(tag: string) {
+    onChange({
+      tags: values.tags.includes(tag)
+        ? values.tags.filter((item) => item !== tag)
+        : [...values.tags, tag],
+    });
+  }
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {!editing ? (
+        <EventField label="Slug (lowercase and hyphens; fixed after create)">
+          <input
+            value={slug}
+            onChange={(event) => onSlug(event.target.value)}
+            required
+            minLength={3}
+            maxLength={80}
+            placeholder="e.g. pride-march"
+            className="field px-2 py-1 text-xs"
+          />
+        </EventField>
+      ) : null}
+      <EventField label="Title">
+        <input
+          value={values.title}
+          onChange={(event) => onChange({ title: event.target.value })}
+          required
+          minLength={2}
+          maxLength={140}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Category">
+        <select
+          value={values.category}
+          onChange={(event) => onChange({ category: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {EVENT_CATEGORY_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+      <EventField label="Starts (South African time)">
+        <input
+          type="datetime-local"
+          value={values.startsAt}
+          onChange={(event) => onChange({ startsAt: event.target.value })}
+          required
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Ends (optional, South African time)">
+        <input
+          type="datetime-local"
+          value={values.endsAt}
+          onChange={(event) => onChange({ endsAt: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Venue">
+        <input
+          value={values.venue}
+          onChange={(event) => onChange({ venue: event.target.value })}
+          maxLength={160}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Area (suburb or part of town)">
+        <input
+          value={values.venueArea}
+          onChange={(event) => onChange({ venueArea: event.target.value })}
+          maxLength={80}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Summary (shown on the calendar card)" wide>
+        <input
+          value={values.summary}
+          onChange={(event) => onChange({ summary: event.target.value })}
+          maxLength={300}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Description" wide>
+        <textarea
+          value={values.description}
+          onChange={(event) => onChange({ description: event.target.value })}
+          maxLength={5000}
+          rows={2}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Organiser name">
+        <input
+          value={values.organiserName}
+          onChange={(event) => onChange({ organiserName: event.target.value })}
+          maxLength={120}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Organiser link">
+        <input
+          type="url"
+          value={values.organiserUrl}
+          onChange={(event) => onChange({ organiserUrl: event.target.value })}
+          maxLength={500}
+          placeholder="https://…"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Price note">
+        <input
+          value={values.priceNote}
+          onChange={(event) => onChange({ priceNote: event.target.value })}
+          maxLength={120}
+          placeholder="e.g. Free or R150 at the door"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Tickets">
+        <select
+          value={values.ticketMode}
+          onChange={(event) => onChange({ ticketMode: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {EVENT_TICKET_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+      <EventField label="Ticket link (needed for tickets at the organiser)">
+        <input
+          type="url"
+          value={values.ticketUrl}
+          onChange={(event) => onChange({ ticketUrl: event.target.value })}
+          maxLength={500}
+          placeholder="https://…"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Accessibility notes" wide>
+        <input
+          value={values.accessibilityNotes}
+          onChange={(event) => onChange({ accessibilityNotes: event.target.value })}
+          maxLength={500}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <div className="flex flex-col gap-1 text-xs sm:col-span-2">
+        <span className="muted">Tags</span>
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
+          {EVENT_TAGS.map(([tag, label]) => (
+            <label key={tag} className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={values.tags.includes(tag)}
+                onChange={() => toggleTag(tag)}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+      <EventField label="Calendar status">
+        <select
+          value={values.status}
+          onChange={(event) => onChange({ status: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {EVENT_STATUS_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+    </div>
+  );
+}
+
+const EMPTY_EVENT: EventValues = {
+  title: "",
+  summary: "",
+  description: "",
+  organiserName: "",
+  organiserUrl: "",
+  ticketUrl: "",
+  startsAt: "",
+  endsAt: "",
+  venue: "",
+  venueArea: "",
+  category: "",
+  tags: [],
+  accessibilityNotes: "",
+  priceNote: "",
+  ticketMode: "FREE",
+  status: "draft",
+};
+
+export function EventForm({ event }: { event: EventFormEvent }) {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<EventValues>({
+    title: event.title,
+    summary: event.summary ?? "",
+    description: event.description ?? "",
+    organiserName: event.organiserName ?? "",
+    organiserUrl: event.organiserUrl ?? "",
+    ticketUrl: event.ticketUrl ?? "",
+    startsAt: toLocalInput(event.startsAt),
+    endsAt: toLocalInput(event.endsAt),
+    venue: event.venue ?? "",
+    venueArea: event.venueArea ?? "",
+    category: event.category ?? "",
+    tags: event.tags,
+    accessibilityNotes: event.accessibilityNotes ?? "",
+    priceNote: event.priceNote ?? "",
+    ticketMode: event.ticketMode,
+    status: event.status,
+  });
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    await run(
+      `/api/admin/events/${encodeURIComponent(event.slug)}`,
+      { ...eventPayload(values), reason },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <p className="text-xs muted">/{event.slug}</p>
+      <EventFieldGrid
+        values={values}
+        editing
+        slug={event.slug}
+        onSlug={() => undefined}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`event-reason-${event.slug}`}>
+          Reason
+        </label>
+        <input
+          id={`event-reason-${event.slug}`}
+          value={reason}
+          onChange={(changeEvent) => setReason(changeEvent.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save event"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export function NewEventForm() {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<EventValues>(EMPTY_EVENT);
+  const [slug, setSlug] = useState("");
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    const next = await run("/api/admin/events", { slug, ...eventPayload(values), reason });
+    if (next.ok) {
+      setValues(EMPTY_EVENT);
+      setSlug("");
+      setReason("");
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">New event</h2>
+      <EventFieldGrid
+        values={values}
+        editing={false}
+        slug={slug}
+        onSlug={setSlug}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="event-new-reason">
+          Reason
+        </label>
+        <input
+          id="event-new-reason"
+          value={reason}
+          onChange={(changeEvent) => setReason(changeEvent.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Creating…" : "Create event"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export function ImportEventsForm() {
+  const { busy, result, run } = useAction();
+  const [format, setFormat] = useState<"csv" | "json">("csv");
+  const [data, setData] = useState("");
+  const [reason, setReason] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileError, setFileError] = useState("");
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    setFileError("");
+    if (file.size > 200_000) {
+      setFileError("The file is larger than 200 KB. Split it and try again.");
+      input.value = "";
+      return;
+    }
+    const text = await file.text();
+    setData(text);
+    setFileName(file.name);
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith(".json")) setFormat("json");
+    else if (lower.endsWith(".csv")) setFormat("csv");
+    input.value = "";
+  }
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    const next = await run("/api/admin/events/import", { format, data, reason });
+    if (next.ok) {
+      setData("");
+      setReason("");
+      setFileName("");
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">Bulk import events</h2>
+      <p className="text-xs muted">
+        Paste CSV or JSON below, or choose a file. The header or keys must use these columns:
+        slug, title, startsAt, endsAt, summary, description, organiserName, organiserUrl,
+        ticketUrl, venue, venueArea, category, tags, accessibilityNotes, priceNote, ticketMode,
+        status. The header needs slug, title and startsAt. Separate tags with a semicolon (;).
+        Write times like 2027-02-05 14:00 (South African time). Rows without status are saved as
+        draft. A row with the slug of an existing event updates that event, except a sample
+        event. A bad row is skipped and shows its row number.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-xs" htmlFor="event-import-format">
+          Format{" "}
+          <select
+            id="event-import-format"
+            value={format}
+            onChange={(event) => setFormat(event.target.value === "json" ? "json" : "csv")}
+            className="field px-2 py-1 text-xs"
+          >
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
+          </select>
+        </label>
+        <label className="text-xs" htmlFor="event-import-file">
+          File{" "}
+          <input
+            id="event-import-file"
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            onChange={(event) => void onFile(event)}
+            className="text-xs"
+          />
+        </label>
+        {fileName ? <span className="text-xs faint">Loaded: {fileName}</span> : null}
+        {fileError ? <span className="text-xs text-red-700">{fileError}</span> : null}
+      </div>
+      <label className="sr-only" htmlFor="event-import-data">
+        CSV or JSON rows
+      </label>
+      <textarea
+        id="event-import-data"
+        value={data}
+        onChange={(event) => setData(event.target.value)}
+        required
+        rows={5}
+        spellCheck={false}
+        placeholder={
+          "slug,title,startsAt,endsAt,category,tags,venue,venueArea,priceNote,ticketMode,ticketUrl,status\nexample-march,Example march,2027-02-06 10:00,2027-02-06 12:00,march,free;accessible,Example venue,City Centre,Free,FREE,,draft"
+        }
+        className="w-full field px-2 py-1 font-mono text-xs"
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="event-import-reason">
+          Reason
+        </label>
+        <input
+          id="event-import-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Importing…" : "Import events"}
+        </button>
+        <Message result={result} />
+      </div>
+      {result?.errors && result.errors.length > 0 ? (
+        <ul className="space-y-0.5 text-xs text-red-700">
+          {result.errors.map((item, index) => (
+            <li key={`${item.row}-${index}`}>
+              Row {item.row}: {item.error}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </form>
   );
 }
