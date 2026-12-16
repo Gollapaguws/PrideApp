@@ -35,15 +35,17 @@ cost weeks without making the safety features better.
 | Age | 18+ attestation at signup; the dating gate needs a separate admin check |
 | Deletion | Self-service, clears public surfaces at once and ends sessions |
 | Rooms | `/rooms` and `/rooms/[slug]`: member cap, slow mode, hourly cap, no DMs, remove own message; admin remove writes an audit row |
+| Reports | Report a message in a room; reports go to the admin queue only, duplicates blocked |
+| Blocks | Block a message author; hides each side's messages from the other; undo in `/account` |
+| Moderation | `/admin?tab=reports` queue: review, resolve, dismiss with a note, remove message, mute (1h/24h/7d) or suspend a user; audit and moderation rows written |
 
 ## Not built yet
 
-1. Report and block flows from messages and profiles.
-2. Moderator tools: mute, suspend, report queue, room admin screens.
-3. Push notifications (service worker exists for offline SOS only).
-4. Event admin: create, edit and bulk import without touching the database.
-5. Privacy policy, PAIA manual and the other POPIA documents (drafts only).
-6. Guides and the care resource list with named sources.
+1. Room admin screens: create, edit and archive rooms without touching the database.
+2. Push notifications (service worker exists for offline SOS only).
+3. Event admin: create, edit and bulk import without touching the database.
+4. Privacy policy, PAIA manual and the other POPIA documents (drafts only).
+5. Guides and the care resource list with named sources.
 
 ## Rules that stay true in code
 

@@ -25,7 +25,7 @@ export const ROOM_RULES = [
 export type Viewer =
   | { state: "anon" }
   | { state: "attest" }
-  | { state: "ok"; user: { id: string; role: string }; displayName: string };
+  | { state: "ok"; user: { id: string; role: string; mutedUntil: Date | null }; displayName: string };
 
 export async function getRoomViewer(): Promise<Viewer> {
   const user = await getSessionUser();
@@ -33,13 +33,13 @@ export async function getRoomViewer(): Promise<Viewer> {
 
   const row = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { is18Plus: true, profile: { select: { displayName: true } } },
+    select: { is18Plus: true, mutedUntil: true, profile: { select: { displayName: true } } },
   });
   if (!row?.is18Plus) return { state: "attest" };
 
   return {
     state: "ok",
-    user: { id: user.id, role: user.role },
+    user: { id: user.id, role: user.role, mutedUntil: row.mutedUntil },
     displayName: row.profile?.displayName?.trim() || "Member",
   };
 }
@@ -51,6 +51,7 @@ export type PublicMessage = {
   deleted: boolean;
   mine: boolean;
   author: string;
+  authorId: string;
 };
 
 export const messageSelect = {
@@ -80,5 +81,6 @@ export function toPublicMessage(row: MessageRow, viewerId: string): PublicMessag
     deleted,
     mine: row.userId === viewerId,
     author: row.user?.profile?.displayName?.trim() || "Member",
+    authorId: row.userId,
   };
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthError } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
+import { getBlockedIds, isMuted, muteLabel } from "@/lib/moderation";
 import {
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES_PER_HOUR,
@@ -41,6 +42,7 @@ export async function GET(request: Request, context: Context) {
     }
 
     const after = new URL(request.url).searchParams.get("after");
+    const blockedIds = await getBlockedIds(viewer.user.id);
     let cursor: { createdAt: Date } | null = null;
     if (after) {
       cursor = await prisma.message.findFirst({
@@ -53,6 +55,7 @@ export async function GET(request: Request, context: Context) {
       prisma.message.findMany({
         where: {
           roomId: room.id,
+          ...(blockedIds.length > 0 ? { userId: { notIn: blockedIds } } : {}),
           ...(cursor ? { createdAt: { gt: cursor.createdAt } } : {}),
         },
         orderBy: { createdAt: "desc" },
@@ -85,6 +88,12 @@ export async function POST(request: Request, context: Context) {
     if (viewer.state === "anon") throw new AuthError(401, "Sign in first.");
     if (viewer.state === "attest") {
       throw new AuthError(403, "Confirm you are 18+ before you post in rooms.");
+    }
+    if (isMuted(viewer.user.mutedUntil)) {
+      return NextResponse.json(
+        { error: `You are muted until ${muteLabel(viewer.user.mutedUntil)}. You can read the room but not post.` },
+        { status: 403 },
+      );
     }
 
     const { slug } = await context.params;
