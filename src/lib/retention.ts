@@ -83,9 +83,30 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
     where: { expiresAt: { lt: now } },
   });
 
-  // 3. Deleted accounts: clear rows tied to the account after 30 days.
+  // 3. Deleted accounts: clear rows tied to the account after 30 days. A
+  // shell that has nothing left to clear is skipped, so it is not counted on
+  // every later run.
   const deletedUsers = await prisma.user.findMany({
-    where: { deletedAt: { not: null, lt: deletedCutoff } },
+    where: {
+      deletedAt: { not: null, lt: deletedCutoff },
+      OR: [
+        { phone: { not: null } },
+        { homeCountry: { not: null } },
+        { ageVerifiedAt: { not: null } },
+        { mutedUntil: { not: null } },
+        { rsvps: { some: {} } },
+        { outRelationships: { some: {} } },
+        { inRelationships: { some: {} } },
+        { roomMemberships: { some: {} } },
+        { ageChecks: { some: {} } },
+        { groupMembers: { some: {} } },
+        { tickets: { some: {} } },
+        { bookings: { some: {} } },
+        { trustedContacts: { some: {} } },
+        { pushSubscriptions: { some: {} } },
+        { sessions: { some: {} } },
+      ],
+    },
     select: { id: true },
     take: 500,
   });
