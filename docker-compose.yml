@@ -35,6 +35,13 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       # Private photos for the identity and age check. Deleted after the decision.
       AGE_CHECK_MEDIA_DIR: /app/private/age-checks
+      # Push notifications (Web Push, VAPID). Empty = push is off and the app
+      # says so. The private key stays on the server only.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # Secret for the reminder cron endpoint (/api/cron/reminders).
+      CRON_SECRET: ${CRON_SECRET:-}
     volumes:
       - agecheckmedia:/app/private
     ports:

@@ -71,9 +71,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         select: { id: true, status: true, mutedUntil: true },
       });
 
-      // A suspended person loses every open session at once.
+      // A suspended person loses every open session and push device at once.
       if (action === "suspend") {
         await tx.session.deleteMany({ where: { userId: id } });
+        await tx.pushSubscription.deleteMany({ where: { userId: id } });
       }
 
       await tx.auditLog.create({

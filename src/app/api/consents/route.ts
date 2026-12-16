@@ -76,6 +76,11 @@ export async function POST(request: Request) {
       ]);
     }
 
+    // Withdrawing push consent also removes every device subscription at once.
+    if (!granted && kind === "push") {
+      await prisma.pushSubscription.deleteMany({ where: { userId: user.id } });
+    }
+
     return NextResponse.json({ ok: true, kind, granted });
   } catch (error) {
     return fail(error);

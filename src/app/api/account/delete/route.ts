@@ -38,6 +38,7 @@ export async function POST(request: Request) {
       });
       await tx.trustedContact.deleteMany({ where: { userId: user.id } });
       await tx.session.deleteMany({ where: { userId: user.id } });
+      await tx.pushSubscription.deleteMany({ where: { userId: user.id } });
       await tx.user.update({
         where: { id: user.id },
         data: {

@@ -42,12 +42,15 @@ cost weeks without making the safety features better.
 | Moderation | `/admin?tab=reports` queue: review, resolve, dismiss with a note, remove message, mute (1h/24h/7d) or suspend a user; audit and moderation rows written |
 | Room admin | `/admin?tab=rooms`: create, edit and archive rooms without touching the database; status OPEN, READ_ONLY or CLOSED (archived, hidden from the public list, rows kept); slug stays fixed after create; every change needs a reason and writes an audit row |
 | Event admin | `/admin?tab=events`: create, edit, draft/publish and bulk import events from CSV or JSON without touching the database; slug stays fixed after create; the app never sells tickets (FREE or EXTERNAL ticket link only); import uses the same checks as the create form, skips bad rows with the row number, updates events by slug, and never overwrites a sample event; every change needs a reason and writes an audit row |
+| Guides | `/guides` and `/guides/[slug]`: short guides, draft or published, optional named source; `/admin?tab=guides` creates and edits them without touching the database; slug stays fixed after create; every change needs a reason and writes an audit row; 5 sample guides are labelled Sample on every screen and in admin |
+| Care resources | `/care`: 10–15 entries target, each with a named source, a source link when there is one, and the date it was last checked; grouped by type (crisis line, mental health, sexual health, clinic, legal, shelter, community, other); no claim of vetting or endorsement; `/admin?tab=care` creates and edits entries, and requires a source name, a check date and at least one contact method; every change needs a reason and writes an audit row; sample entries are labelled Sample |
+| POPIA drafts | `docs/popia/`: draft privacy policy, PAIA section 51 manual, Information Officer registration guide, processor register, retention schedule and security safeguards description, written to match the code; marked DRAFT and not published or linked in the app until a South African privacy lawyer reviews them |
+| Push notifications | Web Push (VAPID) for two things only: a reminder for a GOING RSVP in the 24 hours before the event starts (sent once per RSVP by `POST /api/cron/reminders` with the cron secret), and a note to admins with push on when a new report is filed; `/account` has a turn on / turn off control that saves the `push` consent and the browser subscription, and says when the browser or server cannot do push; withdrawing push consent, account deletion, suspension, a gone endpoint (404/410) and sign-out of a device remove subscriptions; the service worker shows the notification and opens its page on tap; works without push keys set (push stays off and the screen says so) |
 
 ## Not built yet
 
-1. Push notifications (service worker exists for offline SOS only).
-2. Privacy policy, PAIA manual and the other POPIA documents (drafts only).
-3. Guides and the care resource list with named sources.
+1. Scheduled retention purge: the draft retention schedule promises a 30-day purge after account deletion, a 24-month purge of messages and a 36-month purge of reports, moderation and audit records. Account deletion clears public surfaces at once, but no purge job exists yet.
+2. Published policy pages: the drafts sit in `docs/popia/` and are not linked in the app on purpose. They wait for a South African privacy lawyer, the legal entity details, the Information Officer registration and the operator agreements. See `docs/popia/README.md`.
 
 ## Rules that stay true in code
 

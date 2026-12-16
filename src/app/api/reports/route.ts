@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AuthError, getSessionUser } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
+import { notifyAdminsOfReport } from "@/lib/push";
 import {
   MAX_REPORT_DETAIL,
   REPORT_REASONS,
@@ -109,6 +110,14 @@ export async function POST(request: Request) {
       },
       select: { id: true, state: true },
     });
+
+    // Tell admins who turned on push notifications. A push failure never
+    // blocks the report: the report is already saved in the queue.
+    try {
+      await notifyAdminsOfReport({ reason, targetType });
+    } catch (error) {
+      console.error("Report push failed:", error);
+    }
 
     return NextResponse.json({ ok: true, report }, { status: 201 });
   } catch (error) {
