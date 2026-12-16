@@ -220,6 +220,19 @@ export default async function AccountPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-xl">Download my data</h2>
+        <p className="text-sm muted">
+          Get a copy of your own data as a JSON file: your account, profile, consents, RSVPs,
+          group and room memberships, your room messages, blocks, reports you filed and age check
+          decisions. Session tokens, push keys and ID photos are not included. ID photos are
+          deleted after the decision.
+        </p>
+        <a href="/api/account/export" className="btn inline-block" download>
+          Download my data
+        </a>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl">Delete my account</h2>
         <DeleteAccount />
       </section>
