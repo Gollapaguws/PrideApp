@@ -4,6 +4,7 @@ import {
   SIGNIN_TTL_MINUTES,
   createSignInToken,
   normaliseEmail,
+  signInRateLimited,
 } from "@/lib/auth";
 import { isMailConfigured, sendMail, signInMail, siteUrl } from "@/lib/mail";
 
@@ -20,8 +21,19 @@ export async function POST(request: Request) {
   }
 
   try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+
+    if (await signInRateLimited(email, ip)) {
+      return NextResponse.json(
+        {
+          error: `Too many sign-in requests. Wait ${SIGNIN_TTL_MINUTES} minutes and try again.`,
+        },
+        { status: 429 },
+      );
+    }
+
     const { token } = await createSignInToken(email, {
-      ip: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
+      ip: ip ?? undefined,
       userAgent: request.headers.get("user-agent") ?? undefined,
     });
 

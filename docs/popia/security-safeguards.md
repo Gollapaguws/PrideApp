@@ -76,8 +76,11 @@ Officer, not a public statement.
 - The app writes errors to the container log; there is no external error
   tracking service. [Confirm log retention on the server.]
 - Audit records let an admin see who changed what and when.
+- The app limits sign-in link requests: 5 per email address and 20 per IP
+  address in any 15 minutes. Over the limit, the request gets HTTP 429 and
+  no link is made. This count uses the session rows the app already keeps.
 - **Open:** no alerting on failed sign-ins or unusual admin activity yet.
-  Consider basic alerts or rate limits at the proxy.
+  Consider basic alerts or rate limits at the proxy for admin routes.
 
 ## 6. Security compromise (breach) response
 
@@ -104,15 +107,15 @@ or acquired by an unauthorised person:
    automatic updates and a firewall.
 2. Confirm backups: schedule, location, encryption, retention, and a restore
    test.
-3. Add rate limiting at the proxy or app for sign-in requests and admin
-   routes.
+3. Sign-in rate limiting is in the app (5 per email and 20 per IP in 15
+   minutes). Add rate limiting at the proxy for admin routes and other
+   public endpoints.
 4. Confirm server and proxy log retention, and that logs do not keep personal
    information longer than needed.
 5. Have an independent security review or at least a checklist test before
    public launch.
 6. Keep the dependency audit (`npm audit`) clean; there are known reports
    today that have not been reviewed.
-7. Add the push notification service to this description once it is built:
-   VAPID keys are stored server-side only; the private key is never sent to
-   the browser; subscriptions are removed on opt-out, delivery failure and
-   account deletion.
+7. Push notifications: VAPID keys are stored server-side only; the private
+   key is never sent to the browser; subscriptions are removed on opt-out,
+   delivery failure and account deletion.

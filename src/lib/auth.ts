@@ -19,6 +19,15 @@ import { prisma } from "@/lib/prisma";
 export const SIGNIN_TTL_MINUTES = 15;
 export const SESSION_TTL_DAYS = 30;
 
+// Simple rate limit on link requests. It counts Session rows (one is written
+// for each link request) in the last window, by email and by IP address.
+// No extra table or service is needed.
+export const SIGNIN_RATE_LIMIT = {
+  windowMinutes: 15,
+  perEmail: 5,
+  perIp: 20,
+} as const;
+
 export const DEMO_SIGNIN_LINKS =
   process.env.NODE_ENV !== "production" || process.env.DEMO_SIGNIN_LINKS === "1";
 
@@ -31,6 +40,16 @@ export function normaliseEmail(value: unknown): string | null {
   const email = value.trim().toLowerCase();
   if (email.length < 5 || email.length > 200 || !email.includes("@")) return null;
   return email;
+}
+
+/** True when the email or the IP asked for too many links in the window. */
+export async function signInRateLimited(email: string, ip: string | null): Promise<boolean> {
+  const since = new Date(Date.now() - SIGNIN_RATE_LIMIT.windowMinutes * 60 * 1000);
+  const [byEmail, byIp] = await Promise.all([
+    prisma.session.count({ where: { createdAt: { gte: since }, user: { email } } }),
+    ip ? prisma.session.count({ where: { createdAt: { gte: since }, ip } }) : Promise.resolve(0),
+  ]);
+  return byEmail >= SIGNIN_RATE_LIMIT.perEmail || (ip !== null && byIp >= SIGNIN_RATE_LIMIT.perIp);
 }
 
 export async function createSignInToken(email: string, meta: { ip?: string; userAgent?: string }) {

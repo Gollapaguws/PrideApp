@@ -24,7 +24,7 @@ cost weeks without making the safety features better.
 
 | Area | State |
 | --- | --- |
-| Sign-in | Passwordless email link, single use, 30-day session |
+| Sign-in | Passwordless email link, single use, 30-day session; link requests are limited to 5 per email and 20 per IP address in 15 minutes (HTTP 429 over the limit) |
 | Directory | 13 categories, 200 sample listings, trust labels, search, map |
 | SOS | Cape Town numbers in the database, offline page, trusted contacts |
 | Admin | Listings and users, trust changes, verification checks, audit rows |
