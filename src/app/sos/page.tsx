@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/age-gate";
 import SosTools from "./sos-tools";
@@ -46,6 +47,13 @@ export default async function SosPage() {
         </p>
         <p className="text-xs muted">
           Save this page to your home screen. It keeps working when you have no data.
+        </p>
+        <p className="text-sm muted">
+          Need ongoing support? See the{" "}
+          <Link href="/care" className="underline">
+            care resources
+          </Link>
+          .
         </p>
       </header>
 

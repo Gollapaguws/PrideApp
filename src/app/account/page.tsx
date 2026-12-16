@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
 import AgeCheckForm from "./age-check-form";
 import BlockedList from "./blocked-list";
+import PushSettings from "./push-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,7 @@ export default async function AccountPage() {
   });
 
   const state = consentState(consents);
+  const pushDeviceCount = await prisma.pushSubscription.count({ where: { userId: user.id } });
 
   const pendingCheck = await prisma.ageCheck.findFirst({
     where: { userId: user.id, state: "PENDING" },
@@ -126,6 +128,15 @@ export default async function AccountPage() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-xl">Push notifications</h2>
+        <PushSettings
+          publicKey={process.env.VAPID_PUBLIC_KEY ?? ""}
+          consentGranted={Boolean(state.get("push"))}
+          deviceCount={pushDeviceCount}
+        />
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-xl">Consent</h2>
         <p className="text-sm muted">
           A grant or a withdrawal is a new entry. The history below never changes.
@@ -166,6 +177,22 @@ export default async function AccountPage() {
         ) : (
           <p className="panel p-4 text-sm muted">You have not blocked anyone.</p>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl">Guides and care</h2>
+        <p className="text-sm muted">
+          Short guides for the festival, and a list of care services. Each care entry names its
+          source and the date it was last checked.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/guides" className="btn">
+            Guides
+          </Link>
+          <Link href="/care" className="btn">
+            Care resources
+          </Link>
+        </div>
       </section>
 
       <section className="space-y-3">

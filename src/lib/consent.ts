@@ -34,9 +34,10 @@ export const CONSENT_TEXT: Record<ConsentKind, string> = {
     "I agree that GlimmerTrail may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.",
 };
 
-// Age-check consent is recorded by the check itself, not from the settings toggles.
+// Age-check consent is recorded by the check itself. Push consent is recorded by
+// the push settings, because it needs the browser permission and subscription.
 export const SETTINGS_CONSENT_KINDS = (Object.keys(CONSENT_KINDS) as ConsentKind[]).filter(
-  (kind) => kind !== "age_check",
+  (kind) => kind !== "age_check" && kind !== "push",
 );
 
 export function consentState(rows: { kind: string; grantedAt: Date | null; revokedAt: Date | null }[]) {

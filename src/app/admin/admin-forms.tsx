@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { CARE_KINDS } from "@/lib/content-admin";
 import { EVENT_CATEGORIES, EVENT_TAGS } from "@/lib/event-admin";
 
 const TRUST_STATUSES = [
@@ -1274,6 +1275,540 @@ export function ImportEventsForm() {
           ))}
         </ul>
       ) : null}
+    </form>
+  );
+}
+
+const GUIDE_STATUS_OPTIONS = [
+  ["draft", "Draft (hidden from the public)"],
+  ["published", "Published (shown on the site)"],
+] as const;
+
+export type GuideFormGuide = {
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  status: string;
+  sortOrder: number;
+};
+
+type GuideValues = {
+  title: string;
+  summary: string;
+  body: string;
+  sourceName: string;
+  sourceUrl: string;
+  status: string;
+  sortOrder: number;
+};
+
+function guidePayload(values: GuideValues) {
+  return {
+    title: values.title,
+    summary: values.summary,
+    body: values.body,
+    sourceName: values.sourceName,
+    sourceUrl: values.sourceUrl,
+    status: values.status,
+    sortOrder: values.sortOrder,
+  };
+}
+
+function GuideFieldGrid({
+  values,
+  onChange,
+  editing,
+  slug,
+  onSlug,
+}: {
+  values: GuideValues;
+  onChange: (next: Partial<GuideValues>) => void;
+  editing: boolean;
+  slug: string;
+  onSlug: (next: string) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {!editing ? (
+        <EventField label="Slug (lowercase and hyphens; fixed after create)">
+          <input
+            value={slug}
+            onChange={(event) => onSlug(event.target.value)}
+            required
+            minLength={3}
+            maxLength={60}
+            placeholder="e.g. first-pride"
+            className="field px-2 py-1 text-xs"
+          />
+        </EventField>
+      ) : null}
+      <EventField label="Title">
+        <input
+          value={values.title}
+          onChange={(event) => onChange({ title: event.target.value })}
+          required
+          minLength={2}
+          maxLength={100}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Sort order (lower comes first)">
+        <input
+          type="number"
+          min={0}
+          max={999}
+          value={values.sortOrder}
+          onChange={(event) => onChange({ sortOrder: Number(event.target.value) })}
+          className="w-24 field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Summary (shown on the guides list)" wide>
+        <input
+          value={values.summary}
+          onChange={(event) => onChange({ summary: event.target.value })}
+          required
+          minLength={10}
+          maxLength={300}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Guide text (blank line between paragraphs; plain text only)" wide>
+        <textarea
+          value={values.body}
+          onChange={(event) => onChange({ body: event.target.value })}
+          required
+          minLength={20}
+          maxLength={20000}
+          rows={6}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Source name (optional)">
+        <input
+          value={values.sourceName}
+          onChange={(event) => onChange({ sourceName: event.target.value })}
+          maxLength={120}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Source link (optional)">
+        <input
+          type="url"
+          value={values.sourceUrl}
+          onChange={(event) => onChange({ sourceUrl: event.target.value })}
+          maxLength={500}
+          placeholder="https://…"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Status">
+        <select
+          value={values.status}
+          onChange={(event) => onChange({ status: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {GUIDE_STATUS_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+    </div>
+  );
+}
+
+export function GuideForm({ guide }: { guide: GuideFormGuide }) {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<GuideValues>({
+    title: guide.title,
+    summary: guide.summary,
+    body: guide.body,
+    sourceName: guide.sourceName ?? "",
+    sourceUrl: guide.sourceUrl ?? "",
+    status: guide.status,
+    sortOrder: guide.sortOrder,
+  });
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    await run(
+      `/api/admin/guides/${encodeURIComponent(guide.slug)}`,
+      { ...guidePayload(values), reason },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <p className="text-xs muted">/{guide.slug}</p>
+      <GuideFieldGrid
+        values={values}
+        editing
+        slug={guide.slug}
+        onSlug={() => undefined}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`guide-reason-${guide.slug}`}>
+          Reason
+        </label>
+        <input
+          id={`guide-reason-${guide.slug}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save guide"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+const EMPTY_GUIDE: GuideValues = {
+  title: "",
+  summary: "",
+  body: "",
+  sourceName: "",
+  sourceUrl: "",
+  status: "draft",
+  sortOrder: 0,
+};
+
+export function NewGuideForm() {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<GuideValues>(EMPTY_GUIDE);
+  const [slug, setSlug] = useState("");
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    const next = await run("/api/admin/guides", { slug, ...guidePayload(values), reason });
+    if (next.ok) {
+      setValues(EMPTY_GUIDE);
+      setSlug("");
+      setReason("");
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">New guide</h2>
+      <GuideFieldGrid
+        values={values}
+        editing={false}
+        slug={slug}
+        onSlug={setSlug}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="guide-new-reason">
+          Reason
+        </label>
+        <input
+          id="guide-new-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Creating…" : "Create guide"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+export type CareFormResource = {
+  id: string;
+  name: string;
+  kind: string;
+  description: string | null;
+  phone: string | null;
+  url: string | null;
+  address: string | null;
+  sourceName: string;
+  sourceUrl: string | null;
+  lastVerifiedAt: string;
+  status: string;
+  sortOrder: number;
+};
+
+type CareValues = {
+  name: string;
+  kind: string;
+  description: string;
+  phone: string;
+  url: string;
+  address: string;
+  sourceName: string;
+  sourceUrl: string;
+  lastVerifiedAt: string;
+  status: string;
+  sortOrder: number;
+};
+
+function carePayload(values: CareValues) {
+  return {
+    name: values.name,
+    kind: values.kind,
+    description: values.description,
+    phone: values.phone,
+    url: values.url,
+    address: values.address,
+    sourceName: values.sourceName,
+    sourceUrl: values.sourceUrl,
+    lastVerifiedAt: values.lastVerifiedAt,
+    status: values.status,
+    sortOrder: values.sortOrder,
+  };
+}
+
+function CareFieldGrid({
+  values,
+  onChange,
+}: {
+  values: CareValues;
+  onChange: (next: Partial<CareValues>) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <EventField label="Name">
+        <input
+          value={values.name}
+          onChange={(event) => onChange({ name: event.target.value })}
+          required
+          minLength={2}
+          maxLength={120}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Type">
+        <select
+          value={values.kind}
+          onChange={(event) => onChange({ kind: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {CARE_KINDS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+      <EventField label="Description (shown on the care page)" wide>
+        <input
+          value={values.description}
+          onChange={(event) => onChange({ description: event.target.value })}
+          maxLength={400}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Phone number">
+        <input
+          value={values.phone}
+          onChange={(event) => onChange({ phone: event.target.value })}
+          maxLength={40}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Web link">
+        <input
+          type="url"
+          value={values.url}
+          onChange={(event) => onChange({ url: event.target.value })}
+          maxLength={500}
+          placeholder="https://…"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Address">
+        <input
+          value={values.address}
+          onChange={(event) => onChange({ address: event.target.value })}
+          maxLength={200}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Source name (where the details come from; required)">
+        <input
+          value={values.sourceName}
+          onChange={(event) => onChange({ sourceName: event.target.value })}
+          required
+          minLength={2}
+          maxLength={160}
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Source link">
+        <input
+          type="url"
+          value={values.sourceUrl}
+          onChange={(event) => onChange({ sourceUrl: event.target.value })}
+          maxLength={500}
+          placeholder="https://…"
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Last checked (date the details were confirmed)">
+        <input
+          type="date"
+          value={values.lastVerifiedAt}
+          onChange={(event) => onChange({ lastVerifiedAt: event.target.value })}
+          required
+          className="field px-2 py-1 text-xs"
+        />
+      </EventField>
+      <EventField label="Status">
+        <select
+          value={values.status}
+          onChange={(event) => onChange({ status: event.target.value })}
+          className="field px-2 py-1 text-xs"
+        >
+          {GUIDE_STATUS_OPTIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </EventField>
+      <EventField label="Sort order (lower comes first)">
+        <input
+          type="number"
+          min={0}
+          max={999}
+          value={values.sortOrder}
+          onChange={(event) => onChange({ sortOrder: Number(event.target.value) })}
+          className="w-24 field px-2 py-1 text-xs"
+        />
+      </EventField>
+    </div>
+  );
+}
+
+export function CareForm({ resource }: { resource: CareFormResource }) {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<CareValues>({
+    name: resource.name,
+    kind: resource.kind,
+    description: resource.description ?? "",
+    phone: resource.phone ?? "",
+    url: resource.url ?? "",
+    address: resource.address ?? "",
+    sourceName: resource.sourceName,
+    sourceUrl: resource.sourceUrl ?? "",
+    lastVerifiedAt: toLocalInput(resource.lastVerifiedAt).slice(0, 10),
+    status: resource.status,
+    sortOrder: resource.sortOrder,
+  });
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    await run(
+      `/api/admin/care/${encodeURIComponent(resource.id)}`,
+      { ...carePayload(values), reason },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <CareFieldGrid
+        values={values}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`care-reason-${resource.id}`}>
+          Reason
+        </label>
+        <input
+          id={`care-reason-${resource.id}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save care entry"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
+const EMPTY_CARE: CareValues = {
+  name: "",
+  kind: "crisis_line",
+  description: "",
+  phone: "",
+  url: "",
+  address: "",
+  sourceName: "",
+  sourceUrl: "",
+  lastVerifiedAt: "",
+  status: "draft",
+  sortOrder: 0,
+};
+
+export function NewCareForm() {
+  const { busy, result, run } = useAction();
+  const [values, setValues] = useState<CareValues>(EMPTY_CARE);
+  const [reason, setReason] = useState("");
+
+  async function submit(formEvent: FormEvent) {
+    formEvent.preventDefault();
+    const next = await run("/api/admin/care", { ...carePayload(values), reason });
+    if (next.ok) {
+      setValues(EMPTY_CARE);
+      setReason("");
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 panel p-4">
+      <h2 className="serif text-lg">New care entry</h2>
+      <CareFieldGrid
+        values={values}
+        onChange={(next) => setValues((prev) => ({ ...prev, ...next }))}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="care-new-reason">
+          Reason
+        </label>
+        <input
+          id="care-new-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn-solid px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Creating…" : "Create care entry"}
+        </button>
+        <Message result={result} />
+      </div>
     </form>
   );
 }

@@ -3,14 +3,18 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
 import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
-import { dayLabel, timeLabel } from "@/lib/dates";
+import { dayKey, dayLabel, timeLabel } from "@/lib/dates";
 import { TrustBadge } from "@/components/trust-badge";
 import {
   AgeCheckDecisionForm,
   AgeForm,
+  CareForm,
   EventForm,
+  GuideForm,
   ImportEventsForm,
+  NewCareForm,
   NewEventForm,
+  NewGuideForm,
   NewRoomForm,
   RemoveMessageForm,
   ReportForm,
@@ -68,18 +72,33 @@ export default async function AdminPage({
           ? "rooms"
           : tab === "events"
             ? "events"
-            : tab === "age-checks"
-              ? "age-checks"
-              : "listings";
+            : tab === "guides"
+              ? "guides"
+              : tab === "care"
+                ? "care"
+                : tab === "age-checks"
+                  ? "age-checks"
+                  : "listings";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [listingCount, userCount, openReportCount, roomCount, eventCount, pendingAgeCheckCount] = await Promise.all([
+  const [
+    listingCount,
+    userCount,
+    openReportCount,
+    roomCount,
+    eventCount,
+    guideCount,
+    careCount,
+    pendingAgeCheckCount,
+  ] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.report.count({ where: { state: { in: ["OPEN", "REVIEWING"] } } }),
     prisma.room.count(),
     prisma.event.count(),
+    prisma.guide.count(),
+    prisma.careResource.count(),
     prisma.ageCheck.count({ where: { state: "PENDING" } }),
   ]);
 
@@ -113,7 +132,11 @@ export default async function AdminPage({
             ? roomCount
             : view === "events"
               ? await prisma.event.count({ where: eventWhere })
-              : await prisma.listing.count({ where: listingWhere });
+              : view === "guides"
+                ? guideCount
+                : view === "care"
+                  ? careCount
+                  : await prisma.listing.count({ where: listingWhere });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const listings =
@@ -223,6 +246,46 @@ export default async function AdminPage({
             priceNote: true,
             ticketMode: true,
             status: true,
+            isSample: true,
+          },
+        })
+      : [];
+
+  const guides =
+    view === "guides"
+      ? await prisma.guide.findMany({
+          orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+          select: {
+            slug: true,
+            title: true,
+            summary: true,
+            body: true,
+            sourceName: true,
+            sourceUrl: true,
+            status: true,
+            sortOrder: true,
+            isSample: true,
+          },
+        })
+      : [];
+
+  const careResources =
+    view === "care"
+      ? await prisma.careResource.findMany({
+          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+          select: {
+            id: true,
+            name: true,
+            kind: true,
+            description: true,
+            phone: true,
+            url: true,
+            address: true,
+            sourceName: true,
+            sourceUrl: true,
+            lastVerifiedAt: true,
+            status: true,
+            sortOrder: true,
             isSample: true,
           },
         })
@@ -357,6 +420,20 @@ export default async function AdminPage({
           Events <span className="text-xs opacity-60">{eventCount}</span>
         </Link>
         <Link
+          href={href({ tab: "guides", page: 1 })}
+          className="chip"
+          aria-current={view === "guides" ? true : undefined}
+        >
+          Guides <span className="text-xs opacity-60">{guideCount}</span>
+        </Link>
+        <Link
+          href={href({ tab: "care", page: 1 })}
+          className="chip"
+          aria-current={view === "care" ? true : undefined}
+        >
+          Care <span className="text-xs opacity-60">{careCount}</span>
+        </Link>
+        <Link
           href={href({ tab: "age-checks", page: 1 })}
           className="chip"
           aria-current={view === "age-checks" ? true : undefined}
@@ -410,7 +487,11 @@ export default async function AdminPage({
               ? `${roomCount} ${roomCount === 1 ? "room" : "rooms"}. Archived rooms are hidden from the public list; their messages stay for moderators.`
               : view === "events"
                 ? `${total} ${total === 1 ? "event" : "events"}${query ? ` that match "${query}"` : ""}. Drafts stay hidden from the calendar until you publish them.`
-                : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
+                : view === "guides"
+                  ? `${guideCount} ${guideCount === 1 ? "guide" : "guides"}. Drafts stay hidden until you publish them.`
+                  : view === "care"
+                    ? `${careCount} ${careCount === 1 ? "care entry" : "care entries"}. Every entry needs a named source and the date the details were last checked.`
+                    : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
       {view === "listings" ? (
@@ -559,6 +640,113 @@ export default async function AdminPage({
                         priceNote: event.priceNote,
                         ticketMode: event.ticketMode,
                         status: event.status,
+                      }}
+                    />
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : view === "guides" ? (
+        <div className="space-y-4">
+          <NewGuideForm />
+          <ul className="space-y-2">
+            {guides.map((guide) => (
+              <li key={guide.slug} className="space-y-2 panel p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {guide.status === "published" ? (
+                    <Link
+                      href={`/guides/${guide.slug}`}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {guide.title}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{guide.title}</span>
+                  )}
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                    {guide.status}
+                  </span>
+                  {guide.isSample ? (
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                      Sample guide
+                    </span>
+                  ) : null}
+                  <span className="text-xs faint">/{guide.slug} · order {guide.sortOrder}</span>
+                </div>
+                {guide.isSample ? (
+                  <p className="text-xs muted">
+                    Sample guides come from the seed. The label stays on every screen.
+                  </p>
+                ) : null}
+                <details className="text-xs">
+                  <summary className="cursor-pointer underline">Edit guide</summary>
+                  <div className="pt-2">
+                    <GuideForm
+                      guide={{
+                        slug: guide.slug,
+                        title: guide.title,
+                        summary: guide.summary,
+                        body: guide.body,
+                        sourceName: guide.sourceName,
+                        sourceUrl: guide.sourceUrl,
+                        status: guide.status,
+                        sortOrder: guide.sortOrder,
+                      }}
+                    />
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : view === "care" ? (
+        <div className="space-y-4">
+          <NewCareForm />
+          <ul className="space-y-2">
+            {careResources.map((resource) => (
+              <li key={resource.id} className="space-y-2 panel p-4">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  {resource.status === "published" ? (
+                    <Link
+                      href="/care"
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {resource.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{resource.name}</span>
+                  )}
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                    {resource.status}
+                  </span>
+                  {resource.isSample ? (
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                      Sample entry
+                    </span>
+                  ) : null}
+                  <span className="text-xs faint">
+                    Source: {resource.sourceName} · checked {dayKey(resource.lastVerifiedAt)}
+                  </span>
+                </div>
+                <details className="text-xs">
+                  <summary className="cursor-pointer underline">Edit care entry</summary>
+                  <div className="pt-2">
+                    <CareForm
+                      resource={{
+                        id: resource.id,
+                        name: resource.name,
+                        kind: resource.kind,
+                        description: resource.description,
+                        phone: resource.phone,
+                        url: resource.url,
+                        address: resource.address,
+                        sourceName: resource.sourceName,
+                        sourceUrl: resource.sourceUrl,
+                        lastVerifiedAt: resource.lastVerifiedAt.toISOString(),
+                        status: resource.status,
+                        sortOrder: resource.sortOrder,
                       }}
                     />
                   </div>
@@ -756,7 +944,11 @@ export default async function AdminPage({
             ? rooms.length === 0
             : view === "events"
               ? events.length === 0
-            : total === 0) ? (
+              : view === "guides"
+                ? guides.length === 0
+                : view === "care"
+                  ? careResources.length === 0
+                  : total === 0) ? (
         <p className="panel p-6 muted">
           {view === "age-checks"
             ? "No checks are waiting for review."
@@ -766,7 +958,11 @@ export default async function AdminPage({
                 ? "No rooms yet. Make the first one above."
                 : view === "events"
                   ? "No events yet. Make the first one above."
-                : query
+                  : view === "guides"
+                    ? "No guides yet. Make the first one above."
+                    : view === "care"
+                      ? "No care entries yet. Make the first one above."
+                      : query
                   ? `Nothing matches "${query}".`
                   : "Nothing here yet."}
         </p>
@@ -798,7 +994,9 @@ export default async function AdminPage({
         A verified label needs a passed check on the listing first. The API returns 409 if the check
         is missing. An admin cannot set or review their own age check. A passed identity check opens
         age-restricted rooms; clearing it locks the user out of them at once. Events are drafted and
-        published here; the app does not sell tickets, and ticket links go to the organiser.
+        published here; the app does not sell tickets, and ticket links go to the organiser. Guides
+        and care entries carry a named source where they rely on one; a care entry always shows its
+        source and last-checked date, has no claim of vetting, and keeps the sample label.
       </p>
     </div>
   );

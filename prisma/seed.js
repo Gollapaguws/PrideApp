@@ -5,6 +5,7 @@
 const { PrismaClient } = require("@prisma/client");
 const { buildListings } = require("./seed-listings");
 const { buildEvents } = require("./seed-events");
+const { buildGuides, buildCareResources } = require("./seed-guides");
 const { buildRooms } = require("./seed-rooms");
 
 const prisma = new PrismaClient();
@@ -168,6 +169,24 @@ async function main() {
     });
   }
 
+  // Sample guides. Upsert by slug so a restart does not add rows twice.
+  for (const guide of buildGuides()) {
+    await prisma.guide.upsert({
+      where: { slug: guide.slug },
+      update: guide,
+      create: guide,
+    });
+  }
+
+  // Sample care entries. Upsert by fixed id so a restart does not add rows twice.
+  for (const resource of buildCareResources()) {
+    await prisma.careResource.upsert({
+      where: { id: resource.id },
+      update: resource,
+      create: resource,
+    });
+  }
+
   const counts = {
     sosContacts: await prisma.sosContact.count(),
     categories: await prisma.category.count(),
@@ -176,6 +195,8 @@ async function main() {
     listings: await prisma.listing.count(),
     events: await prisma.event.count(),
     rooms: await prisma.room.count(),
+    guides: await prisma.guide.count(),
+    careResources: await prisma.careResource.count(),
   };
   console.log("Seed done:", counts);
 }

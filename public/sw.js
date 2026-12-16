@@ -1,4 +1,4 @@
-// Service worker for the SOS page.
+// Service worker for the SOS page and for push notifications.
 // It keeps one copy of /sos and the files that page needs, so the page still
 // opens when the phone has no data. Everything else is network only.
 const CACHE = "wp-sos-v1";
@@ -57,4 +57,45 @@ self.addEventListener("fetch", (event) => {
       ),
     );
   }
+});
+
+// Push notifications: show the title and body that the server sent.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { title: "GlimmerTrail", body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "GlimmerTrail";
+  const options = {
+    body: data.body || "",
+    data: { url: data.url || "/" },
+  };
+  if (data.tag) options.tag = data.tag;
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Tapping a notification opens its page, or focuses an open app window.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(
+    (event.notification.data && event.notification.data.url) || "/",
+    self.location.origin,
+  ).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          return client.focus().then(() => {
+            if ("navigate" in client) {
+              return client.navigate(target).catch(() => undefined);
+            }
+            return undefined;
+          });
+        }
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
 });

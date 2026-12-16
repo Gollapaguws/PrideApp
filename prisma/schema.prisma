@@ -112,6 +112,7 @@ model User {
   roomMemberships  RoomMember[]
   roomMessages     Message[]        @relation("MessageAuthor")
   ageChecks        AgeCheck[]
+  pushSubscriptions PushSubscription[]
 
   @@index([homeCountry])
 }
@@ -363,6 +364,8 @@ model Rsvp {
   status     RsvpStatus @default(GOING)
   // hidden / public. The attendee list is never shown.
   visibility String     @default("hidden")
+  // Set when the 24-hour push reminder has been handled, so it is sent once.
+  reminderSentAt DateTime?
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
@@ -620,6 +623,66 @@ model Consent {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, kind])
+}
+
+// One row per browser that turned on push notifications. The endpoint and keys
+// come from the browser's push service. Rows are removed on opt-out, on consent
+// withdrawal, when the push service says the endpoint is gone, and on account
+// deletion.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Short guides for visitors. Sample rows are invented and labelled on every screen.
+model Guide {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  title      String
+  summary    String
+  body       String
+  sourceName String?
+  sourceUrl  String?
+  status     String   @default("draft")
+  sortOrder  Int      @default(0)
+  isSample   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+// Care resources. Every entry names its source and the date it was last
+// checked. The app does not vet or endorse any service.
+model CareResource {
+  id             String   @id @default(cuid())
+  name           String
+  // crisis_line / mental_health / sexual_health / clinic / legal / shelter / community / other
+  kind           String
+  description    String?
+  phone          String?
+  url            String?
+  address        String?
+  sourceName     String
+  sourceUrl      String?
+  lastVerifiedAt DateTime
+  status         String   @default("draft")
+  sortOrder      Int      @default(0)
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, sortOrder])
 }
 
 // The 14-day Pride Pass must never charge the user automatically.
