@@ -43,6 +43,7 @@ export default function PushSettings({
 }) {
   const router = useRouter();
   const [state, setState] = useState<PushState>("checking");
+  const [consentOn, setConsentOn] = useState(consentGranted);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -124,6 +125,7 @@ export default function PushSettings({
         setMessage(data.error ?? "Could not save the consent.");
         return;
       }
+      setConsentOn(true);
 
       const registration = (await navigator.serviceWorker.register(
         "/sw.js",
@@ -145,6 +147,7 @@ export default function PushSettings({
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         setMessage(data.error ?? "Could not turn on push notifications.");
+        router.refresh();
         return;
       }
 
@@ -153,6 +156,7 @@ export default function PushSettings({
       router.refresh();
     } catch {
       setMessage("Could not turn on push notifications in this browser.");
+      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -167,6 +171,7 @@ export default function PushSettings({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ kind: "push", granted: false }),
       });
+      setConsentOn(false);
       setMessage("Push consent is off.");
       router.refresh();
     } catch {
@@ -201,6 +206,7 @@ export default function PushSettings({
         body: JSON.stringify({ kind: "push", granted: false }),
       });
 
+      setConsentOn(false);
       setState("off");
       setMessage("Push notifications are off.");
       router.refresh();
@@ -236,7 +242,7 @@ export default function PushSettings({
         </p>
       ) : null}
 
-      {state === "off" && consentGranted ? (
+      {state === "off" && consentOn ? (
         <p className="text-xs muted">
           Push consent is on, but this browser is not subscribed yet.
         </p>
@@ -253,7 +259,7 @@ export default function PushSettings({
             {busy ? "Working…" : "Turn off push notifications"}
           </button>
         ) : null}
-        {consentGranted && state !== "on" && state !== "checking" ? (
+        {consentOn && state !== "on" && state !== "checking" ? (
           <button
             type="button"
             onClick={withdrawConsent}
