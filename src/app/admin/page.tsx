@@ -13,6 +13,7 @@ import {
   GroupForm,
   GuideForm,
   ImportEventsForm,
+  ListingEditForm,
   NewCareForm,
   NewEventForm,
   NewGroupForm,
@@ -164,15 +165,28 @@ export default async function AdminPage({
           select: {
             slug: true,
             name: true,
+            description: true,
             address: true,
+            phone: true,
+            website: true,
             trustStatus: true,
-            category: { select: { name: true } },
+            category: { select: { name: true, slug: true } },
+            submittedBy: { select: { email: true } },
             verifications: {
-              where: { outcome: "PASSED" },
+              where: { outcome: { in: ["PASSED", "PENDING"] } },
               orderBy: { createdAt: "desc" },
-              select: { kind: true },
+              select: { kind: true, outcome: true, evidenceUrl: true, notes: true, createdAt: true },
             },
           },
+        })
+      : [];
+
+  const listingCategories =
+    view === "listings"
+      ? await prisma.category.findMany({
+          where: { isActive: true },
+          orderBy: { sortOrder: "asc" },
+          select: { slug: true, name: true },
         })
       : [];
 
@@ -590,14 +604,57 @@ export default async function AdminPage({
               </div>
               <p className="text-xs muted">
                 Passed checks:{" "}
-                {listing.verifications.length === 0
+                {listing.verifications.filter((item) => item.outcome === "PASSED").length === 0
                   ? "none yet"
-                  : [...new Set(listing.verifications.map((item) => item.kind))]
+                  : [
+                      ...new Set(
+                        listing.verifications
+                          .filter((item) => item.outcome === "PASSED")
+                          .map((item) => item.kind),
+                      ),
+                    ]
                       .map((kind) => kind.toLowerCase().replace("_", " "))
                       .join(", ")}
+                {listing.submittedBy ? ` · Suggested by ${listing.submittedBy.email}` : ""}
               </p>
+              {listing.verifications
+                .filter((item) => item.outcome === "PENDING")
+                .map((item, index) => (
+                  <p key={`${item.kind}-${index}`} className="text-xs">
+                    Proof waiting ({item.kind.toLowerCase()}):{" "}
+                    {item.evidenceUrl ? (
+                      <a
+                        href={item.evidenceUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="underline"
+                      >
+                        {item.evidenceUrl}
+                      </a>
+                    ) : null}
+                    {item.evidenceUrl && item.notes ? " · " : null}
+                    {item.notes ?? ""}
+                  </p>
+                ))}
               <TrustForm slug={listing.slug} current={listing.trustStatus} />
               <VerificationForm slug={listing.slug} />
+              <details className="text-xs">
+                <summary className="cursor-pointer underline">Edit listing details</summary>
+                <div className="pt-2">
+                  <ListingEditForm
+                    listing={{
+                      slug: listing.slug,
+                      name: listing.name,
+                      categorySlug: listing.category.slug,
+                      description: listing.description,
+                      address: listing.address,
+                      phone: listing.phone,
+                      website: listing.website,
+                    }}
+                    categories={listingCategories}
+                  />
+                </div>
+              </details>
             </li>
           ))}
         </ul>

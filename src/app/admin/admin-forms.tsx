@@ -2060,6 +2060,140 @@ export function NewCareForm() {
   );
 }
 
+export function ListingEditForm({
+  listing,
+  categories,
+}: {
+  listing: {
+    slug: string;
+    name: string;
+    categorySlug: string;
+    description: string | null;
+    address: string | null;
+    phone: string | null;
+    website: string | null;
+  };
+  categories: { slug: string; name: string }[];
+}) {
+  const { busy, result, run } = useAction();
+  const [name, setName] = useState(listing.name);
+  const [categorySlug, setCategorySlug] = useState(listing.categorySlug);
+  const [description, setDescription] = useState(listing.description ?? "");
+  const [address, setAddress] = useState(listing.address ?? "");
+  const [phone, setPhone] = useState(listing.phone ?? "");
+  const [website, setWebsite] = useState(listing.website ?? "");
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(
+      `/api/admin/listings/${encodeURIComponent(listing.slug)}`,
+      { name, categorySlug, description, address, phone, website, reason },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`listing-name-${listing.slug}`}>
+          Name
+        </label>
+        <input
+          id={`listing-name-${listing.slug}`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          minLength={2}
+          maxLength={100}
+          placeholder="Name"
+          className="w-48 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`listing-cat-${listing.slug}`}>
+          Category
+        </label>
+        <select
+          id={`listing-cat-${listing.slug}`}
+          value={categorySlug}
+          onChange={(event) => setCategorySlug(event.target.value)}
+          className="field px-2 py-1 text-xs"
+        >
+          {categories.map((category) => (
+            <option key={category.slug} value={category.slug}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+        <label className="sr-only" htmlFor={`listing-addr-${listing.slug}`}>
+          Address
+        </label>
+        <input
+          id={`listing-addr-${listing.slug}`}
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
+          maxLength={200}
+          placeholder="Address or area (optional)"
+          className="w-48 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`listing-phone-${listing.slug}`}>
+          Phone
+        </label>
+        <input
+          id={`listing-phone-${listing.slug}`}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          maxLength={40}
+          placeholder="Phone (optional)"
+          className="w-32 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`listing-web-${listing.slug}`}>
+          Website
+        </label>
+        <input
+          id={`listing-web-${listing.slug}`}
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+          type="url"
+          maxLength={300}
+          placeholder="Website (optional)"
+          className="w-44 field px-2 py-1 text-xs"
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`listing-desc-${listing.slug}`}>
+          Description
+        </label>
+        <textarea
+          id={`listing-desc-${listing.slug}`}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          maxLength={600}
+          rows={2}
+          placeholder="Description (optional)"
+          className="min-w-0 flex-1 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor={`listing-reason-${listing.slug}`}>
+          Reason
+        </label>
+        <input
+          id={`listing-reason-${listing.slug}`}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          required
+          minLength={5}
+          placeholder="Reason (5+ characters)"
+          className="w-40 field px-2 py-1 text-xs"
+        />
+        <button type="submit" disabled={busy} className="btn px-2 py-1 text-xs disabled:opacity-50">
+          {busy ? "Saving…" : "Save listing"}
+        </button>
+        <Message result={result} />
+      </div>
+    </form>
+  );
+}
+
 export function SosForm({
   contact,
 }: {
