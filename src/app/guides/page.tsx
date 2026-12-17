@@ -22,45 +22,63 @@ export default async function GuidesPage() {
   });
 
   return (
-    <div className="wrap space-y-8 py-10">
-      <header className="space-y-2">
-        <p className="kicker">Guides</p>
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Short guides</h1>
-        <p className="muted max-w-2xl">
-          Short, practical pieces for the festival. Every guide names its source where it relies on
-          one. See the{" "}
-          <Link href="/care" className="underline">
-            care resources
-          </Link>{" "}
-          for support services.
-        </p>
-      </header>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <p className="pg-eyebrow">Guides</p>
+          <div className="pg-head-row">
+            <div>
+              <h1>Short guides</h1>
+              <p className="pg-lead">
+                Short, practical pieces for the festival. Every guide names its source where it relies on
+                one. See the <Link href="/care">care resources</Link> for support services.
+              </p>
+            </div>
+            <div className="pg-aside">
+              Need support?
+              <br />
+              <Link href="/care">Care resources &rarr;</Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      {guides.length === 0 ? (
-        <p className="panel p-6 muted">No guides are published yet. Check again closer to Pride.</p>
-      ) : (
-        <ul className="space-y-3">
-          {guides.map((guide) => (
-            <li key={guide.slug}>
-              <Link href={`/guides/${guide.slug}`} className="card block p-5">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-lg">{guide.title}</span>
-                  {guide.isSample ? (
-                    <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] uppercase tracking-wider faint">
-                      Sample
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-1 text-[14.5px] muted">{guide.summary}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <section className="pg-body">
+        <div className="pg-container">
+          {guides.length === 0 ? (
+            <p className="pg-empty">No guides are published yet. Check again closer to Pride.</p>
+          ) : (
+            <ul className="pg-stack">
+              {guides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/guides/${guide.slug}`} className="pg-card">
+                    <div
+                      style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "baseline",
+                        gap: "4px 12px",
+                      }}
+                    >
+                      <span className="pg-card-title" style={{ marginBottom: 0 }}>
+                        {guide.title}
+                      </span>
+                      {guide.isSample ? <span className="pg-chip pg-chip--warn">Sample</span> : null}
+                    </div>
+                    <p className="pg-card-sub" style={{ marginTop: 6 }}>
+                      {guide.summary}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <p className="text-xs faint">
-        Guides are general information only, not medical, legal or safety advice.
-      </p>
+          <p className="pg-note">
+            Guides are general information only, not medical, legal or safety advice.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

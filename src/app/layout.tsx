@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 import "./landing.css";
+import "./pages.css";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],

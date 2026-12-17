@@ -13,23 +13,31 @@ export default function PoliciesPage() {
   if (!policyPublished()) notFound();
 
   return (
-    <div className="wrap max-w-3xl space-y-6 py-10">
-      <header className="space-y-2">
-        <p className="kicker">Policies</p>
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Policies</h1>
-        <p className="muted max-w-2xl">
-          How PrideApp.Site handles personal information, and how to ask for a record.
-        </p>
-      </header>
-      <ul className="space-y-3">
-        {(Object.keys(POLICIES) as (keyof typeof POLICIES)[]).map((id) => (
-          <li key={id}>
-            <Link href={POLICIES[id].href} className="card block p-4 no-underline">
-              <span className="serif text-xl">{POLICIES[id].title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container pg-container--narrow">
+          <p className="pg-eyebrow">Policies</p>
+          <h1>Policies</h1>
+          <p className="pg-lead">
+            How PrideApp.Site handles personal information, and how to ask for a record.
+          </p>
+        </div>
+      </section>
+      <section className="pg-body">
+        <div className="pg-container pg-container--narrow">
+          <ul className="pg-stack">
+            {(Object.keys(POLICIES) as (keyof typeof POLICIES)[]).map((id) => (
+              <li key={id}>
+                <Link href={POLICIES[id].href} className="pg-card">
+                  <span className="pg-card-title" style={{ marginBottom: 0 }}>
+                    {POLICIES[id].title}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

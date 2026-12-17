@@ -123,3 +123,14 @@ new keys.
   dark theme. On screens up to 920px the map moves above the list.
 - `TrustBadge` now uses solid pills: indigo for LGBTQ+-owned, teal for
   LGBTQ+-friendly, orange for Community supporter.
+
+## Inner pages use the directory design
+
+Every inner page now uses the same two-part layout as `/directory`: a warm chalk
+top band (eyebrow, Plus Jakarta Sans 800 title, lead, white filter pills with
+magenta active state) above an obsidian body with dark cards. Shared classes
+live in `src/app/pages.css` (`.pg`, `.pg-band`, `.pg-container`, `.pg-pill`,
+`.pg-body`, `.pg-card`, `.pg-info-grid`, `.pg-notice`, `.pg-note`, `.pg-prose`).
+Pages: events (list, detail, submit), rooms (list, detail), groups (list,
+detail), guides (list, detail), care, sos, policies (list, detail), sign-in,
+welcome, account, admin, directory (detail, submit).

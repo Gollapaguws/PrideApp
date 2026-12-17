@@ -19,25 +19,34 @@ export default async function SignInPage({
   const user = await getSessionUser();
 
   return (
-    <div className="wrap narrow space-y-6 py-10">
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Sign in</h1>
-        <p className="muted">A link by email. No password to remember.</p>
-      </header>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container pg-container--narrow">
+          <p className="pg-eyebrow">Welcome back</p>
+          <h1>Sign in</h1>
+          <p className="pg-lead">A link by email. No password to remember.</p>
+        </div>
+      </section>
 
-      {user ? (
-        <p className="panel p-3 text-sm">
-          You are signed in{user.role === "ADMIN" ? " as an admin" : ""}.
-        </p>
-      ) : null}
+      <section className="pg-body pg-body--tight">
+        <div className="pg-container pg-container--narrow">
+          <div className="pg-card pg-card--plain" style={{ padding: 24 }}>
+            {user ? (
+              <p className="pg-cta-row" style={{ marginBottom: 18 }}>
+                <span>You are signed in{user.role === "ADMIN" ? " as an admin" : ""}.</span>
+              </p>
+            ) : null}
 
-      <SignInForm initialToken={token ?? ""} signedIn={Boolean(user)} />
+            <SignInForm initialToken={token ?? ""} signedIn={Boolean(user)} />
 
-      <p className="text-xs muted">
-        {isMailConfigured()
-          ? "We send a link to your inbox. The link works once and expires in 15 minutes. We do not sell your address."
-          : "Email delivery is not connected yet. The link shows on this page and in the server log. Do not use a work address you would not want in a demo database."}
-      </p>
+            <p className="pg-meta" style={{ marginTop: 20 }}>
+              {isMailConfigured()
+                ? "We send a link to your inbox. The link works once and expires in 15 minutes. We do not sell your address."
+                : "Email delivery is not connected yet. The link shows on this page and in the server log. Do not use a work address you would not want in a demo database."}
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

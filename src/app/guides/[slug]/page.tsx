@@ -45,60 +45,70 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     .filter(Boolean);
 
   return (
-    <article className="wrap max-w-3xl space-y-6 py-10">
-      <nav className="text-sm muted">
-        <Link href="/guides" className="underline">
-          Guides
-        </Link>
-      </nav>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container pg-container--narrow">
+          <nav className="pg-crumb">
+            <Link href="/guides">Guides</Link>
+          </nav>
+          <p className="pg-eyebrow">Guide</p>
+          <h1>{guide.title}</h1>
+          <p className="pg-lead">{guide.summary}</p>
+        </div>
+      </section>
 
-      {guide.isSample ? (
-        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          Sample data. This guide is invented for testing and is not real advice or a real guide.
-        </p>
-      ) : null}
+      <section className="pg-body">
+        <div className="pg-container pg-container--narrow">
+          <div className="pg-stack" style={{ gap: 18 }}>
+            {guide.isSample ? (
+              <p className="pg-notice">
+                Sample data. This guide is invented for testing and is not real advice or a real guide.
+              </p>
+            ) : null}
 
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">{guide.title}</h1>
-        <p className="muted max-w-2xl">{guide.summary}</p>
-      </header>
+            <div className="pg-prose">
+              {paragraphs.map((paragraph, index) => (
+                <p key={index} style={{ whiteSpace: "pre-line" }}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
 
-      <div className="space-y-4 text-[15.5px] leading-relaxed">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index} className="whitespace-pre-line">
-            {paragraph}
-          </p>
-        ))}
-      </div>
+            {guide.sourceName ? (
+              <div className="pg-card pg-card--plain" style={{ padding: 16 }}>
+                <p className="pg-meta" style={{ margin: 0 }}>
+                  Source:{" "}
+                  {guide.sourceUrl ? (
+                    <a
+                      style={{ textDecoration: "underline", color: "#fff" }}
+                      href={guide.sourceUrl}
+                      rel="noopener noreferrer nofollow"
+                      target="_blank"
+                    >
+                      {guide.sourceName}
+                    </a>
+                  ) : (
+                    guide.sourceName
+                  )}
+                </p>
+              </div>
+            ) : null}
 
-      {guide.sourceName ? (
-        <p className="panel p-4 text-sm">
-          Source:{" "}
-          {guide.sourceUrl ? (
-            <a
-              className="underline"
-              href={guide.sourceUrl}
-              rel="noopener noreferrer nofollow"
-              target="_blank"
-            >
-              {guide.sourceName}
-            </a>
-          ) : (
-            guide.sourceName
-          )}
-        </p>
-      ) : null}
+            <p className="pg-meta">
+              Last updated {dayKey(guide.updatedAt)}. General information only.
+            </p>
 
-      <p className="text-xs faint">Last updated {dayKey(guide.updatedAt)}. General information only.</p>
-
-      <div className="flex flex-wrap gap-3">
-        <Link href="/guides" className="btn">
-          All guides
-        </Link>
-        <Link href="/care" className="btn">
-          Care resources
-        </Link>
-      </div>
-    </article>
+            <div className="pg-actions" style={{ marginTop: 0 }}>
+              <Link href="/guides" className="pg-btn pg-btn--ghost">
+                All guides
+              </Link>
+              <Link href="/care" className="pg-btn pg-btn--ghost">
+                Care resources
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

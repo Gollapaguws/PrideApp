@@ -70,85 +70,102 @@ export default async function RoomPage({ params }: { params: Promise<{ slug: str
       : [];
 
   return (
-    <div className="wrap space-y-6 py-10">
-      <nav className="text-sm muted">
-        <Link href="/rooms" className="underline">
-          Rooms
-        </Link>
-        {room.topic ? ` / ${room.topic}` : ""}
-      </nav>
-
-      {room.isSample ? (
-        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          Sample room. This room is invented for testing. Real messages are written by people who join.
-        </p>
-      ) : null}
-
-      <header className="space-y-2">
-        <h1 className="text-[clamp(28px,4vw,40px)] leading-tight">{room.name}</h1>
-        {room.description ? <p className="muted max-w-2xl">{room.description}</p> : null}
-        <div className="flex flex-wrap gap-2">
-          {room.topic ? <span className="tag">{room.topic}</span> : null}
-          <span className="chip">No DMs</span>
-          <span className="chip">{slowModeLabel(room.slowModeSeconds)} slow mode</span>
-          {room.ageRestricted ? <span className="chip">Adults with an ID check</span> : null}
-          {room.status === "READ_ONLY" ? <span className="chip">Read only</span> : null}
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <nav className="pg-crumb">
+            <Link href="/rooms">Rooms</Link>
+            {room.topic ? ` / ${room.topic}` : ""}
+          </nav>
+          <p className="pg-eyebrow">{room.topic ?? "Room"}</p>
+          <h1>{room.name}</h1>
+          {room.description ? <p className="pg-lead">{room.description}</p> : null}
+          <div className="pg-tags">
+            <span className="pg-tag">No DMs</span>
+            <span className="pg-tag">{slowModeLabel(room.slowModeSeconds)} slow mode</span>
+            {room.ageRestricted ? <span className="pg-tag">Adults with an ID check</span> : null}
+            {room.status === "READ_ONLY" ? <span className="pg-tag">Read only</span> : null}
+          </div>
         </div>
-      </header>
+      </section>
 
-      {viewer.state === "anon" ? (
-        <div className="panel space-y-3 p-5 text-sm">
-          <p className="muted">Sign in and confirm you are 18+ to read and post in this room.</p>
-          <Link href="/signin" className="btn-solid inline-block">
-            Sign in
-          </Link>
+      <section className="pg-body">
+        <div className="pg-container pg-container--narrow">
+          <div className="pg-stack" style={{ gap: 20 }}>
+            {room.isSample ? (
+              <p className="pg-notice">
+                Sample room. This room is invented for testing. Real messages are written by people who join.
+              </p>
+            ) : null}
+
+            {viewer.state === "anon" ? (
+              <div className="pg-cta-row">
+                <span>Sign in and confirm you are 18+ to read and post in this room.</span>
+                <Link href="/signin" className="pg-btn pg-btn--magenta">
+                  Sign in
+                </Link>
+              </div>
+            ) : null}
+
+            {viewer.state === "attest" ? (
+              <div className="pg-cta-row">
+                <span>Confirm you are 18+ before you enter this room.</span>
+                <Link href="/welcome" className="pg-btn pg-btn--magenta">
+                  Confirm 18+
+                </Link>
+              </div>
+            ) : null}
+
+            {gate === "age" ? (
+              <div className="pg-card pg-card--plain" style={{ padding: 20 }}>
+                <p style={{ color: "var(--pg-dark-muted)", marginBottom: 10 }}>{AGE_RESTRICTED_MESSAGE}</p>
+                <p className="pg-meta" style={{ marginBottom: 14 }}>
+                  The check needs a live selfie and a photo of your ID. An admin looks at both and deletes
+                  them after the decision. Your ID number is not stored.
+                </p>
+                <Link href="/account#adult-check" className="pg-btn pg-btn--magenta">
+                  Pass the adult check
+                </Link>
+              </div>
+            ) : null}
+
+            {allowed && viewer.state === "ok" ? (
+              <RoomChat
+                slug={room.slug}
+                initialMessages={messages}
+                initialJoined={Boolean(membership)}
+                initialMemberCount={memberCount}
+                maxMembers={room.maxMembers}
+                slowModeSeconds={room.slowModeSeconds}
+                canPost={room.status === "OPEN"}
+              />
+            ) : null}
+
+            <section className="pg-card pg-card--plain" style={{ padding: 20 }}>
+              <h2 className="pg-section-title" style={{ fontSize: "1.1rem" }}>
+                Room rules
+              </h2>
+              <ul
+                style={{
+                  listStyle: "disc",
+                  paddingLeft: 20,
+                  color: "var(--pg-dark-muted)",
+                  fontSize: "0.9rem",
+                  display: "grid",
+                  gap: 4,
+                }}
+              >
+                {ROOM_RULES.map((rule) => (
+                  <li key={rule}>{rule}</li>
+                ))}
+              </ul>
+              <p className="pg-meta" style={{ marginTop: 12 }}>
+                There are no private messages in this pilot. Anything you post is visible to every member of
+                this room.
+              </p>
+            </section>
+          </div>
         </div>
-      ) : null}
-
-      {viewer.state === "attest" ? (
-        <div className="panel space-y-3 p-5 text-sm">
-          <p className="muted">Confirm you are 18+ before you enter this room.</p>
-          <Link href="/welcome" className="btn-solid inline-block">
-            Confirm 18+
-          </Link>
-        </div>
-      ) : null}
-
-      {gate === "age" ? (
-        <div className="panel space-y-3 p-5 text-sm">
-          <p className="muted">{AGE_RESTRICTED_MESSAGE}</p>
-          <p className="text-xs faint">
-            The check needs a live selfie and a photo of your ID. An admin looks at both and deletes
-            them after the decision. Your ID number is not stored.
-          </p>
-          <Link href="/account#adult-check" className="btn-solid inline-block">
-            Pass the adult check
-          </Link>
-        </div>
-      ) : null}
-
-      {allowed && viewer.state === "ok" ? (
-        <RoomChat
-          slug={room.slug}
-          initialMessages={messages}
-          initialJoined={Boolean(membership)}
-          initialMemberCount={memberCount}
-          maxMembers={room.maxMembers}
-          slowModeSeconds={room.slowModeSeconds}
-          canPost={room.status === "OPEN"}
-        />
-      ) : null}
-
-      <section className="panel space-y-2 p-5 text-sm">
-        <h2 className="serif text-lg">Room rules</h2>
-        <ul className="muted list-disc space-y-1 pl-5">
-          {ROOM_RULES.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
-        <p className="text-xs faint">
-          There are no private messages in this pilot. Anything you post is visible to every member of this room.
-        </p>
       </section>
     </div>
   );

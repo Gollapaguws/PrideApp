@@ -71,94 +71,120 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className="wrap space-y-8 py-10">
-      <header className="space-y-2">
-        <p className="kicker">Cape Town Pride · 5–28 February 2027</p>
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">What&apos;s on</h1>
-        <p className="muted max-w-2xl">
-          A curated calendar. Every listing names the organiser and links to their own ticket page.
-          The app does not sell tickets.
-        </p>
-        <p className="text-sm">
-          Hosting something?{" "}
-          <Link href="/events/submit" className="underline">
-            Suggest an event
-          </Link>
-          .
-        </p>
-      </header>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <p className="pg-eyebrow">Events · Cape Town Pride · 5–28 February 2027</p>
+          <div className="pg-head-row">
+            <div>
+              <h1>What&apos;s on</h1>
+              <p className="pg-lead">
+                A curated calendar. Every listing names the organiser and links to their own ticket
+                page. The app does not sell tickets.
+              </p>
+            </div>
+            <div className="pg-aside">
+              Hosting something?
+              <br />
+              <Link href="/events/submit">Suggest an event &rarr;</Link>
+            </div>
+          </div>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Filter by type">
-        <Link href={href({ category: undefined, tag: undefined })} className="chip" aria-current={!category && !tag ? true : undefined}>
-          All
-        </Link>
-        {CATEGORIES.map(([value, label]) => (
-          <Link key={value} href={href({ category: value })} className="chip" aria-current={category === value ? true : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
+          <p className="pg-filter-label">Type</p>
+          <nav className="pg-pills pg-pills--band" aria-label="Filter by type">
+            <Link
+              href={href({ category: undefined, tag: undefined })}
+              className="pg-pill"
+              aria-current={!category && !tag ? true : undefined}
+            >
+              All
+            </Link>
+            {CATEGORIES.map(([value, label]) => (
+              <Link
+                key={value}
+                href={href({ category: value })}
+                className="pg-pill"
+                aria-current={category === value ? true : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Filter by access">
-        {TAGS.map(([value, label]) => (
-          <Link
-            key={value}
-            href={tag === value ? href({ tag: undefined }) : href({ tag: value })}
-            className="chip"
-            aria-current={tag === value ? true : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-
-      <p className="text-sm muted">
-        {events.length} {events.length === 1 ? "event" : "events"}
-        {category ? ` · ${CATEGORIES.find(([value]) => value === category)?.[1] ?? category}` : ""}
-        {tag ? ` · ${TAGS.find(([value]) => value === tag)?.[1] ?? tag}` : ""}
-      </p>
-
-      {events.length === 0 ? (
-        <p className="panel p-6 muted">Nothing matches these filters. Clear one and try again.</p>
-      ) : (
-        <div className="space-y-10">
-          {[...groups.entries()].map(([key, group]) => (
-            <section key={key} className="space-y-3">
-              <h2 className="text-xl">{dayLabel(group[0].startsAt)}</h2>
-              <ul className="space-y-3">
-                {group.map((event) => (
-                  <li key={event.slug}>
-                    <Link href={`/events/${event.slug}`} className="card block p-5">
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="text-sm text-[var(--cyan)]">
-                          {timeLabel(event.startsAt)}
-                          {event.endsAt ? `–${timeLabel(event.endsAt)}` : ""}
-                        </span>
-                        <span className="text-lg">{event.title}</span>
-                        {event.isSample ? (
-                          <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] uppercase tracking-wider faint">
-                            Sample
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-[14.5px] muted">{event.summary}</p>
-                      <p className="mt-2 text-xs faint">
-                        {event.venue}
-                        {event.venueArea ? ` · ${event.venueArea}` : ""} · {event._count.rsvps} going ·{" "}
-                        {event.priceNote ?? "Price not given"}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <p className="pg-filter-label">Access</p>
+          <nav className="pg-pills pg-pills--band" aria-label="Filter by access">
+            {TAGS.map(([value, label]) => (
+              <Link
+                key={value}
+                href={tag === value ? href({ tag: undefined }) : href({ tag: value })}
+                className="pg-pill"
+                aria-current={tag === value ? true : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
         </div>
-      )}
+      </section>
 
-      <p className="text-xs faint">
-        Attendance counts are totals only. The app never shows who is going to an event.
-      </p>
+      <section className="pg-body">
+        <div className="pg-container">
+          <p className="pg-meta" style={{ marginBottom: 20 }}>
+            {events.length} {events.length === 1 ? "event" : "events"}
+            {category ? ` · ${CATEGORIES.find(([value]) => value === category)?.[1] ?? category}` : ""}
+            {tag ? ` · ${TAGS.find(([value]) => value === tag)?.[1] ?? tag}` : ""}
+          </p>
+
+          {events.length === 0 ? (
+            <p className="pg-empty">Nothing matches these filters. Clear one and try again.</p>
+          ) : (
+            <div className="pg-stack" style={{ gap: 32 }}>
+              {[...groups.entries()].map(([key, group]) => (
+                <section key={key}>
+                  <h2 className="pg-section-title">{dayLabel(group[0].startsAt)}</h2>
+                  <ul className="pg-stack">
+                    {group.map((event) => (
+                      <li key={event.slug}>
+                        <Link href={`/events/${event.slug}`} className="pg-card">
+                          <div
+                            style={{
+                              display: "flex",
+                              flexWrap: "wrap",
+                              alignItems: "baseline",
+                              gap: "4px 12px",
+                            }}
+                          >
+                            <span className="pg-kicker-sm">
+                              {timeLabel(event.startsAt)}
+                              {event.endsAt ? `–${timeLabel(event.endsAt)}` : ""}
+                            </span>
+                            <span className="pg-card-title" style={{ marginBottom: 0 }}>
+                              {event.title}
+                            </span>
+                            {event.isSample ? <span className="pg-chip pg-chip--warn">Sample</span> : null}
+                          </div>
+                          <p className="pg-card-sub" style={{ marginTop: 6 }}>
+                            {event.summary}
+                          </p>
+                          <p className="pg-meta" style={{ marginTop: 8 }}>
+                            {event.venue}
+                            {event.venueArea ? ` · ${event.venueArea}` : ""} · {event._count.rsvps} going ·{" "}
+                            {event.priceNote ?? "Price not given"}
+                          </p>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+
+          <p className="pg-note">
+            Attendance counts are totals only. The app never shows who is going to an event.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

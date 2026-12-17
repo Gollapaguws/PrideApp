@@ -165,7 +165,13 @@ function parseBlocks(markdown: string): Block[] {
   return blocks;
 }
 
-export default function PolicyDocument({ markdown }: { markdown: string }) {
+export default function PolicyDocument({
+  markdown,
+  hideTitle = false,
+}: {
+  markdown: string;
+  hideTitle?: boolean;
+}) {
   const blocks = parseBlocks(markdown);
 
   return (
@@ -174,6 +180,7 @@ export default function PolicyDocument({ markdown }: { markdown: string }) {
         const key = `block-${index}`;
         if (block.type === "heading") {
           if (block.level === 1) {
+            if (hideTitle) return null;
             return (
               <h1 key={key} className="text-[clamp(30px,4vw,44px)] leading-tight">
                 {renderInline(block.text, key)}

@@ -67,102 +67,118 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const interested = counts.find((row) => row.status === "INTERESTED")?._count._all ?? 0;
 
   return (
-    <article className="wrap space-y-6 py-10">
-      <nav className="text-sm muted">
-        <Link href="/events" className="underline">
-          What&apos;s on
-        </Link>
-        {event.category ? ` / ${event.category}` : ""}
-      </nav>
-
-      {event.isSample ? (
-        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          Sample data. This event is invented for testing and is not a real event.
-        </p>
-      ) : null}
-
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">{event.title}</h1>
-        <p className="text-[var(--cyan)]">
-          {dayLabel(event.startsAt)} · {timeLabel(event.startsAt)}
-          {event.endsAt ? `–${timeLabel(event.endsAt)}` : ""}
-        </p>
-        <p className="muted max-w-2xl">{event.summary}</p>
-        <div className="flex flex-wrap gap-2">
-          {event.tags.map((tag) => (
-            <span key={tag} className="chip py-0.5 text-xs">
-              {TAG_LABELS[tag] ?? tag}
-            </span>
-          ))}
-        </div>
-      </header>
-
-      <p className="max-w-2xl muted">{event.description}</p>
-
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="panel p-4">
-          <dt className="tag mb-1">Venue</dt>
-          <dd className="m-0">
-            {event.venue ?? "Not given"}
-            {event.venueArea ? `, ${event.venueArea}` : ""}
-          </dd>
-        </div>
-        <div className="panel p-4">
-          <dt className="tag mb-1">Price</dt>
-          <dd className="m-0">{event.priceNote ?? "Not given"}</dd>
-        </div>
-        <div className="panel p-4">
-          <dt className="tag mb-1">Accessibility</dt>
-          <dd className="m-0">{event.accessibilityNotes ?? "Not assessed yet"}</dd>
-        </div>
-        <div className="panel p-4">
-          <dt className="tag mb-1">Organiser</dt>
-          <dd className="m-0">
-            {event.organiserUrl ? (
-              <a className="underline" href={event.organiserUrl} rel="noopener noreferrer nofollow" target="_blank">
-                {event.organiserName ?? "Organiser page"}
-              </a>
-            ) : (
-              event.organiserName ?? "Not given"
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      <section className="space-y-3">
-        <h2 className="text-xl">Who is going</h2>
-        <p className="muted">
-          {going} going · {interested} interested. Totals only: the app never shows who is going.
-        </p>
-        {user ? (
-          <RsvpButtons slug={event.slug} current={mine?.status ?? null} />
-        ) : (
-          <p className="panel p-4 text-sm">
-            <Link href="/signin" className="underline">
-              Sign in
-            </Link>{" "}
-            to RSVP.
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <nav className="pg-crumb">
+            <Link href="/events">What&apos;s on</Link>
+            {event.category ? ` / ${event.category}` : ""}
+          </nav>
+          <p className="pg-eyebrow">
+            {dayLabel(event.startsAt)} · {timeLabel(event.startsAt)}
+            {event.endsAt ? `–${timeLabel(event.endsAt)}` : ""}
           </p>
-        )}
+          <h1>{event.title}</h1>
+          <p className="pg-lead">{event.summary}</p>
+          {event.tags.length > 0 ? (
+            <div className="pg-tags">
+              {event.tags.map((tag) => (
+                <span key={tag} className="pg-tag">
+                  {TAG_LABELS[tag] ?? tag}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </section>
 
-      <div className="flex flex-wrap gap-3">
-        {event.ticketUrl ? (
-          <a className="btn-solid" href={event.ticketUrl} rel="noopener noreferrer nofollow" target="_blank">
-            Tickets at the organiser
-          </a>
-        ) : null}
-        <Link href="/events" className="btn">
-          Back to the calendar
-        </Link>
-      </div>
+      <section className="pg-body">
+        <div className="pg-container">
+          {event.isSample ? (
+            <p className="pg-notice" style={{ marginBottom: 20 }}>
+              Sample data. This event is invented for testing and is not a real event.
+            </p>
+          ) : null}
 
-      <p className="max-w-2xl text-xs faint">
-        The app does not sell tickets and does not take payment. Ticketing links go to the organiser.
-        Emergency help is never paywalled.
-      </p>
+          {event.description ? (
+            <p style={{ maxWidth: 680, color: "var(--pg-dark-muted)", marginBottom: 24 }}>
+              {event.description}
+            </p>
+          ) : null}
 
-      <ReportTarget targetType="event" targetId={event.id} />
-    </article>
+          <dl className="pg-info-grid">
+            <div className="pg-info">
+              <dt>Venue</dt>
+              <dd>
+                {event.venue ?? "Not given"}
+                {event.venueArea ? `, ${event.venueArea}` : ""}
+              </dd>
+            </div>
+            <div className="pg-info">
+              <dt>Price</dt>
+              <dd>{event.priceNote ?? "Not given"}</dd>
+            </div>
+            <div className="pg-info">
+              <dt>Accessibility</dt>
+              <dd>{event.accessibilityNotes ?? "Not assessed yet"}</dd>
+            </div>
+            <div className="pg-info">
+              <dt>Organiser</dt>
+              <dd>
+                {event.organiserUrl ? (
+                  <a href={event.organiserUrl} rel="noopener noreferrer nofollow" target="_blank">
+                    {event.organiserName ?? "Organiser page"}
+                  </a>
+                ) : (
+                  event.organiserName ?? "Not given"
+                )}
+              </dd>
+            </div>
+          </dl>
+
+          <section className="pg-section">
+            <h2 className="pg-section-title">Who is going</h2>
+            <p style={{ color: "var(--pg-dark-muted)", marginBottom: 14 }}>
+              {going} going · {interested} interested. Totals only: the app never shows who is going.
+            </p>
+            {user ? (
+              <RsvpButtons slug={event.slug} current={mine?.status ?? null} />
+            ) : (
+              <p className="pg-cta-row">
+                <span>Sign in to RSVP.</span>
+                <Link href="/signin" className="pg-btn pg-btn--magenta">
+                  Sign in
+                </Link>
+              </p>
+            )}
+          </section>
+
+          <div className="pg-actions">
+            {event.ticketUrl ? (
+              <a
+                className="pg-btn pg-btn--magenta"
+                href={event.ticketUrl}
+                rel="noopener noreferrer nofollow"
+                target="_blank"
+              >
+                Tickets at the organiser
+              </a>
+            ) : null}
+            <Link href="/events" className="pg-btn pg-btn--ghost">
+              Back to the calendar
+            </Link>
+          </div>
+
+          <p className="pg-note">
+            The app does not sell tickets and does not take payment. Ticketing links go to the organiser.
+            Emergency help is never paywalled.
+          </p>
+
+          <div style={{ marginTop: 20 }}>
+            <ReportTarget targetType="event" targetId={event.id} />
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

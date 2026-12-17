@@ -38,34 +38,55 @@ export default async function PolicyPage({ params }: Params) {
   if (!policyReady(markdown)) {
     const issues = policyIssues(markdown);
     return (
-      <div className="wrap max-w-3xl space-y-4 py-10">
-        <p className="kicker">Not ready</p>
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">
-          This policy is not ready for publication.
-        </h1>
-        <p className="panel p-4 text-sm">
-          The draft still needs work. Remaining items: {issues.brackets.length} unfilled
-          placeholder{issues.brackets.length === 1 ? "" : "s"}
-          {issues.draftNotice ? " and the draft notice" : ""}. A South African privacy lawyer must
-          review the text first.
-        </p>
-        <p>
-          <Link href="/" className="underline">
-            Back to PrideApp.Site
-          </Link>
-        </p>
+      <div className="pg">
+        <section className="pg-band">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-eyebrow">Not ready</p>
+            <h1>This policy is not ready for publication.</h1>
+          </div>
+        </section>
+        <section className="pg-body pg-body--tight">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-notice">
+              The draft still needs work. Remaining items: {issues.brackets.length} unfilled
+              placeholder{issues.brackets.length === 1 ? "" : "s"}
+              {issues.draftNotice ? " and the draft notice" : ""}. A South African privacy lawyer must
+              review the text first.
+            </p>
+            <p style={{ marginTop: 16 }}>
+              <Link href="/" className="pg-btn pg-btn--ghost">
+                Back to PrideApp.Site
+              </Link>
+            </p>
+          </div>
+        </section>
       </div>
     );
   }
 
   return (
-    <article className="wrap max-w-3xl py-10">
-      <PolicyDocument markdown={markdown} />
-      <p className="mt-10 text-sm muted">
-        <Link href="/policies" className="underline">
-          All policies
-        </Link>
-      </p>
-    </article>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container pg-container--narrow">
+          <nav className="pg-crumb">
+            <Link href="/policies">Policies</Link>
+          </nav>
+          <p className="pg-eyebrow">Policy</p>
+          <h1>{POLICIES[id].title}</h1>
+        </div>
+      </section>
+      <section className="pg-body">
+        <div className="pg-container pg-container--narrow">
+          <article className="pg-prose">
+            <PolicyDocument markdown={markdown} hideTitle />
+          </article>
+          <p style={{ marginTop: 24 }}>
+            <Link href="/policies" className="pg-btn pg-btn--ghost">
+              All policies
+            </Link>
+          </p>
+        </div>
+      </section>
+    </div>
   );
 }

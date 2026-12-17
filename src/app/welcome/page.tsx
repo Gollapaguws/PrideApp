@@ -19,14 +19,23 @@ export default async function WelcomePage() {
 
   if (!user) {
     return (
-      <div className="wrap narrow space-y-4 py-10">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Set up your profile</h1>
-        <p className="panel p-4 text-sm">
-          <Link href="/signin" className="underline">
-            Sign in
-          </Link>{" "}
-          first. We send a link to your email. No password.
-        </p>
+      <div className="pg">
+        <section className="pg-band">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-eyebrow">Welcome</p>
+            <h1>Set up your profile</h1>
+          </div>
+        </section>
+        <section className="pg-body pg-body--tight">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-cta-row">
+              <span>Sign in first. We send a link to your email. No password.</span>
+              <Link href="/signin" className="pg-btn pg-btn--magenta">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </section>
       </div>
     );
   }
@@ -39,16 +48,22 @@ export default async function WelcomePage() {
   if (profile?.handle) redirect("/account");
 
   return (
-    <div className="wrap max-w-3xl space-y-6 py-10">
-      <header className="space-y-2">
-        <p className="kicker">Welcome</p>
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Set up your profile</h1>
-        <p className="muted max-w-2xl">
-          We keep this small on purpose. A handle, not your name. A suburb, not an address. No phone
-          number needed.
-        </p>
-      </header>
-      <WelcomeForm privacyHref={policyPublished() ? POLICIES.privacy.href : null} />
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <p className="pg-eyebrow">Welcome</p>
+          <h1>Set up your profile</h1>
+          <p className="pg-lead">
+            We keep this small on purpose. A handle, not your name. A suburb, not an address. No phone
+            number needed.
+          </p>
+        </div>
+      </section>
+      <section className="pg-body">
+        <div className="pg-container">
+          <WelcomeForm privacyHref={policyPublished() ? POLICIES.privacy.href : null} />
+        </div>
+      </section>
     </div>
   );
 }

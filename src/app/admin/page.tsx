@@ -55,15 +55,26 @@ export default async function AdminPage({
 
   if (!user || user.role !== "ADMIN") {
     return (
-      <div className="wrap narrow space-y-4 py-10">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Admin</h1>
-        <p className="panel p-4 text-sm">
-          Only an admin may open this page.{" "}
-          <Link href="/signin" className="underline">
-            Sign in
-          </Link>{" "}
-          with an admin email.
-        </p>
+      <div className="pg">
+        <section className="pg-band">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-eyebrow">Admin</p>
+            <h1>Admin</h1>
+            <p className="pg-lead">Only an admin may open this page.</p>
+          </div>
+        </section>
+        <section className="pg-body pg-body--tight">
+          <div className="pg-container pg-container--narrow">
+            <p className="pg-cta-row">
+              <span>
+                Only an admin may open this page. Sign in with an admin email.
+              </span>
+              <Link href="/signin" className="pg-btn pg-btn--magenta">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </section>
       </div>
     );
   }
@@ -463,87 +474,98 @@ export default async function AdminPage({
   }
 
   return (
-    <div className="wrap space-y-8 py-10">
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Admin</h1>
-        <p className="muted">
-          Every change here runs the same server checks as the API, and writes an audit row. A
-          reason is required. Verification cannot be bought.
-        </p>
-      </header>
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <p className="pg-eyebrow">Admin</p>
+          <div className="pg-head-row">
+            <div>
+              <h1>Admin</h1>
+              <p className="pg-lead">
+                Every change here runs the same server checks as the API, and writes an audit row. A
+                reason is required. Verification cannot be bought.
+              </p>
+            </div>
+          </div>
 
-      <nav className="flex gap-2 text-sm">
+          <nav className="pg-pills" aria-label="Admin sections">
         <Link
           href={href({ tab: "listings", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "listings" ? true : undefined}
         >
-          Listings <span className="text-xs opacity-60">{listingCount}</span>
+          Listings <span className="pg-count">{listingCount}</span>
         </Link>
         <Link
           href={href({ tab: "users", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "users" ? true : undefined}
         >
-          Users <span className="text-xs opacity-60">{userCount}</span>
+          Users <span className="pg-count">{userCount}</span>
         </Link>
         <Link
           href={href({ tab: "reports", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "reports" ? true : undefined}
         >
-          Reports <span className="text-xs opacity-60">{openReportCount}</span>
+          Reports <span className="pg-count">{openReportCount}</span>
         </Link>
         <Link
           href={href({ tab: "rooms", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "rooms" ? true : undefined}
         >
-          Rooms <span className="text-xs opacity-60">{roomCount}</span>
+          Rooms <span className="pg-count">{roomCount}</span>
         </Link>
         <Link
           href={href({ tab: "groups", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "groups" ? true : undefined}
         >
-          Groups <span className="text-xs opacity-60">{groupCount}</span>
+          Groups <span className="pg-count">{groupCount}</span>
         </Link>
         <Link
           href={href({ tab: "sos", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "sos" ? true : undefined}
         >
-          SOS numbers <span className="text-xs opacity-60">{sosCount}</span>
+          SOS numbers <span className="pg-count">{sosCount}</span>
         </Link>
         <Link
           href={href({ tab: "events", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "events" ? true : undefined}
         >
-          Events <span className="text-xs opacity-60">{eventCount}</span>
+          Events <span className="pg-count">{eventCount}</span>
         </Link>
         <Link
           href={href({ tab: "guides", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "guides" ? true : undefined}
         >
-          Guides <span className="text-xs opacity-60">{guideCount}</span>
+          Guides <span className="pg-count">{guideCount}</span>
         </Link>
         <Link
           href={href({ tab: "care", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "care" ? true : undefined}
         >
-          Care <span className="text-xs opacity-60">{careCount}</span>
+          Care <span className="pg-count">{careCount}</span>
         </Link>
         <Link
           href={href({ tab: "age-checks", page: 1 })}
-          className="chip"
+          className="pg-pill"
           aria-current={view === "age-checks" ? true : undefined}
         >
-          Age checks <span className="text-xs opacity-60">{pendingAgeCheckCount}</span>
+          Age checks <span className="pg-count">{pendingAgeCheckCount}</span>
         </Link>
       </nav>
+        </div>
+      </section>
+
+      <section className="pg-body">
+        <div className="pg-container">
+          <div className="space-y-8">
 
       {(view === "listings" || view === "users" || view === "events") ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
@@ -1268,6 +1290,9 @@ export default async function AdminPage({
         and care entries carry a named source where they rely on one; a care entry always shows its
         source and last-checked date, has no claim of vetting, and keeps the sample label.
       </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

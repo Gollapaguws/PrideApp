@@ -38,74 +38,89 @@ export default async function SosPage() {
   const anyUnchecked = sorted.some((c) => c.needsRecheck || !c.verifiedAt);
 
   return (
-    <div className="wrap space-y-8 py-10">
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Emergency help</h1>
-        <p className="max-w-2xl muted">
-          If a life is in danger, call <a className="font-semibold underline" href="tel:112">112</a> now.
-          This app does not send help for you and does not track you.
-        </p>
-        <p className="text-xs muted">
-          Save this page to your home screen. It keeps working when you have no data.
-        </p>
-        <p className="text-sm muted">
-          Need ongoing support? See the{" "}
-          <Link href="/care" className="underline">
-            care resources
-          </Link>
-          .
-        </p>
-      </header>
-
-      <section aria-labelledby="numbers" className="space-y-3">
-        <h2 id="numbers" className="text-xl">
-          Cape Town numbers
-        </h2>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {sorted.map((contact) => (
-            <li
-              key={contact.id}
-              className="flex items-center justify-between gap-3 panel p-3"
-            >
-              <div>
-                <p className="text-sm font-medium">{contact.label}</p>
-                <p className="text-xs muted">{contact.number}</p>
-                <p className="text-xs faint">
-                  {contact.verifiedAt && !contact.needsRecheck
-                    ? `Checked on ${new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(contact.verifiedAt)}`
-                    : "Not yet checked"}
-                </p>
-              </div>
-              <a
-                href={telHref(contact.number)}
-                className="btn-solid whitespace-nowrap px-4 py-2 text-sm"
-              >
-                Call
-              </a>
-            </li>
-          ))}
-        </ul>
-        {sorted.length === 0 ? (
-          <p className="panel p-4 text-sm muted">
-            No numbers loaded. Call 112 from any cellphone.
-          </p>
-        ) : null}
-        {anyUnchecked ? (
-          <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-xs">
-            These numbers come from the Western Cape Government and City of Cape Town pages. Nobody
-            has phoned them to confirm. The owner must confirm them before launch.
-          </p>
-        ) : null}
+    <div className="pg">
+      <section className="pg-band">
+        <div className="pg-container">
+          <p className="pg-eyebrow">SOS · Always free</p>
+          <div className="pg-head-row">
+            <div>
+              <h1>Emergency help</h1>
+              <p className="pg-lead">
+                If a life is in danger, call <a href="tel:112">112</a> now. This app does not send help
+                for you and does not track you. Need ongoing support? See the{" "}
+                <Link href="/care">care resources</Link>.
+              </p>
+            </div>
+            <div className="pg-aside">
+              Works offline
+              <br />
+              Save this page to your home screen.
+            </div>
+          </div>
+        </div>
       </section>
 
-      <SosTools
-        signedIn={Boolean(user)}
-        initialContacts={savedContacts.map((c) => ({ id: c.id, name: c.name, number: c.phone ?? "" }))}
-      />
+      <section className="pg-body">
+        <div className="pg-container">
+          <section aria-labelledby="numbers">
+            <h2 id="numbers" className="pg-section-title">
+              Cape Town numbers
+            </h2>
+            <ul className="pg-grid">
+              {sorted.map((contact) => (
+                <li
+                  key={contact.id}
+                  className="pg-card pg-card--plain"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 14,
+                    padding: "16px 18px",
+                  }}
+                >
+                  <div>
+                    <p className="pg-card-title" style={{ fontSize: "0.96rem", marginBottom: 2 }}>
+                      {contact.label}
+                    </p>
+                    <p className="pg-meta" style={{ margin: 0 }}>
+                      {contact.number}
+                    </p>
+                    <p className="pg-meta" style={{ margin: 0, fontSize: "0.74rem" }}>
+                      {contact.verifiedAt && !contact.needsRecheck
+                        ? `Checked on ${new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(contact.verifiedAt)}`
+                        : "Not yet checked"}
+                    </p>
+                  </div>
+                  <a href={telHref(contact.number)} className="pg-btn pg-btn--magenta">
+                    Call
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {sorted.length === 0 ? (
+              <p className="pg-empty">No numbers loaded. Call 112 from any cellphone.</p>
+            ) : null}
+            {anyUnchecked ? (
+              <p className="pg-notice" style={{ marginTop: 14 }}>
+                These numbers come from the Western Cape Government and City of Cape Town pages. Nobody
+                has phoned them to confirm. The owner must confirm them before launch.
+              </p>
+            ) : null}
+          </section>
 
-      <p className="max-w-2xl text-xs muted">
-        Emergency help is never paywalled. The app shows no adverts here and asks for no payment.
-      </p>
+          <div className="pg-section">
+            <SosTools
+              signedIn={Boolean(user)}
+              initialContacts={savedContacts.map((c) => ({ id: c.id, name: c.name, number: c.phone ?? "" }))}
+            />
+          </div>
+
+          <p className="pg-note">
+            Emergency help is never paywalled. The app shows no adverts here and asks for no payment.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
