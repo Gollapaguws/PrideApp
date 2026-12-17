@@ -55,6 +55,10 @@ new keys.
   audit items). Build, typecheck and live smoke checks passed on 2026-12-17:
   home, directory, events, rooms, groups, guides, care, signin, sos, admin,
   event and listing pages, and the export API all responded as expected.
-- 4 high `npm audit` items remain, all in Prisma 6 tooling (`prisma`,
-  `@prisma/config`, `deepmerge-ts`, `effect`). The fix needs Prisma 7 (major
-  change: driver adapter, `prisma.config.ts`, generated client path).
+- The 4 high `npm audit` items in Prisma 6 tooling (`prisma`,
+  `@prisma/config`, `deepmerge-ts`, `effect`) are fixed with npm overrides in
+  `package.json`: `effect` 3.22.6 and `deepmerge-ts` 8.0.2. `npm audit` now
+  reports 0 vulnerabilities. A Prisma 7 upgrade is not needed for this.
+- After the override deploy (2026-12-17), the container entrypoint completed
+  schema push and seed, health is 200, and home, directory, events, guides,
+  rooms, signin, admin and a listing page returned 200.
