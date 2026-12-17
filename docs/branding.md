@@ -13,11 +13,19 @@ The certificate is for `prideapp.site` and `www.prideapp.site` and renews automa
 
 ## Mail
 
-- Sending mailbox: `notifications@prideapp.site` is the wanted mailbox. It needs
-a Hostinger mailbox (the MX for `prideapp.site` is Hostinger) and its own
-password. Until then the app sends as `PrideApp.Site <curator@essentialsedm.com>`
-with the existing Hostinger login, because Hostinger rejects a from address that
-does not match the login.
+- Hostinger mailbox: `admin@prideapp.site` (checked with the Hostinger email MCP
+  tool `account_current`). `notifications@prideapp.site` is an alias, not a
+  mailbox.
+- Hostinger SMTP rejects `From: notifications@prideapp.site` when the login is
+  `admin@prideapp.site` (`553 Sender address rejected: not owned by user`).
+  SMTP login as `notifications@prideapp.site` also fails (`535`). So the app
+  sends as `PrideApp.Site <admin@prideapp.site>` with the `admin@prideapp.site`
+  mailbox password.
+- To send from `notifications@prideapp.site` directly, make it a real Hostinger
+  mailbox (not only an alias) and put its password in `.env`.
+- The Hostinger email MCP details are in `/root/.mcp.json` (token works, sent as
+  `Authorization: Bearer ...`). The MCP can read and send mail from
+  `admin@prideapp.site` only; it can not create mailboxes or aliases.
 
 ## Backup and restore
 
