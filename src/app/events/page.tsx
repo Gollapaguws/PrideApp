@@ -79,6 +79,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           A curated calendar. Every listing names the organiser and links to their own ticket page.
           The app does not sell tickets.
         </p>
+        <p className="text-sm">
+          Hosting something?{" "}
+          <Link href="/events/submit" className="underline">
+            Suggest an event
+          </Link>
+          .
+        </p>
       </header>
 
       <nav className="flex flex-wrap gap-2" aria-label="Filter by type">
