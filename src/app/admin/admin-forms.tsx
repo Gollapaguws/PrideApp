@@ -375,6 +375,89 @@ export function ReportForm({ reportId, state }: { reportId: string; state: strin
   );
 }
 
+// Quick action from the report queue: hide a reported listing from the public directory.
+export function ReportListingAction({ slug }: { slug: string }) {
+  const { busy, result, run } = useAction();
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(`/api/admin/listings/${encodeURIComponent(slug)}/trust`, {
+      status: "SUSPENDED",
+      reason,
+    });
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="sr-only" htmlFor={`report-listing-reason-${slug}`}>
+        Reason
+      </label>
+      <input
+        id={`report-listing-reason-${slug}`}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        required
+        minLength={5}
+        placeholder="Reason (5+ characters)"
+        className="w-40 field px-2 py-1 text-xs"
+      />
+      <button
+        type="submit"
+        disabled={busy}
+        className="btn-danger px-2 py-1 text-xs disabled:opacity-50"
+        title="Sets the trust label to Suspended. The listing stays out of the public directory."
+      >
+        {busy ? "Saving…" : "Suspend listing"}
+      </button>
+      <Message result={result} />
+    </form>
+  );
+}
+
+// Quick action from the report queue: take a reported event off the calendar.
+export function ReportEventAction({ slug }: { slug: string }) {
+  const { busy, result, run } = useAction();
+  const [reason, setReason] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    await run(
+      `/api/admin/events/${encodeURIComponent(slug)}`,
+      { status: "draft", reason },
+      "PATCH",
+    );
+    setReason("");
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label className="sr-only" htmlFor={`report-event-reason-${slug}`}>
+        Reason
+      </label>
+      <input
+        id={`report-event-reason-${slug}`}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        required
+        minLength={5}
+        placeholder="Reason (5+ characters)"
+        className="w-40 field px-2 py-1 text-xs"
+      />
+      <button
+        type="submit"
+        disabled={busy}
+        className="btn-danger px-2 py-1 text-xs disabled:opacity-50"
+        title="Sets the event back to draft. It leaves the public calendar."
+      >
+        {busy ? "Saving…" : "Unpublish event"}
+      </button>
+      <Message result={result} />
+    </form>
+  );
+}
+
 export function UserModerationForm({
   userId,
   status,

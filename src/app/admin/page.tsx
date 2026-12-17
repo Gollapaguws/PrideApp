@@ -20,7 +20,9 @@ import {
   NewGuideForm,
   NewRoomForm,
   RemoveMessageForm,
+  ReportEventAction,
   ReportForm,
+  ReportListingAction,
   RoomForm,
   SosForm,
   TrustForm,
@@ -1169,6 +1171,23 @@ export default async function AdminPage({
                       status={author.status}
                       muted={isMuted(author.mutedUntil)}
                     />
+                  </div>
+                ) : null}
+                {!closed &&
+                report.targetType === "listing" &&
+                reportedListing &&
+                !reportedListing.deletedAt &&
+                reportedListing.trustStatus !== "SUSPENDED" ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ReportListingAction slug={reportedListing.slug} />
+                  </div>
+                ) : null}
+                {!closed &&
+                report.targetType === "event" &&
+                reportedEvent &&
+                reportedEvent.status === "published" ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ReportEventAction slug={reportedEvent.slug} />
                   </div>
                 ) : null}
                 {report.resolution ? <p className="text-xs muted">Note: {report.resolution}</p> : null}

@@ -39,8 +39,9 @@ It matches what the code does today. It is an internal document. Do not publish 
 4. Act on the content or the person:
    - Message: "Remove message" soft-deletes it from the room.
    - Person: mute for 1h, 24h or 7d, or suspend. Use suspend for threats, doxxing, or a repeat problem.
-   - Listing: open the listing. Edit wrong details. Lower or change its trust status if the label no longer holds. Use `SUSPENDED` to hide it from the directory.
-   - Event: open the event. Edit it, or change it back to draft to take it off the calendar.
+   - Listing: use "Suspend listing" in the report row to set the trust status to `SUSPENDED` and hide it from the directory at once. To fix wrong details or change a label, open the listing in the Listings tab. The quick action needs a reason and writes the same `listing.trust_status` audit row and moderation row as the Listings tab.
+   - Event: use "Unpublish event" in the report row to set it back to draft and take it off the calendar at once. To edit the event, open it in the Events tab. The quick action needs a reason and writes the same `event.update` audit row as the Events tab.
+   These quick actions show only while a report is open. A suspended listing or a draft event no longer shows its button.
 5. Close the report as `RESOLVED` (you acted) or `DISMISSED` (no rule was broken). A note of at least 5 characters is required. The note is for the record, not for the reporter.
 6. The report, the action and the note stay in the audit log and moderation log. Retention: 36 months, then the daily purge deletes them.
 
