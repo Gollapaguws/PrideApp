@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
 import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
-import { dayKey, dayLabel, timeLabel } from "@/lib/dates";
+import { dayKey, dayLabel, shortDate, timeLabel } from "@/lib/dates";
 import { TrustBadge } from "@/components/trust-badge";
 import {
   AgeCheckDecisionForm,
@@ -81,25 +81,29 @@ export default async function AdminPage({
 
   const { tab, q, page } = await searchParams;
   const view =
-    tab === "users"
-      ? "users"
-      : tab === "reports"
-        ? "reports"
-        : tab === "rooms"
-          ? "rooms"
-          : tab === "groups"
-            ? "groups"
-            : tab === "sos"
-              ? "sos"
-              : tab === "events"
-            ? "events"
-            : tab === "guides"
-              ? "guides"
-              : tab === "care"
-                ? "care"
-                : tab === "age-checks"
-                  ? "age-checks"
-                  : "listings";
+    tab === "listings"
+      ? "listings"
+      : tab === "users"
+        ? "users"
+        : tab === "reports"
+          ? "reports"
+          : tab === "rooms"
+            ? "rooms"
+            : tab === "groups"
+              ? "groups"
+              : tab === "sos"
+                ? "sos"
+                : tab === "events"
+                  ? "events"
+                  : tab === "guides"
+                    ? "guides"
+                    : tab === "care"
+                      ? "care"
+                      : tab === "age-checks"
+                        ? "age-checks"
+                        : tab === "audit"
+                          ? "audit"
+                          : "overview";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
@@ -114,6 +118,7 @@ export default async function AdminPage({
     guideCount,
     careCount,
     pendingAgeCheckCount,
+    auditCount,
   ] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
@@ -125,6 +130,7 @@ export default async function AdminPage({
     prisma.guide.count(),
     prisma.careResource.count(),
     prisma.ageCheck.count({ where: { state: "PENDING" } }),
+    prisma.auditLog.count(),
   ]);
 
   const listingWhere = {
@@ -146,8 +152,23 @@ export default async function AdminPage({
       }
     : {};
 
+  const auditWhere = query
+    ? {
+        OR: [
+          { action: { contains: query, mode: "insensitive" as const } },
+          { entity: { contains: query, mode: "insensitive" as const } },
+          { entityId: { contains: query, mode: "insensitive" as const } },
+          { actorId: { contains: query, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
+
   const total =
-    view === "age-checks"
+    view === "overview"
+      ? 0
+      : view === "audit"
+        ? await prisma.auditLog.count({ where: auditWhere })
+        : view === "age-checks"
       ? pendingAgeCheckCount
       : view === "reports"
         ? openReportCount
@@ -412,6 +433,64 @@ export default async function AdminPage({
         })
       : [];
 
+  const overview =
+    view === "overview"
+      ? {
+          suggestedListings: await prisma.listing.count({
+            where: { deletedAt: null, submittedById: { not: null }, trustStatus: "UNVERIFIED" },
+          }),
+          pendingVerifications: await prisma.verification.count({ where: { outcome: "PENDING" } }),
+          suggestedEvents: await prisma.event.count({
+            where: { organiserUserId: { not: null }, status: "draft" },
+          }),
+          draftEvents: await prisma.event.count({ where: { status: "draft" } }),
+          sosToCheck: await prisma.sosContact.count({
+            where: { isActive: true, OR: [{ verifiedAt: null }, { needsRecheck: true }] },
+          }),
+          recentAudit: await prisma.auditLog.findMany({
+            orderBy: { createdAt: "desc" },
+            take: 6,
+            select: { id: true, actorId: true, action: true, entity: true, entityId: true, createdAt: true },
+          }),
+        }
+      : null;
+
+  const auditLogs =
+    view === "audit"
+      ? await prisma.auditLog.findMany({
+          where: auditWhere,
+          orderBy: { createdAt: "desc" },
+          skip: (currentPage - 1) * PAGE_SIZE,
+          take: PAGE_SIZE,
+          select: {
+            id: true,
+            actorId: true,
+            action: true,
+            entity: true,
+            entityId: true,
+            before: true,
+            after: true,
+            createdAt: true,
+          },
+        })
+      : [];
+
+  const actorIds = [
+    ...new Set(
+      [...auditLogs.map((row) => row.actorId), ...(overview?.recentAudit.map((row) => row.actorId) ?? [])].filter(
+        (id): id is string => Boolean(id),
+      ),
+    ),
+  ];
+  const auditActors =
+    actorIds.length > 0
+      ? await prisma.user.findMany({
+          where: { id: { in: actorIds } },
+          select: { id: true, email: true },
+        })
+      : [];
+  const actorEmail = new Map(auditActors.map((actor) => [actor.id, actor.email]));
+
   const reportMessageIds = reports.filter((r) => r.targetType === "message").map((r) => r.targetId);
   const reportUserIds = reports.filter((r) => r.targetType === "user").map((r) => r.targetId);
   const reportListingIds = reports.filter((r) => r.targetType === "listing").map((r) => r.targetId);
@@ -466,7 +545,7 @@ export default async function AdminPage({
   function href(next: { tab?: string; page?: number }) {
     const params = new URLSearchParams();
     const nextTab = next.tab ?? view;
-    if (nextTab !== "listings") params.set("tab", nextTab);
+    if (nextTab !== "overview") params.set("tab", nextTab);
     if (query) params.set("q", query);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     const qs = params.toString();
@@ -489,6 +568,13 @@ export default async function AdminPage({
           </div>
 
           <nav className="pg-pills" aria-label="Admin sections">
+        <Link
+          href={href({ tab: "overview", page: 1 })}
+          className="pg-pill"
+          aria-current={view === "overview" ? true : undefined}
+        >
+          Overview
+        </Link>
         <Link
           href={href({ tab: "listings", page: 1 })}
           className="pg-pill"
@@ -559,6 +645,13 @@ export default async function AdminPage({
         >
           Age checks <span className="pg-count">{pendingAgeCheckCount}</span>
         </Link>
+        <Link
+          href={href({ tab: "audit", page: 1 })}
+          className="pg-pill"
+          aria-current={view === "audit" ? true : undefined}
+        >
+          Audit log <span className="pg-count">{auditCount}</span>
+        </Link>
       </nav>
         </div>
       </section>
@@ -567,16 +660,20 @@ export default async function AdminPage({
         <div className="pg-container">
           <div className="space-y-8">
 
-      {(view === "listings" || view === "users" || view === "events") ? (
+      {(view === "listings" || view === "users" || view === "events" || view === "audit") ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
+        {view === "listings" ? <input type="hidden" name="tab" value="listings" /> : null}
         {view === "users" ? <input type="hidden" name="tab" value="users" /> : null}
         {view === "events" ? <input type="hidden" name="tab" value="events" /> : null}
+        {view === "audit" ? <input type="hidden" name="tab" value="audit" /> : null}
         <label htmlFor="admin-search" className="sr-only">
           {view === "users"
             ? "Search by email"
             : view === "events"
               ? "Search by title or slug"
-              : "Search by name or area"}
+              : view === "audit"
+                ? "Search action, entity or actor"
+                : "Search by name or area"}
         </label>
         <input
           id="admin-search"
@@ -588,7 +685,9 @@ export default async function AdminPage({
               ? "Search by email"
               : view === "events"
                 ? "Search by title or slug"
-                : "Search by name or area"
+                : view === "audit"
+                  ? "Search action, entity or actor"
+                  : "Search by name or area"
           }
           className="min-w-0 flex-1 field px-3 py-2 text-sm"
         />
@@ -604,7 +703,11 @@ export default async function AdminPage({
       ) : null}
 
       <p className="text-sm muted">
-        {view === "age-checks"
+        {view === "overview"
+          ? "Counts of what needs attention, and the latest admin actions."
+          : view === "audit"
+            ? `${total} audit ${total === 1 ? "row" : "rows"}${query ? ` that match "${query}"` : ""}; the newest are shown first.`
+            : view === "age-checks"
           ? `${pendingAgeCheckCount} ${pendingAgeCheckCount === 1 ? "check is" : "checks are"} waiting for review. The photos are deleted when you save a decision.`
           : view === "reports"
             ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
@@ -623,7 +726,94 @@ export default async function AdminPage({
                     : `${total} ${view === "users" ? (total === 1 ? "user" : "users") : total === 1 ? "listing" : "listings"}${query ? ` that match "${query}"` : ""}`}
       </p>
 
-      {view === "listings" ? (
+      {view === "overview" && overview ? (
+        <div className="space-y-4">
+          <div className="pg-stats">
+            {[
+              { label: "Suggested listings to review", value: overview.suggestedListings, tab: "listings", note: "Hidden until reviewed" },
+              { label: "Open reports", value: openReportCount, tab: "reports", note: "Newest first" },
+              { label: "Age checks waiting", value: pendingAgeCheckCount, tab: "age-checks", note: "Photos deleted on save" },
+              { label: "Suggested events in draft", value: overview.suggestedEvents, tab: "events", note: "Not on the calendar" },
+              { label: "Proof waiting on checks", value: overview.pendingVerifications, tab: "listings", note: "Trust label claims" },
+              { label: "SOS numbers to check", value: overview.sosToCheck, tab: "sos", note: "No check date or needs recheck" },
+              { label: "All drafts (events)", value: overview.draftEvents, tab: "events", note: "Hidden until published" },
+              { label: "Listings", value: listingCount, tab: "listings", note: "Public and hidden" },
+              { label: "Users", value: userCount, tab: "users", note: "Accounts not deleted" },
+            ].map((item) => (
+              <Link key={item.label} href={href({ tab: item.tab, page: 1 })} className="pg-card pg-card--plain pg-stat">
+                <span className="pg-stat-num">{item.value}</span>
+                <span className="pg-stat-label">{item.label}</span>
+                <span className="pg-stat-note">{item.note}</span>
+              </Link>
+            ))}
+          </div>
+          <section className="pg-section">
+            <div className="pg-head-row pg-head-row--tight" style={{ marginBottom: 14 }}>
+              <h2 className="pg-section-title" style={{ marginBottom: 0 }}>
+                Recent admin actions
+              </h2>
+              <Link href={href({ tab: "audit", page: 1 })} className="pg-btn pg-btn--ghost">
+                Open the audit log
+              </Link>
+            </div>
+            {overview.recentAudit.length === 0 ? (
+              <p className="pg-empty">No audit rows yet.</p>
+            ) : (
+              <ul className="pg-stack" style={{ gap: 10 }}>
+                {overview.recentAudit.map((row) => (
+                  <li key={row.id} className="pg-card pg-card--plain" style={{ padding: "14px 18px" }}>
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="pg-chip">{row.action}</span>
+                      <span className="text-xs muted">
+                        {row.entity} · {row.entityId}
+                      </span>
+                      <span className="text-xs faint">
+                        {shortDate(row.createdAt)} {timeLabel(row.createdAt)} ·{" "}
+                        {row.actorId ? (actorEmail.get(row.actorId) ?? row.actorId) : "System"}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      ) : view === "audit" ? (
+        <div className="space-y-2">
+          {auditLogs.map((row) => (
+            <article key={row.id} className="space-y-2 panel p-4 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{row.action}</span>
+                <span className="font-medium">{row.entity}</span>
+                <span className="text-xs faint">{row.entityId}</span>
+              </div>
+              <p className="text-xs muted">
+                {shortDate(row.createdAt)} {timeLabel(row.createdAt)} ·{" "}
+                {row.actorId ? (actorEmail.get(row.actorId) ?? `User ${row.actorId}`) : "System"}
+              </p>
+              {row.before !== null || row.after !== null ? (
+                <details className="text-xs">
+                  <summary className="cursor-pointer underline">Before and after</summary>
+                  <div className="grid gap-2 pt-2 md:grid-cols-2">
+                    <div>
+                      <p className="faint">Before</p>
+                      <pre className="overflow-x-auto rounded border border-white/10 p-2">
+                        {row.before === null ? "—" : JSON.stringify(row.before, null, 2)}
+                      </pre>
+                    </div>
+                    <div>
+                      <p className="faint">After</p>
+                      <pre className="overflow-x-auto rounded border border-white/10 p-2">
+                        {row.after === null ? "—" : JSON.stringify(row.after, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
+                </details>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      ) : view === "listings" ? (
         <ul className="space-y-2">
           {listings.map((listing) => (
             <li
@@ -1220,7 +1410,9 @@ export default async function AdminPage({
         </ul>
       )}
 
-      {(view === "age-checks"
+      {(view === "overview"
+        ? false
+        : view === "age-checks"
         ? pendingAgeChecks.length === 0
         : view === "reports"
           ? reports.length === 0
@@ -1240,6 +1432,10 @@ export default async function AdminPage({
         <p className="panel p-6 muted">
           {view === "age-checks"
             ? "No checks are waiting for review."
+            : view === "audit"
+            ? query
+              ? `No audit rows match "${query}".`
+              : "No audit rows yet."
             : view === "reports"
               ? "The report queue is empty."
               : view === "rooms"
@@ -1260,7 +1456,7 @@ export default async function AdminPage({
         </p>
       ) : null}
 
-      {(view === "listings" || view === "users" || view === "events") && pageCount > 1 ? (
+      {(view === "listings" || view === "users" || view === "events" || view === "audit") && pageCount > 1 ? (
         <nav className="flex items-center justify-between text-sm">
           {currentPage > 1 ? (
             <Link href={href({ page: currentPage - 1 })} className="underline">
