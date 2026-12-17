@@ -22,7 +22,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://prideapp:${POSTGRES_PASSWORD:-changeme}@db:5432/prideapp?schema=public
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://glimmertrail.refraktapps.com}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://prideapp.site}
       # 1 = show the sign-in link on the page as well as sending it. Only for a
       # demo build. 0 = send by email only.
       DEMO_SIGNIN_LINKS: ${DEMO_SIGNIN_LINKS:-0}

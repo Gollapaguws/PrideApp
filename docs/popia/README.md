@@ -31,7 +31,7 @@ document that still contains a bracket.
 - `[INFORMATION REGULATOR REGISTRATION NUMBER]`, `[DATE OF REGISTRATION]`
 - `[HOSTING PROVIDER]`, `[SERVER LOCATION]`, `[EMAIL PROVIDER]` (Hostinger)
 - `[SUPPORT EMAIL ADDRESS]` (the public contact address for privacy requests)
-- `[WEBSITE ADDRESS]` (planned: `https://glimmertrail.refraktapps.com`)
+- `[WEBSITE ADDRESS]` (planned: `https://prideapp.site`)
 - `[EFFECTIVE DATE]`, `[POLICY VERSION]` (the app currently records consent with version `2026-12-01`)
 
 ## What must happen before the policy is published

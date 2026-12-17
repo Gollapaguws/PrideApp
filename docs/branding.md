@@ -1,15 +1,15 @@
 # Branding
 
 - **App name:** PrideApp.Site
-- **Public host:** https://glimmertrail.refraktapps.com
+- **Public host:** https://prideapp.site
 - **Hosting:** nginx on the VPS, TLS on port 8443, proxy to the Docker app on `127.0.0.1:3002`
 - **Event context:** a Cape Town flagship launch for WorldPride 2028. PrideApp.Site is the app name.
 
 The name in the code lives in `src/app/layout.tsx` (title and header) and in `package.json`.
-The host lives in `docker-compose.yml` (`NEXT_PUBLIC_SITE_URL`) and
+The host lives in `.env` / `docker-compose.yml` (`NEXT_PUBLIC_SITE_URL`) and
 `scripts/enable-public-host.sh`.
 
-The certificate is for `glimmertrail.refraktapps.com` and renews automatically with certbot.
+The certificate is for `prideapp.site` and `www.prideapp.site` and renews automatically with certbot. The old host `glimmertrail.refraktapps.com` redirects to `https://prideapp.site` with a 301.
 
 ## Server limits and logs
 
