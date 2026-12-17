@@ -99,3 +99,16 @@ new keys.
   Sign in button, and a dark footer with a 2px Horizon line. The pastel plum
   tokens (`--plum`, `--cream`, `--pink`, `--cyan`) were remapped, so existing
   pages picked up the new look without per-page edits.
+
+## One shared header and footer
+
+- `src/components/site-chrome.tsx` holds `SiteHeader` and `SiteFooter`, used
+  once in `src/app/layout.tsx` for every page, including the front page.
+- The front page no longer has its own header or footer, and `ChromeGate` was
+  removed. `landing.css` is imported in the layout so the shared chrome styles
+  load on every page.
+- Header links: Explore Cities (`/#cities`), Directory, Events, Rooms, Guides,
+  Care, SOS and the magenta Get the App button (`/#app`). On screens up to
+  920px a scrollable link row shows below the header.
+- Footer has four columns (brand, Explore, Trust & safety, Get involved) and the
+  horizon top line, plus the policy links when policies are published.

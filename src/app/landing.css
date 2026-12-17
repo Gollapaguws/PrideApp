@@ -251,6 +251,10 @@
   display: none;
 }
 
+.lp-mobile-nav {
+  display: none;
+}
+
 /* ---------- Hero ---------- */
 .lp-hero {
   position: relative;
@@ -1340,6 +1344,31 @@
 @media (max-width: 920px) {
   .lp-links {
     display: none;
+  }
+
+  .lp-mobile-nav {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 10px 24px 12px;
+    border-top: 1px solid var(--line-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #c8c5d4;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .lp-mobile-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lp-mobile-nav a {
+    white-space: nowrap;
+  }
+
+  .lp-mobile-nav a:hover {
+    color: #fff;
   }
 
   .lp-nav {

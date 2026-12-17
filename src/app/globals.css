@@ -13,6 +13,11 @@
   --mint: #06d6a0;
   --indigo: #3b28cc;
   --horizon: linear-gradient(90deg, #e62a76 0%, #ff6b4a 25%, #ffd166 50%, #06d6a0 75%, #3b28cc 100%);
+  --ink: #14131a;
+  --ink-dim: #5c5969;
+  --dark-dim: #a4a1b3;
+  --line-dark: rgba(255, 255, 255, 0.09);
+  --line-chalk: #e6e3dc;
   /* Old token names, kept so existing pages pick up the new palette. */
   --plum: #0e0e14;
   --plum-2: #16161f;
