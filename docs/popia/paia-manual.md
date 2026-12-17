@@ -1,4 +1,4 @@
-# PAIA manual — GlimmerTrail
+# PAIA manual — PrideApp
 
 > **DRAFT — 16 December 2026.** This draft is not legal advice. A South African
 > lawyer must review it before it is published. It is written to meet section
@@ -14,7 +14,7 @@
 ## 1. Introduction and purpose
 
 This manual is published by [ORGANISATION LEGAL NAME] ("we", "us") for the
-GlimmerTrail app and website at [WEBSITE ADDRESS].
+PrideApp app and website at [WEBSITE ADDRESS].
 
 PAIA gives members of the public the right to access records held by private
 and public bodies, subject to the grounds for refusal in the Act. This manual

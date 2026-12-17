@@ -20,7 +20,7 @@ import { TrustBadge, isPublicTrustStatus } from "@/components/trust-badge";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "More | GlimmerTrail",
+  title: "More | PrideApp",
   robots: { index: false, follow: false },
 };
 

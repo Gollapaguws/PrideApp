@@ -34,7 +34,7 @@ export const AGE_CHECK_LIMITS = {
 } as const;
 
 export const AGE_CHECK_TEXT =
-  "I agree that GlimmerTrail may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.";
+  "I agree that PrideApp may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.";
 
 export const AGE_RESTRICTED_MESSAGE =
   "This room is only for adults who passed the identity and age check. Pass the check in More to enter.";

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Care resources | GlimmerTrail",
+  title: "Care resources | PrideApp",
   description:
     "Care and support services in Cape Town. Every entry names its source and the date it was last checked.",
 };

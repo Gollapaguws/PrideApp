@@ -70,7 +70,7 @@ export default async function HomePage() {
             <span className="text-[var(--pink)]">One App.</span>
           </h1>
           <p className="mb-8 max-w-[56ch] text-[19px] text-[var(--cream-dim)]">
-            Arrive connected. Explore confidently. Spend with purpose. GlimmerTrail starts with a
+            Arrive connected. Explore confidently. Spend with purpose. PrideApp starts with a
             Cape Town flagship launch for WorldPride 2028, and stays useful all year.
           </p>
           <div className="flex flex-wrap items-center gap-3.5">
@@ -130,7 +130,7 @@ export default async function HomePage() {
             A verification label can never be bought. Emergency help is never paywalled.
           </p>
           <small className="mt-6 block text-[13px] uppercase tracking-[0.16em] text-[var(--cyan)]">
-            The GlimmerTrail promise
+            The PrideApp promise
           </small>
         </div>
       </section>

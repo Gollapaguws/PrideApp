@@ -7,7 +7,7 @@ import SubmitListingForm from "./submit-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Suggest a listing | GlimmerTrail",
+  title: "Suggest a listing | PrideApp",
   robots: { index: false, follow: false },
 };
 

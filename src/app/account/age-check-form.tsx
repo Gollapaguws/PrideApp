@@ -472,7 +472,7 @@ export default function AgeCheckForm({
           className="mt-1"
         />
         <span>
-          I agree that GlimmerTrail may take three live selfie photos and a photo of my ID document,
+          I agree that PrideApp may take three live selfie photos and a photo of my ID document,
           and that an admin may look at them to confirm my identity and that I am 18 or older. The
           photos are deleted after the decision. My ID number and date of birth are not stored.
         </span>

@@ -101,7 +101,7 @@ export async function expireVerifications(now = new Date()): Promise<ExpirySumma
       try {
         await sendMail({
           to: owner.email,
-          subject: "Your GlimmerTrail listing check has ended",
+          subject: "Your PrideApp listing check has ended",
           text: [
             `Hello,`,
             "",
@@ -110,7 +110,7 @@ export async function expireVerifications(now = new Date()): Promise<ExpirySumma
             "",
             `Listing: ${listingUrl}`,
             "",
-            "Reply to this email or contact the GlimmerTrail team to arrange a new check.",
+            "Reply to this email or contact the PrideApp team to arrange a new check.",
             "A label is never bought. It only follows a passed check.",
           ].join("\n"),
           html:
@@ -118,7 +118,7 @@ export async function expireVerifications(now = new Date()): Promise<ExpirySumma
             `<p>The verification check on your listing &ldquo;${escapeHtml(listing.name)}&rdquo; passed its end date. ` +
             `The trust label was removed until a new check is done.</p>` +
             `<p><a href="${listingUrl}">${listingUrl}</a></p>` +
-            `<p>Reply to this email or contact the GlimmerTrail team to arrange a new check. ` +
+            `<p>Reply to this email or contact the PrideApp team to arrange a new check. ` +
             `A label is never bought. It only follows a passed check.</p>`,
         });
         emailsSent += 1;

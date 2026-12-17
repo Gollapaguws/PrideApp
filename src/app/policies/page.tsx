@@ -6,7 +6,7 @@ import { POLICIES, policyPublished } from "@/lib/policy";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Policies | GlimmerTrail",
+  title: "Policies | PrideApp",
 };
 
 export default function PoliciesPage() {
@@ -18,7 +18,7 @@ export default function PoliciesPage() {
         <p className="kicker">Policies</p>
         <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">Policies</h1>
         <p className="muted max-w-2xl">
-          How GlimmerTrail handles personal information, and how to ask for a record.
+          How PrideApp handles personal information, and how to ask for a record.
         </p>
       </header>
       <ul className="space-y-3">

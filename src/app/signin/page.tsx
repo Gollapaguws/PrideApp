@@ -6,7 +6,7 @@ import SignInForm from "./signin-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sign in | GlimmerTrail",
+  title: "Sign in | PrideApp",
   description: "Sign in with an email link. No password.",
 };
 

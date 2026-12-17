@@ -162,7 +162,7 @@ export async function GET() {
     const now = new Date();
     const payload = {
       about:
-        "This file is a copy of the personal data GlimmerTrail holds about your account. Session tokens, push keys and ID photos are not included.",
+        "This file is a copy of the personal data PrideApp holds about your account. Session tokens, push keys and ID photos are not included.",
       exportedAt: now.toISOString(),
       account,
       profile,
@@ -206,7 +206,7 @@ export async function GET() {
       pushSubscriptions,
     };
 
-    const filename = `glimmertrail-my-data-${now.toISOString().slice(0, 10)}.json`;
+    const filename = `prideapp-my-data-${now.toISOString().slice(0, 10)}.json`;
     return new NextResponse(JSON.stringify(payload, null, 2), {
       status: 200,
       headers: {

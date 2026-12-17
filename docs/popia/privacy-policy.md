@@ -1,4 +1,4 @@
-# GlimmerTrail privacy policy
+# PrideApp privacy policy
 
 > **DRAFT — 16 December 2026.** This draft is not legal advice. A South African
 > privacy lawyer must review it before the app publishes or links it. Text in
@@ -10,7 +10,7 @@
 
 ## 1. Who we are
 
-GlimmerTrail is a community calendar, directory and chat app for LGBTQ+
+PrideApp is a community calendar, directory and chat app for LGBTQ+
 people in Cape Town and visitors. It is run by [ORGANISATION LEGAL NAME]
 (registration number [REGISTRATION NUMBER]), of [REGISTERED ADDRESS].
 
@@ -31,7 +31,7 @@ Africa) under registration number [INFORMATION REGULATOR REGISTRATION NUMBER].
 
 ## 2. This policy covers the whole app
 
-This policy covers what happens when you sign in to GlimmerTrail, set up a
+This policy covers what happens when you sign in to PrideApp, set up a
 profile, use rooms, RSVP to events, use the SOS page, and use the identity and
 age check.
 
@@ -41,7 +41,7 @@ to call; it does not send help for you.
 
 ## 3. Age: 18 and older only
 
-GlimmerTrail is for adults only. You must be 18 or older to use it. At signup
+PrideApp is for adults only. You must be 18 or older to use it. At signup
 you confirm that you are 18 or older. This is a statement by you, not an ID
 check.
 

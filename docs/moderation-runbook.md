@@ -1,6 +1,6 @@
-# GlimmerTrail moderation runbook
+# PrideApp moderation runbook
 
-This is the working guide for admins and moderators on the GlimmerTrail pilot.
+This is the working guide for admins and moderators on the PrideApp pilot.
 It matches what the code does today. It is an internal document. Do not publish it.
 
 ## Ground rules

@@ -1,4 +1,4 @@
-# GlimmerTrail build map
+# PrideApp build map
 
 This page maps the two documents in this folder to what the code does today.
 It is the honest state, not a plan that sounds finished.
