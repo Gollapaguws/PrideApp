@@ -112,3 +112,14 @@ new keys.
   920px a scrollable link row shows below the header.
 - Footer has four columns (brand, Explore, Trust & safety, Get involved) and the
   horizon top line, plus the policy links when policies are published.
+
+## Directory page design
+
+- `src/app/directory/page.tsx` and `src/app/directory/directory.css` use a chalk
+  top band with the title, a white pill search bar (text field, category
+  select, magenta Search button) and scrollable filter pills.
+- Below is an obsidian workspace: a 44% column of dark listing cards with trust
+  pills, and a 56% sticky dark map. The map tiles use a CSS filter to match the
+  dark theme. On screens up to 920px the map moves above the list.
+- `TrustBadge` now uses solid pills: indigo for LGBTQ+-owned, teal for
+  LGBTQ+-friendly, orange for Community supporter.

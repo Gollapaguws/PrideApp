@@ -27,7 +27,7 @@ export default function DirectoryMapInner({ points }: { points: MapPoint[] }) {
   const centre: [number, number] = [points[0].lat, points[0].lng];
 
   return (
-    <div className="h-80 overflow-hidden rounded-lg border border-[var(--line)]">
+    <div className="h-full w-full">
       <MapContainer center={centre} zoom={11} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

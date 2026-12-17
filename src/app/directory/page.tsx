@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_TRUST_STATUSES, TrustBadge } from "@/components/trust-badge";
 import DirectoryMap from "./map";
+import "./directory.css";
 
 export const dynamic = "force-dynamic";
 
@@ -79,143 +80,181 @@ export default async function DirectoryPage({
     return queryString ? `/directory?${queryString}` : "/directory";
   }
 
+  const mapPoints = listings.flatMap((listing) =>
+    listing.lat !== null && listing.lng !== null
+      ? [
+          {
+            slug: listing.slug,
+            name: listing.name,
+            lat: listing.lat,
+            lng: listing.lng,
+            trustStatus: listing.trustStatus,
+            address: listing.address,
+          },
+        ]
+      : [],
+  );
+
   return (
-    <div className="wrap space-y-8 py-10">
-      <header className="space-y-2">
-        <h1 className="text-[clamp(30px,4vw,44px)] leading-tight">
-          {activeCategory ? activeCategory.name : "Directory"}
-        </h1>
-        <p className="muted">
-          {total} listed {total === 1 ? "place" : "places"}
-          {query ? ` that match "${query}"` : ""}. Every listing shows how it was checked.
-        </p>
-        <p className="text-sm">
-          Know a place that should be here?{" "}
-          <Link href="/directory/submit" className="underline">
-            Suggest a listing
-          </Link>
-          .
-        </p>
-      </header>
+    <div className="dir-page">
+      <section className="dir-band">
+        <div className="dir-container">
+          <p className="dir-eyebrow">{activeCategory ? activeCategory.name : "Directory"}</p>
+          <div className="dir-head-row">
+            <div>
+              <h1>{activeCategory ? activeCategory.name : "Find safe spaces"}</h1>
+              <p className="dir-lead">
+                {total} listed {total === 1 ? "place" : "places"}
+                {query ? ` that match "${query}"` : ""}. Every listing shows how it was checked.
+              </p>
+            </div>
+            <div className="dir-suggest">
+              Know a place that should be here?
+              <br />
+              <Link href="/directory/submit">Suggest a listing &rarr;</Link>
+            </div>
+          </div>
 
-      <form action="/directory" method="get" className="flex flex-wrap gap-2" role="search">
-        {category ? <input type="hidden" name="category" value={category} /> : null}
-        <label htmlFor="directory-search" className="sr-only">
-          Search by name or area
-        </label>
-        <input
-          id="directory-search"
-          type="search"
-          name="q"
-          defaultValue={query}
-          placeholder="Search by name or area, e.g. Sea Point"
-          className="min-w-0 flex-1 field px-3 py-2 text-sm"
-        />
-        <button type="submit" className="btn-solid">
-          Search
-        </button>
-        {query ? (
-          <Link href={chipHref(category)} className="self-center text-sm underline">
-            Clear search
-          </Link>
-        ) : null}
-      </form>
+          <form action="/directory" method="get" className="dir-search" role="search">
+            <div className="dir-search-field">
+              <label htmlFor="directory-search" className="sr-only">
+                Search by name or area
+              </label>
+              <input
+                id="directory-search"
+                type="search"
+                name="q"
+                defaultValue={query}
+                placeholder="Search by name or area, e.g. Sea Point"
+              />
+            </div>
+            <div className="dir-search-field dir-search-select">
+              <label htmlFor="directory-category" className="sr-only">
+                Category
+              </label>
+              <select id="directory-category" name="category" defaultValue={category ?? ""}>
+                <option value="">Any category</option>
+                {categories.map((item) => (
+                  <option key={item.slug} value={item.slug}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button type="submit" className="dir-btn-primary">
+              Search
+            </button>
+          </form>
 
-      <nav className="flex flex-wrap gap-2">
-        <Link href={chipHref()} className="chip" aria-current={category ? undefined : true}>
-          All
-        </Link>
-        {categories.map((item) => (
-          <Link
-            key={item.slug}
-            href={chipHref(item.slug)}
-            className="chip"
-            aria-current={item.slug === category ? true : undefined}
-          >
-            {item.name}
-            <span className="ml-1 text-xs opacity-60">{item._count.listings}</span>
-          </Link>
-        ))}
-      </nav>
+          <nav className="dir-filters" aria-label="Category">
+            <Link href={chipHref()} className="dir-pill" aria-current={category ? undefined : true}>
+              All
+            </Link>
+            {categories.map((item) => (
+              <Link
+                key={item.slug}
+                href={chipHref(item.slug)}
+                className="dir-pill"
+                aria-current={item.slug === category ? true : undefined}
+              >
+                {item.name}
+                <span className="dir-count">{item._count.listings}</span>
+              </Link>
+            ))}
+          </nav>
 
-      <section aria-label="Map of these listings" className="space-y-2">
-        <DirectoryMap
-          points={listings.flatMap((listing) =>
-            listing.lat !== null && listing.lng !== null
-              ? [
-                  {
-                    slug: listing.slug,
-                    name: listing.name,
-                    lat: listing.lat,
-                    lng: listing.lng,
-                    trustStatus: listing.trustStatus,
-                    address: listing.address,
-                  },
-                ]
-              : [],
-          )}
-        />
-        <p className="text-xs muted">
-          Map of the places on this page. Colours match the trust label. Map data from
-          OpenStreetMap.
-        </p>
+          {query ? (
+            <p className="dir-clear">
+              Showing results for &ldquo;{query}&rdquo;.{" "}
+              <Link href={chipHref(category)}>Clear search</Link>
+            </p>
+          ) : null}
+        </div>
       </section>
 
-      {listings.length === 0 ? (
-        <p className="panel p-6 muted">
-          {query ? (
-            <>
-              No listing matches "{query}" here. Try another word, or pick All.{" "}
-              <Link href={chipHref(category)} className="underline">
-                Clear search
-              </Link>
-            </>
-          ) : (
-            "Nothing listed here yet."
-          )}
-        </p>
-      ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {listings.map((listing) => (
-            <li key={listing.slug} className="panel p-4">
-              <div className="mb-2 flex items-start justify-between gap-2">
-                <Link href={`/directory/${listing.slug}`} className="font-medium underline-offset-4 hover:underline">
-                  {listing.name}
-                </Link>
-                <span className="whitespace-nowrap text-xs faint">{listing.priceBand}</span>
-              </div>
-              <p className="mb-3 text-xs muted">{listing.address}</p>
-              <TrustBadge status={listing.trustStatus} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <section className="dir-workspace-band" aria-label="Listings and map">
+        <div className="dir-container dir-workspace">
+          <div className="dir-list">
+            <div className="dir-list-head">
+              <span className="dir-list-count">
+                {total} {total === 1 ? "place" : "places"}{" "}
+                <span>
+                  · page {currentPage} of {pageCount}
+                </span>
+              </span>
+            </div>
 
-      {pageCount > 1 ? (
-        <nav className="flex items-center justify-between text-sm">
-          {currentPage > 1 ? (
-            <Link href={pageHref(currentPage - 1)} className="underline">
-              Previous
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="muted">
-            Page {currentPage} of {pageCount}
-          </span>
-          {currentPage < pageCount ? (
-            <Link href={pageHref(currentPage + 1)} className="underline">
-              Next
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      ) : null}
+            {listings.length === 0 ? (
+              <p className="dir-empty">
+                {query ? (
+                  <>
+                    No listing matches &ldquo;{query}&rdquo; here. Try another word, or pick All.{" "}
+                    <Link href={chipHref(category)}>Clear search</Link>
+                  </>
+                ) : (
+                  "Nothing listed here yet."
+                )}
+              </p>
+            ) : (
+              <ul className="dir-cards">
+                {listings.map((listing) => (
+                  <li key={listing.slug}>
+                    <Link href={`/directory/${listing.slug}`} className="dir-card">
+                      <span className="dir-card-info">
+                        <span className="dir-card-name block">{listing.name}</span>
+                        <span className="dir-card-meta block">
+                          {[listing.address, listing.category.name, listing.priceBand]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </span>
+                      <span className="dir-card-badge">
+                        <TrustBadge status={listing.trustStatus} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-      <p className="text-xs muted">
-        Sample data. These places are invented for testing and are not real businesses.
-      </p>
+            {pageCount > 1 ? (
+              <nav className="dir-pager" aria-label="Pages">
+                {currentPage > 1 ? (
+                  <Link href={pageHref(currentPage - 1)}>Previous</Link>
+                ) : (
+                  <span />
+                )}
+                <span>
+                  Page {currentPage} of {pageCount}
+                </span>
+                {currentPage < pageCount ? (
+                  <Link href={pageHref(currentPage + 1)}>Next</Link>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            ) : null}
+
+            <p className="dir-sample">
+              Sample data. These places are invented for testing and are not real businesses.
+            </p>
+          </div>
+
+          <div className="dir-map-col">
+            <div className="dir-map-shell">
+              {mapPoints.length > 0 ? (
+                <DirectoryMap points={mapPoints} />
+              ) : (
+                <p className="dir-map-empty">No places with a location on this page.</p>
+              )}
+            </div>
+            <p className="dir-map-note">
+              Map of the places on this page. Colours match the trust label. Map data from
+              OpenStreetMap.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
