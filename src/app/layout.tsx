@@ -1,8 +1,23 @@
 import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
+import ChromeGate from "@/components/chrome-gate";
 import { POLICIES, policyPublished } from "@/lib/policy";
 import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "PrideApp.Site — One Community. One Journey. One App.",
@@ -17,7 +32,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="antialiased">
+      <body className={`antialiased ${jakarta.variable} ${inter.variable}`}>
+        <ChromeGate>
         <header className="sticky top-0 z-20 bg-[rgba(23,14,27,0.82)] backdrop-blur-[10px]">
           <div className="wrap">
             <nav className="flex h-[68px] items-center gap-3 text-[15px] sm:gap-7">
@@ -73,9 +89,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
           <div className="trail" aria-hidden="true" />
         </header>
+        </ChromeGate>
 
         <main>{children}</main>
 
+        <ChromeGate>
         <footer className="mt-16 border-t border-[var(--line)] py-10 pb-16 text-[13.5px] text-[var(--cream-dim)]">
           <div className="wrap flex flex-wrap justify-between gap-5">
             <span>Discussion proposal. Not a live or officially endorsed service.</span>
@@ -98,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           ) : null}
         </footer>
+        </ChromeGate>
       </body>
     </html>
   );

@@ -12,7 +12,7 @@ It is the honest state, not a plan that sounds finished.
 
 The 2027 plan names Supabase and Vercel. This build keeps:
 
-- Next.js 15 (App Router) + TypeScript + Tailwind 4, one responsive codebase.
+- Next.js 16 (App Router) + TypeScript + Tailwind 4, one responsive codebase.
 - Postgres 16 + Prisma 6 on the VPS, in Docker Compose.
 - Mail over SMTP for sign-in links (already working).
 - No payment rails, no native store builds.

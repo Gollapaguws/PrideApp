@@ -62,3 +62,18 @@ new keys.
 - After the override deploy (2026-12-17), the container entrypoint completed
   schema push and seed, health is 200, and home, directory, events, guides,
   rooms, signin, admin and a listing page returned 200.
+
+## Landing page
+
+- `/` is a new dark obsidian / warm chalk landing page with the Prism Pin logo:
+  sticky header, hero with city/dates/category search and city chips, five-city
+  grid, safe-spaces map preview with category filter, events strip with
+  "Save to Trip", mobile app showcase with QR code, founding partners strip and
+  a four-column footer with a Horizon gradient top line.
+- Fonts: Plus Jakarta Sans (headings) and Inter (body) through `next/font`.
+- Styles live in `src/app/landing.css` under `.lp`. Other pages keep the pastel
+  design through `src/components/chrome-gate.tsx`, which hides the app header
+  and footer only on `/`.
+- Artwork: `public/landing/hero-cape-town.jpg`, `cape-town.jpg`, `berlin.jpg`,
+  `sao-paulo.jpg`, `tokyo.jpg`, `bangkok.jpg` and `qr.png` (QR points to
+  `https://prideapp.site`).
