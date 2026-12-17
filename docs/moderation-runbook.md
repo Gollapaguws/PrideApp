@@ -55,6 +55,7 @@ Public labels: `LGBTQ+-owned`, `LGBTQ+-friendly`, `Community supporter`. Everyth
 - A suggested listing arrives as `UNVERIFIED` and hidden from the public. If the person claimed a label, the proof link or note shows under the listing in `/admin?tab=listings`. Read the proof, then record the check result (passed or failed) and set the trust status.
 - Set a `validUntil` date on a passed check when the check should expire (up to 5 years). Do not set a date in the past.
 - The daily job at 04:10 drops a labelled listing to `UNVERIFIED` when its last valid passed check has ended. It writes audit and moderation rows and emails the owner for a new check when an active owner email exists.
+- When you set a public label, `REJECTED` or `SUSPENDED` on a listing, the app emails the person who suggested it once. The email does not include your reason. Do not promise a different outcome in the reason field than what the email says.
 - Labels are never paid for, and sponsorship does not change a label.
 
 ## Accounts and age checks
@@ -82,6 +83,7 @@ Public labels: `LGBTQ+-owned`, `LGBTQ+-friendly`, `Community supporter`. Everyth
 ## Events, guides and sample data
 
 - Suggested events arrive as drafts. Check dates, venue, ticket link and organiser before you publish. The app never sells tickets: a ticket link must go to the organiser.
+- Publishing a suggested event, or moving a published event back to draft, emails the person who suggested it once. The email does not include your reason.
 - Any row with `isSample` must keep the sample label. Never present sample data as real.
 - Unpublish an event or guide if it is wrong or unsafe, fix it, then publish again.
 

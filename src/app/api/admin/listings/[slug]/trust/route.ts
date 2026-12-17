@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AuthError } from "@/lib/age-gate";
 import { requireAdmin, requireReason } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { sendListingDecisionMail } from "@/lib/submission-mail";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,10 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
 
       return next;
     });
+
+    if (listing.trustStatus !== status) {
+      await sendListingDecisionMail(listing.id, status);
+    }
 
     return NextResponse.json(updated);
   } catch (error) {

@@ -8,6 +8,7 @@ import {
   type EventTicketModeValue,
 } from "@/lib/event-admin";
 import { prisma } from "@/lib/prisma";
+import { sendEventDecisionMail } from "@/lib/submission-mail";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ const EVENT_SELECT = {
   ticketMode: true,
   status: true,
   isSample: true,
+  organiserUserId: true,
 } as const;
 
 // Edit an event. The slug stays fixed after create. Every change needs a
@@ -104,6 +106,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
 
       return next;
     });
+
+    if (event.status !== updated.status) {
+      await sendEventDecisionMail(event.id, updated.status, event.status);
+    }
 
     return NextResponse.json({ ok: true, event: updated });
   } catch (error) {
