@@ -48,3 +48,13 @@ new keys.
   daily listing and event suggestions (5 a day).
 - The app container writes JSON logs with rotation at 10 MB and keeps 3 files
   (`docker-compose.yml`). nginx logs rotate daily through the system logrotate.
+
+## Stack updates
+
+- Next.js upgraded from 15 to 16.5.2 (fixes the `next` and bundled `postcss`
+  audit items). Build, typecheck and live smoke checks passed on 2026-12-17:
+  home, directory, events, rooms, groups, guides, care, signin, sos, admin,
+  event and listing pages, and the export API all responded as expected.
+- 4 high `npm audit` items remain, all in Prisma 6 tooling (`prisma`,
+  `@prisma/config`, `deepmerge-ts`, `effect`). The fix needs Prisma 7 (major
+  change: driver adapter, `prisma.config.ts`, generated client path).
