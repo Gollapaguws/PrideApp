@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { dayLabel, timeLabel } from "@/lib/dates";
 import RsvpButtons from "./rsvp-buttons";
 import ReportTarget from "@/components/report-target";
+import ShareButton from "@/components/share-button";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const going = counts.find((row) => row.status === "GOING")?._count._all ?? 0;
   const interested = counts.find((row) => row.status === "INTERESTED")?._count._all ?? 0;
 
+  const mapQuery = [event.venue, event.venueArea].filter(Boolean).join(", ");
+  const mapUrl = mapQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`
+    : null;
+
   return (
     <div className="pg">
       <section className="pg-band">
@@ -112,6 +118,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               <dd>
                 {event.venue ?? "Not given"}
                 {event.venueArea ? `, ${event.venueArea}` : ""}
+                {mapUrl ? (
+                  <>
+                    {" · "}
+                    <a href={mapUrl} rel="noopener noreferrer" target="_blank">
+                      Open in maps
+                    </a>
+                  </>
+                ) : null}
               </dd>
             </div>
             <div className="pg-info">
@@ -164,6 +178,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 Tickets at the organiser
               </a>
             ) : null}
+            <a
+              className="pg-btn pg-btn--ghost"
+              href={`/api/events/${event.slug}/ics`}
+              download={`${event.slug}.ics`}
+            >
+              Add to calendar
+            </a>
+            <ShareButton title={event.title} />
             <Link href="/events" className="pg-btn pg-btn--ghost">
               Back to the calendar
             </Link>

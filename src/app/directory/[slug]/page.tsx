@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isPublicTrustStatus, TrustBadge } from "@/components/trust-badge";
 import ReportTarget from "@/components/report-target";
+import ShareButton from "@/components/share-button";
+import { shortDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,11 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
 
   const latestCheck = listing.verifications[0];
   const isSample = listing.slug.startsWith("sample-");
+  const mapUrl = listing.address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(listing.address)}`
+    : listing.lat !== null && listing.lng !== null
+      ? `https://www.google.com/maps/search/?api=1&query=${listing.lat},${listing.lng}`
+      : null;
 
   return (
     <div className="pg">
@@ -55,9 +62,9 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
             <TrustBadge status={listing.trustStatus} />
             {latestCheck?.checkedAt ? (
               <span className="pg-tag">
-                Checked {latestCheck.checkedAt.toISOString().slice(0, 10)}
+                Checked {shortDate(latestCheck.checkedAt)}
                 {latestCheck.validUntil
-                  ? `, valid to ${latestCheck.validUntil.toISOString().slice(0, 10)}`
+                  ? `, valid to ${shortDate(latestCheck.validUntil)}`
                   : ""}
               </span>
             ) : null}
@@ -83,7 +90,17 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           <dl className="pg-info-grid">
             <div className="pg-info">
               <dt>Address</dt>
-              <dd>{listing.address ?? "Not given"}</dd>
+              <dd>
+                {listing.address ?? "Not given"}
+                {mapUrl ? (
+                  <>
+                    {" · "}
+                    <a href={mapUrl} rel="noopener noreferrer" target="_blank">
+                      Open in maps
+                    </a>
+                  </>
+                ) : null}
+              </dd>
             </div>
             <div className="pg-info">
               <dt>Price band</dt>
@@ -115,6 +132,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
                 Website
               </a>
             ) : null}
+            <ShareButton title={listing.name} />
             <Link href="/directory" className="pg-btn pg-btn--ghost">
               Back to the directory
             </Link>

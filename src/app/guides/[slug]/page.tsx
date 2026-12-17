@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { dayKey } from "@/lib/dates";
+import { shortDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +95,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             ) : null}
 
             <p className="pg-meta">
-              Last updated {dayKey(guide.updatedAt)}. General information only.
+              Last updated {shortDate(guide.updatedAt)}. General information only.
             </p>
 
             <div className="pg-actions" style={{ marginTop: 0 }}>

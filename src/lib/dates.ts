@@ -13,6 +13,15 @@ export function dayLabel(date: Date) {
   }).format(date);
 }
 
+export function shortDate(date: Date) {
+  return new Intl.DateTimeFormat("en-ZA", {
+    timeZone: TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
 export function timeLabel(date: Date) {
   return new Intl.DateTimeFormat("en-ZA", {
     timeZone: TZ,
