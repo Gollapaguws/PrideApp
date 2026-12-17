@@ -77,3 +77,12 @@ new keys.
 - Artwork: `public/landing/hero-cape-town.jpg`, `cape-town.jpg`, `berlin.jpg`,
   `sao-paulo.jpg`, `tokyo.jpg`, `bangkok.jpg` and `qr.png` (QR points to
   `https://prideapp.site`).
+
+## Logo (latest)
+
+- The logo is the Prism Pin: a rainbow-gradient map pin with a "P" cut-out,
+  with the "PrideApp.Site" wordmark under it.
+- Files: `public/logo-mark.png` (pin only, transparent, used in the header,
+  phone mockup and map pins), `public/logo.png` (full pin and wordmark on
+  transparent, for light backgrounds), `src/app/icon.png` and
+  `src/app/apple-icon.png` (pin on a transparent square).

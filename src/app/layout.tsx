@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Image
                   src="/logo-mark.png"
                   alt="PrideApp.Site logo"
-                  width={58}
+                  width={28}
                   height={40}
                   priority
                   className="h-9 w-auto sm:h-10"

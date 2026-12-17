@@ -109,7 +109,7 @@ export function MapPreview() {
               style={{ left: `${v.x}%`, top: `${v.y}%` }}
               title={v.name}
             >
-              <Image src="/logo-mark.png" alt="" width={20} height={14} />
+              <Image src="/logo-mark.png" alt="" width={14} height={20} />
               {visible && filter !== "all" ? <span className="lp-pin-label">{v.name}</span> : null}
             </span>
           );

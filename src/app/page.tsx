@@ -75,7 +75,7 @@ export default async function HomePage() {
       <header className="lp-head">
         <div className="lp-wrap lp-nav">
           <Link href="/" className="lp-brand" aria-label="PrideApp.Site home">
-            <Image src="/logo-mark.png" alt="" width={58} height={40} priority />
+            <Image src="/logo-mark.png" alt="" width={28} height={40} priority />
             <span>
               Pride<span className="lp-brand-dot">App.Site</span>
             </span>
@@ -317,12 +317,12 @@ export default async function HomePage() {
               <div className="lp-screen">
                 <div className="lp-notch" />
                 <div className="lp-screen-top">
-                  <Image src="/logo-mark.png" alt="" width={40} height={28} />
+                  <Image src="/logo-mark.png" alt="" width={22} height={31} />
                   <span>PrideApp.Site</span>
                 </div>
                 <div className="lp-mini-search">Search Cape Town…</div>
                 <div className="lp-mini-map">
-                  <Image src="/logo-mark.png" alt="" width={30} height={21} />
+                  <Image src="/logo-mark.png" alt="" width={18} height={26} />
                 </div>
                 <div className="lp-mini-card">
                   <div className="lp-mini-row">
@@ -404,7 +404,7 @@ export default async function HomePage() {
           <div className="lp-foot-grid">
             <div>
               <Link href="/" className="lp-foot-brand">
-                <Image src="/logo-mark.png" alt="" width={46} height={32} />
+                <Image src="/logo-mark.png" alt="" width={23} height={32} />
                 <span>
                   Pride<span className="lp-brand-dot">App.Site</span>
                 </span>
