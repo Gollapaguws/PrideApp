@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`antialiased ${jakarta.variable} ${inter.variable}`}>
         <ChromeGate>
-        <header className="sticky top-0 z-20 bg-[rgba(23,14,27,0.82)] backdrop-blur-[10px]">
+        <header className="site-head">
           <div className="wrap">
             <nav className="flex h-[68px] items-center gap-3 text-[15px] sm:gap-7">
               <Link href="/" className="flex items-center gap-2 serif text-[22px] tracking-[0.2px]">
@@ -81,40 +81,47 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               >
                 SOS
               </Link>
-              <Link href="/signin" className="btn">
+              <Link href="/signin" className="btn-solid">
                 Sign in
               </Link>
               <span className="hidden md:inline-flex"><span className="chip">Proposal</span></span>
             </nav>
           </div>
-          <div className="trail" aria-hidden="true" />
         </header>
         </ChromeGate>
 
         <main>{children}</main>
 
         <ChromeGate>
-        <footer className="mt-16 border-t border-[var(--line)] py-10 pb-16 text-[13.5px] text-[var(--cream-dim)]">
-          <div className="wrap flex flex-wrap justify-between gap-5">
-            <span>Discussion proposal. Not a live or officially endorsed service.</span>
-            <span className="max-w-xl">
-              Prices and figures are illustrative and must be re-checked before publication. The app
-              is a dialler and referral tool. It does not dispatch emergency services.
-            </span>
-          </div>
-          {policyPublished() ? (
-            <div className="wrap mt-4 flex flex-wrap gap-5">
-              <Link href="/policies" className="underline">
-                Policies
-              </Link>
-              <Link href={POLICIES.privacy.href} className="underline">
-                Privacy policy
-              </Link>
-              <Link href={POLICIES.paia.href} className="underline">
-                PAIA manual
-              </Link>
+        <footer className="site-foot">
+          <div className="wrap">
+            <Link href="/" className="site-foot-brand">
+              <Image src="/logo-mark.png" alt="" width={23} height={32} />
+              <span>
+                Pride<span className="text-[var(--pink)]">App.Site</span>
+              </span>
+            </Link>
+            <div className="flex flex-wrap justify-between gap-5">
+              <span>Discussion proposal. Not a live or officially endorsed service.</span>
+              <span className="max-w-xl">
+                Prices and figures are illustrative and must be re-checked before publication. The app
+                is a dialler and referral tool. It does not dispatch emergency services.
+              </span>
             </div>
-          ) : null}
+            {policyPublished() ? (
+              <div className="mt-4 flex flex-wrap gap-5">
+                <Link href="/policies" className="underline">
+                  Policies
+                </Link>
+                <Link href={POLICIES.privacy.href} className="underline">
+                  Privacy policy
+                </Link>
+                <Link href={POLICIES.paia.href} className="underline">
+                  PAIA manual
+                </Link>
+              </div>
+            ) : null}
+          </div>
         </footer>
         </ChromeGate>
       </body>

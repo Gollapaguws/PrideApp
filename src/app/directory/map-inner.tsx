@@ -7,16 +7,16 @@ import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import type { MapPoint } from "./map";
 
 const COLOURS: Record<string, string> = {
-  VERIFIED_OWNED: "#6d28d9",
-  VERIFIED_FRIENDLY: "#0f766e",
-  COMMUNITY_SUPPORTER: "#b45309",
+  VERIFIED_OWNED: "#3b28cc",
+  VERIFIED_FRIENDLY: "#06a37c",
+  COMMUNITY_SUPPORTER: "#ff6b4a",
 };
 
 function dot(status: string) {
   return L.divIcon({
     className: "",
     html: `<span style="display:block;width:14px;height:14px;border-radius:9999px;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,.4);background:${
-      COLOURS[status] ?? "#374151"
+      COLOURS[status] ?? "#6b6880"
     }"></span>`,
     iconSize: [14, 14],
     iconAnchor: [7, 7],

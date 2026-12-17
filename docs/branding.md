@@ -86,3 +86,16 @@ new keys.
   phone mockup and map pins), `public/logo.png` (full pin and wordmark on
   transparent, for light backgrounds), `src/app/icon.png` and
   `src/app/apple-icon.png` (pin on a transparent square).
+
+## Theme across the site
+
+- `src/app/globals.css` now uses the front page palette for the whole app:
+  obsidian `#0E0E14` ground, `#16161F` cards, chalk `#F8F7F4` text, magenta
+  `#E62A76` buttons and tags, coral `#FF6B4A` tags, indigo `#3B28CC` trust
+  colours, and the Horizon gradient on the header line and footer top line.
+- Headings use Plus Jakarta Sans 800 and body text uses Inter, through the fonts
+  loaded in `src/app/layout.tsx`.
+- Inner pages share a sticky dark header with the Prism Pin logo and a magenta
+  Sign in button, and a dark footer with a 2px Horizon line. The pastel plum
+  tokens (`--plum`, `--cream`, `--pink`, `--cyan`) were remapped, so existing
+  pages picked up the new look without per-page edits.

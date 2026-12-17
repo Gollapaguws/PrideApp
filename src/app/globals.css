@@ -1,17 +1,29 @@
 @import "tailwindcss";
 
-/* PrideApp.Site design system: plum ground, cream text, pink and cyan accents. */
+/* PrideApp.Site design system: obsidian and warm chalk, magenta and coral
+   accents, indigo trust badges. Matches the landing page (.lp). */
 :root {
-  --plum: #170e1b;
-  --plum-2: #211227;
-  --plum-3: #2c1833;
-  --cream: #f7f0e7;
-  --cream-dim: #bfafc2;
-  --pink: #ff4d8d;
-  --cyan: #6fe3d6;
-  --line: rgba(247, 240, 231, 0.14);
-  --serif: "Hoefler Text", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  --obsidian: #0e0e14;
+  --obsidian-2: #16161f;
+  --obsidian-3: #1e1e2a;
+  --chalk: #f8f7f4;
+  --magenta: #e62a76;
+  --coral: #ff6b4a;
+  --gold: #ffd166;
+  --mint: #06d6a0;
+  --indigo: #3b28cc;
+  --horizon: linear-gradient(90deg, #e62a76 0%, #ff6b4a 25%, #ffd166 50%, #06d6a0 75%, #3b28cc 100%);
+  /* Old token names, kept so existing pages pick up the new palette. */
+  --plum: #0e0e14;
+  --plum-2: #16161f;
+  --plum-3: #1e1e2a;
+  --cream: #f8f7f4;
+  --cream-dim: #a9a6b8;
+  --pink: #e62a76;
+  --cyan: #ff6b4a;
+  --line: rgba(255, 255, 255, 0.12);
+  --serif: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 html {
@@ -19,21 +31,23 @@ html {
 }
 
 body {
-  background: var(--plum);
-  color: var(--cream);
+  background: var(--obsidian);
+  color: var(--chalk);
   font-family: var(--sans);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16.5px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3,
+h4,
 .serif {
   font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 a {
@@ -41,8 +55,8 @@ a {
 }
 
 ::selection {
-  background: var(--pink);
-  color: var(--plum);
+  background: var(--magenta);
+  color: #fff;
 }
 
 /* Layout */
@@ -53,20 +67,10 @@ a {
 }
 
 .trail {
-  height: 2px;
+  height: 1px;
   width: 100%;
-  background: linear-gradient(
-    90deg,
-    #ff4d8d 0%,
-    #ff9e5e 20%,
-    #ffe066 40%,
-    #6fe3d6 60%,
-    #6f9bff 80%,
-    #c77dff 100%
-  );
-  opacity: 0.85;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  background: var(--horizon);
+  opacity: 0.45;
 }
 
 .kicker {
@@ -102,7 +106,7 @@ a {
   display: block;
   background: var(--plum-2);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 24px;
   transition: 0.2s;
   position: relative;
@@ -111,7 +115,7 @@ a {
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 77, 141, 0.55);
+  border-color: rgba(230, 42, 118, 0.6);
   background: var(--plum-3);
 }
 
@@ -148,10 +152,11 @@ a {
 }
 
 .btn-solid {
-  background: var(--pink);
-  border-color: var(--pink);
-  color: #1a0a11;
+  background: var(--magenta);
+  border-color: var(--magenta);
+  color: #fff;
   font-weight: 700;
+  box-shadow: 0 8px 24px rgba(230, 42, 118, 0.28);
 }
 
 .btn-solid:hover {
@@ -167,12 +172,12 @@ a {
 
 .btn-danger {
   background: transparent;
-  border-color: rgba(255, 77, 141, 0.6);
+  border-color: rgba(230, 42, 118, 0.65);
   color: var(--pink);
 }
 
 .btn-danger:hover {
-  background: rgba(255, 77, 141, 0.12);
+  background: rgba(230, 42, 118, 0.14);
   color: #fff;
 }
 
@@ -201,7 +206,7 @@ textarea::placeholder {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid rgba(255, 77, 141, 0.55);
+  outline: 2px solid rgba(230, 42, 118, 0.7);
   outline-offset: 1px;
 }
 
@@ -229,13 +234,64 @@ select option {
 }
 
 .chip[aria-current="true"] {
-  border-color: var(--pink);
-  background: var(--pink);
-  color: #1a0a11;
+  border-color: var(--magenta);
+  background: var(--magenta);
+  color: #fff;
   font-weight: 700;
 }
 
 /* Narrow pages: sign-in and the admin guard. */
 .wrap.narrow {
   max-width: 36rem;
+}
+
+
+/* Site header and footer for the inner pages. */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(14, 14, 20, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-head::after {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--horizon);
+  opacity: 0.45;
+}
+
+.site-foot {
+  position: relative;
+  margin-top: 64px;
+  padding: 52px 0 64px;
+  background: var(--obsidian);
+  color: var(--cream-dim);
+  font-size: 13.5px;
+}
+
+.site-foot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--horizon);
+}
+
+.site-foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--chalk);
 }
