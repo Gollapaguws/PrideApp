@@ -73,7 +73,14 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
         data: {
           actorId: admin.id,
           action: "report.state",
-          targetType: report.targetType === "message" ? "Message" : "User",
+          targetType:
+            report.targetType === "message"
+              ? "Message"
+              : report.targetType === "listing"
+                ? "Listing"
+                : report.targetType === "event"
+                  ? "Event"
+                  : "User",
           targetId: report.targetId,
           reason: note || null,
         },

@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       if (existing) {
         return NextResponse.json({ error: "You already reported this message." }, { status: 409 });
       }
-    } else {
+    } else if (targetType === "user") {
       if (targetId === user.id) {
         return NextResponse.json({ error: "You cannot report yourself." }, { status: 400 });
       }
@@ -97,6 +97,40 @@ export async function POST(request: Request) {
       });
       if (existing) {
         return NextResponse.json({ error: "You already reported this person." }, { status: 409 });
+      }
+    } else {
+      // Listing and event reports: the target is a public directory entry or
+      // calendar event. A removed or missing target is refused.
+      const target =
+        targetType === "listing"
+          ? await prisma.listing.findUnique({
+              where: { id: targetId },
+              select: { id: true, deletedAt: true },
+            })
+          : await prisma.event.findUnique({
+              where: { id: targetId },
+              select: { id: true },
+            });
+      if (!target || ("deletedAt" in target && target.deletedAt)) {
+        return NextResponse.json(
+          { error: targetType === "listing" ? "No such listing." : "No such event." },
+          { status: 404 },
+        );
+      }
+      const existing = await prisma.report.findFirst({
+        where: {
+          reporterId: user.id,
+          targetType,
+          targetId,
+          state: { in: ["OPEN", "REVIEWING"] },
+        },
+        select: { id: true },
+      });
+      if (existing) {
+        return NextResponse.json(
+          { error: targetType === "listing" ? "You already reported this listing." : "You already reported this event." },
+          { status: 409 },
+        );
       }
     }
 

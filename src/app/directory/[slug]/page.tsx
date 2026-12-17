@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isPublicTrustStatus, TrustBadge } from "@/components/trust-badge";
+import ReportTarget from "@/components/report-target";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +11,10 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
 
   const listing = await prisma.listing.findUnique({
     where: { slug },
-    select: {
-      slug: true,
-      name: true,
+            select: {
+          id: true,
+          slug: true,
+          name: true,
       description: true,
       address: true,
       lat: true,
@@ -121,6 +123,8 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         A label can never be bought. It comes from an ownership or conduct check that an admin
         records. Emergency help is never paywalled.
       </p>
+
+      <ReportTarget targetType="listing" targetId={listing.id} />
     </article>
   );
 }

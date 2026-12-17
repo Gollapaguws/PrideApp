@@ -18,7 +18,7 @@ export const REPORT_REASONS = {
 
 export type ReportReason = keyof typeof REPORT_REASONS;
 
-export const REPORT_TARGET_TYPES = ["message", "user"] as const;
+export const REPORT_TARGET_TYPES = ["message", "user", "listing", "event"] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export const MAX_REPORT_DETAIL = 500;

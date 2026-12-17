@@ -401,8 +401,10 @@ export default async function AdminPage({
 
   const reportMessageIds = reports.filter((r) => r.targetType === "message").map((r) => r.targetId);
   const reportUserIds = reports.filter((r) => r.targetType === "user").map((r) => r.targetId);
+  const reportListingIds = reports.filter((r) => r.targetType === "listing").map((r) => r.targetId);
+  const reportEventIds = reports.filter((r) => r.targetType === "event").map((r) => r.targetId);
 
-  const [reportMessages, reportUsers] = await Promise.all([
+  const [reportMessages, reportUsers, reportListings, reportEvents] = await Promise.all([
     reportMessageIds.length > 0
       ? prisma.message.findMany({
           where: { id: { in: reportMessageIds } },
@@ -430,9 +432,23 @@ export default async function AdminPage({
           },
         })
       : Promise.resolve([]),
+    reportListingIds.length > 0
+      ? prisma.listing.findMany({
+          where: { id: { in: reportListingIds } },
+          select: { id: true, slug: true, name: true, trustStatus: true, deletedAt: true },
+        })
+      : Promise.resolve([]),
+    reportEventIds.length > 0
+      ? prisma.event.findMany({
+          where: { id: { in: reportEventIds } },
+          select: { id: true, slug: true, title: true, status: true },
+        })
+      : Promise.resolve([]),
   ]);
   const messageById = new Map(reportMessages.map((m) => [m.id, m]));
   const userById = new Map(reportUsers.map((u) => [u.id, u]));
+  const reportListingById = new Map(reportListings.map((l) => [l.id, l]));
+  const reportEventById = new Map(reportEvents.map((e) => [e.id, e]));
 
   function href(next: { tab?: string; page?: number }) {
     const params = new URLSearchParams();
@@ -1062,6 +1078,10 @@ export default async function AdminPage({
           {reports.map((report) => {
             const message = report.targetType === "message" ? messageById.get(report.targetId) : undefined;
             const user = report.targetType === "user" ? userById.get(report.targetId) : undefined;
+            const reportedListing =
+              report.targetType === "listing" ? reportListingById.get(report.targetId) : undefined;
+            const reportedEvent =
+              report.targetType === "event" ? reportEventById.get(report.targetId) : undefined;
             const author = message
               ? {
                   id: message.userId,
@@ -1104,6 +1124,31 @@ export default async function AdminPage({
                     </div>
                   ) : (
                     <p className="text-xs muted">The message was deleted before review.</p>
+                  )
+                ) : report.targetType === "listing" ? (
+                  reportedListing ? (
+                    <p className="text-xs muted">
+                      Listing: {reportedListing.name} · {reportedListing.trustStatus}
+                      {reportedListing.deletedAt ? " · removed" : ""}
+                      {" · "}
+                      <Link href={`/directory/${reportedListing.slug}`} className="underline">
+                        Open listing
+                      </Link>
+                    </p>
+                  ) : (
+                    <p className="text-xs muted">The reported listing no longer exists.</p>
+                  )
+                ) : report.targetType === "event" ? (
+                  reportedEvent ? (
+                    <p className="text-xs muted">
+                      Event: {reportedEvent.title} · {reportedEvent.status}
+                      {" · "}
+                      <Link href={`/events/${reportedEvent.slug}`} className="underline">
+                        Open event
+                      </Link>
+                    </p>
+                  ) : (
+                    <p className="text-xs muted">The reported event no longer exists.</p>
                   )
                 ) : user ? (
                   <p className="text-xs muted">

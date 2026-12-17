@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
 import { dayLabel, timeLabel } from "@/lib/dates";
 import RsvpButtons from "./rsvp-buttons";
+import ReportTarget from "@/components/report-target";
 
 export const dynamic = "force-dynamic";
 
@@ -160,6 +161,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         The app does not sell tickets and does not take payment. Ticketing links go to the organiser.
         Emergency help is never paywalled.
       </p>
+
+      <ReportTarget targetType="event" targetId={event.id} />
     </article>
   );
 }
