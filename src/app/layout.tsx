@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { POLICIES, policyPublished } from "@/lib/policy";
 import "./globals.css";
@@ -7,6 +8,10 @@ export const metadata: Metadata = {
   title: "PrideApp.Site — One Community. One Journey. One App.",
   description:
     "A proposal for a global LGBTQ+ travel, social, events and queer-economy app. Not a live or officially endorsed service.",
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,8 +21,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="sticky top-0 z-20 bg-[rgba(23,14,27,0.82)] backdrop-blur-[10px]">
           <div className="wrap">
             <nav className="flex h-[68px] items-center gap-3 text-[15px] sm:gap-7">
-              <Link href="/" className="serif text-[22px] tracking-[0.2px]">
-                Pride<span className="text-[var(--pink)]">App.Site</span>
+              <Link href="/" className="flex items-center gap-2 serif text-[22px] tracking-[0.2px]">
+                <Image
+                  src="/logo-mark.png"
+                  alt="PrideApp.Site logo"
+                  width={58}
+                  height={40}
+                  priority
+                  className="h-9 w-auto sm:h-10"
+                />
+                <span>
+                  Pride<span className="text-[var(--pink)]">App.Site</span>
+                </span>
               </Link>
               <span className="flex-1" />
               <Link href="/directory" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] sm:inline">
