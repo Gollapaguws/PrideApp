@@ -1,4 +1,4 @@
-# PrideApp build map
+# PrideApp.Site build map
 
 This page maps the two documents in this folder to what the code does today.
 It is the honest state, not a plan that sounds finished.

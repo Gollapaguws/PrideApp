@@ -9,7 +9,7 @@ import WelcomeForm from "./welcome-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Set up your profile | PrideApp",
+  title: "Set up your profile | PrideApp.Site",
   description: "Adult attestation, minimal profile and explicit consent. Nothing pre-ticked.",
   robots: { index: false, follow: false },
 };

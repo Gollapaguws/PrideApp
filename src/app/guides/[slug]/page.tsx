@@ -16,8 +16,8 @@ export async function generateMetadata({
     where: { slug, status: "published" },
     select: { title: true, summary: true },
   });
-  if (!guide) return { title: "Guide not found | PrideApp" };
-  return { title: `${guide.title} | PrideApp`, description: guide.summary };
+  if (!guide) return { title: "Guide not found | PrideApp.Site" };
+  return { title: `${guide.title} | PrideApp.Site`, description: guide.summary };
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {

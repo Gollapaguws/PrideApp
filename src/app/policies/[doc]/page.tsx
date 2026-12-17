@@ -18,11 +18,11 @@ type Params = { params: Promise<{ doc: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { doc } = await params;
   const id = asPolicyId(doc);
-  if (!id || !policyPublished()) return { title: "Not found | PrideApp" };
+  if (!id || !policyPublished()) return { title: "Not found | PrideApp.Site" };
   const title = POLICIES[id].title;
   const ready = policyReady(readPolicy(id));
   return {
-    title: `${title} | PrideApp`,
+    title: `${title} | PrideApp.Site`,
     robots: ready ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
@@ -51,7 +51,7 @@ export default async function PolicyPage({ params }: Params) {
         </p>
         <p>
           <Link href="/" className="underline">
-            Back to PrideApp
+            Back to PrideApp.Site
           </Link>
         </p>
       </div>

@@ -6,7 +6,7 @@ import SignInForm from "./signin-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sign in | PrideApp",
+  title: "Sign in | PrideApp.Site",
   description: "Sign in with an email link. No password.",
 };
 

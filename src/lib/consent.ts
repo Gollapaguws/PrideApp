@@ -25,13 +25,13 @@ export const REQUIRED_CONSENTS: ConsentKind[] = ["special", "terms", "privacy"];
 
 export const CONSENT_TEXT: Record<ConsentKind, string> = {
   special:
-    "I agree that PrideApp may process information about my sexual orientation and gender identity. This is special personal information under POPIA.",
+    "I agree that PrideApp.Site may process information about my sexual orientation and gender identity. This is special personal information under POPIA.",
   terms: "I accept the terms of use.",
   privacy: "I have read the privacy policy.",
   email: "Send me email about my account and about safety.",
   push: "Send me push notifications.",
   age_check:
-    "I agree that PrideApp may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.",
+    "I agree that PrideApp.Site may take three live selfie photos and a photo of my ID document, and that an admin may look at them to confirm my identity and that I am 18 or older. The photos are deleted after the decision. My ID number and date of birth are not stored.",
 };
 
 // Age-check consent is recorded by the check itself. Push consent is recorded by

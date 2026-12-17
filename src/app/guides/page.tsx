@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Guides | PrideApp",
+  title: "Guides | PrideApp.Site",
   description: "Short guides for Cape Town Pride: your first Pride, parade day, access and arriving alone.",
 };
 

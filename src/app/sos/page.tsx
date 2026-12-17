@@ -7,7 +7,7 @@ import SosTools from "./sos-tools";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Emergency help | PrideApp",
+  title: "Emergency help | PrideApp.Site",
   description: "Cape Town emergency numbers, your location and your trusted contacts. Works offline.",
 };
 

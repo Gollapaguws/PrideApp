@@ -4,7 +4,7 @@ import { POLICIES, policyPublished } from "@/lib/policy";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PrideApp — One Community. One Journey. One App.",
+  title: "PrideApp.Site — One Community. One Journey. One App.",
   description:
     "A proposal for a global LGBTQ+ travel, social, events and queer-economy app. Not a live or officially endorsed service.",
 };
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <nav className="flex h-[68px] items-center gap-3 text-[15px] sm:gap-7">
               <Link href="/" className="serif text-[22px] tracking-[0.2px]">
-                Pride<span className="text-[var(--pink)]">App</span>
+                Pride<span className="text-[var(--pink)]">App.Site</span>
               </Link>
               <span className="flex-1" />
               <Link href="/directory" className="hidden text-[var(--cream-dim)] hover:text-[var(--cream)] sm:inline">

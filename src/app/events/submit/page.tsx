@@ -7,7 +7,7 @@ import SubmitEventForm from "./submit-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Suggest an event | PrideApp",
+  title: "Suggest an event | PrideApp.Site",
   robots: { index: false, follow: false },
 };
 

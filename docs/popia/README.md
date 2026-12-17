@@ -7,7 +7,7 @@ This folder holds the draft documents named in section 6 of
 
 | File | What it is | Who uses it |
 | --- | --- | --- |
-| [privacy-policy.md](privacy-policy.md) | Draft privacy policy for users of PrideApp | Users, linked at signup and in More |
+| [privacy-policy.md](privacy-policy.md) | Draft privacy policy for users of PrideApp.Site | Users, linked at signup and in More |
 | [paia-manual.md](paia-manual.md) | Draft PAIA section 51 manual | Users and the public, on request |
 | [information-officer-registration.md](information-officer-registration.md) | Working guide and checklist to register the Information Officer | The organisation |
 | [processor-register.md](processor-register.md) | Register of operators who process personal information for us | The organisation, the Information Officer |

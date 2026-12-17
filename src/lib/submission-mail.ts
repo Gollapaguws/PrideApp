@@ -35,11 +35,11 @@ async function send(to: string, subject: string, lines: string[], htmlLines: str
     await sendMail({
       to,
       subject,
-      text: [...lines, "", "Reply to this email if you have questions.", "", "PrideApp is a proposal, not a live service."].join("\n"),
+      text: [...lines, "", "Reply to this email if you have questions.", "", "PrideApp.Site is a proposal, not a live service."].join("\n"),
       html:
         htmlLines.map((line) => `<p>${line}</p>`).join("") +
         `<p>Reply to this email if you have questions.</p>` +
-        `<p style="color:#555;font-size:12px">PrideApp is a proposal, not a live service.</p>`,
+        `<p style="color:#555;font-size:12px">PrideApp.Site is a proposal, not a live service.</p>`,
     });
   } catch (error) {
     console.error("[submission-mail] send failed", error);
@@ -67,7 +67,7 @@ export async function sendListingDecisionMail(listingId: string, status: string)
     if (PUBLIC_LABELS.includes(status)) {
       await send(
         to,
-        `Your PrideApp listing "${listing.name}" is now in the directory`,
+        `Your PrideApp.Site listing "${listing.name}" is now in the directory`,
         [
           "Hello,",
           "",
@@ -91,7 +91,7 @@ export async function sendListingDecisionMail(listingId: string, status: string)
     if (status === "REJECTED") {
       await send(
         to,
-        `Your PrideApp listing "${listing.name}" was not approved`,
+        `Your PrideApp.Site listing "${listing.name}" was not approved`,
         [
           "Hello,",
           "",
@@ -109,7 +109,7 @@ export async function sendListingDecisionMail(listingId: string, status: string)
     if (status === "SUSPENDED") {
       await send(
         to,
-        `Your PrideApp listing "${listing.name}" was suspended`,
+        `Your PrideApp.Site listing "${listing.name}" was suspended`,
         [
           "Hello,",
           "",
@@ -149,7 +149,7 @@ export async function sendEventDecisionMail(eventId: string, status: string, pre
     if (status === "published" && previousStatus !== "published") {
       await send(
         to,
-        `Your PrideApp event "${event.title}" is on the calendar`,
+        `Your PrideApp.Site event "${event.title}" is on the calendar`,
         [
           "Hello,",
           "",
@@ -170,7 +170,7 @@ export async function sendEventDecisionMail(eventId: string, status: string, pre
     if (status === "draft" && previousStatus === "published") {
       await send(
         to,
-        `Your PrideApp event "${event.title}" was taken off the calendar`,
+        `Your PrideApp.Site event "${event.title}" was taken off the calendar`,
         [
           "Hello,",
           "",

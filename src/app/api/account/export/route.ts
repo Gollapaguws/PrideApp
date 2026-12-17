@@ -162,7 +162,7 @@ export async function GET() {
     const now = new Date();
     const payload = {
       about:
-        "This file is a copy of the personal data PrideApp holds about your account. Session tokens, push keys and ID photos are not included.",
+        "This file is a copy of the personal data PrideApp.Site holds about your account. Session tokens, push keys and ID photos are not included.",
       exportedAt: now.toISOString(),
       account,
       profile,

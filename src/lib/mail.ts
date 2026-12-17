@@ -79,23 +79,23 @@ export function siteUrl() {
 
 export function signInMail(link: string, minutes: number): Omit<MailInput, "to"> {
   return {
-    subject: "Your PrideApp sign-in link",
+    subject: "Your PrideApp.Site sign-in link",
     text: [
-      "Use this link to sign in to PrideApp:",
+      "Use this link to sign in to PrideApp.Site:",
       "",
       link,
       "",
       `The link works once and lasts ${minutes} minutes.`,
       "If you did not ask for it, ignore this email. Nothing changes.",
       "",
-      "PrideApp is a proposal, not a live service.",
+      "PrideApp.Site is a proposal, not a live service.",
     ].join("\n"),
     html: `
-      <p>Use this link to sign in to PrideApp:</p>
-      <p><a href="${link}">Sign in to PrideApp</a></p>
+      <p>Use this link to sign in to PrideApp.Site:</p>
+      <p><a href="${link}">Sign in to PrideApp.Site</a></p>
       <p>The link works once and lasts ${minutes} minutes.<br />
       If you did not ask for it, ignore this email. Nothing changes.</p>
-      <p style="color:#555;font-size:12px">PrideApp is a proposal, not a live service.</p>
+      <p style="color:#555;font-size:12px">PrideApp.Site is a proposal, not a live service.</p>
     `,
   };
 }

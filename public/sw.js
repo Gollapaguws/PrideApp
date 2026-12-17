@@ -65,9 +65,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (error) {
-    data = { title: "PrideApp", body: event.data ? event.data.text() : "" };
+    data = { title: "PrideApp.Site", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "PrideApp";
+  const title = data.title || "PrideApp.Site";
   const options = {
     body: data.body || "",
     data: { url: data.url || "/" },
