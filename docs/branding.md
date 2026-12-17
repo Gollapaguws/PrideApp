@@ -10,3 +10,13 @@ The host lives in `docker-compose.yml` (`NEXT_PUBLIC_SITE_URL`) and
 `scripts/enable-public-host.sh`.
 
 The certificate is for `glimmertrail.refraktapps.com` and renews automatically with certbot.
+
+## Server limits and logs
+
+- nginx limits `/admin` and `/api/admin` to 30 requests a minute per IP address,
+  with a burst of 20 (`/etc/nginx/conf.d/glimmertrail-ratelimit.conf` and the
+  site config). Over the limit returns HTTP 429. The app also has its own
+  limits for sign-in links (5 per email, 20 per IP in 15 minutes) and for
+  daily listing and event suggestions (5 a day).
+- The app container writes JSON logs with rotation at 10 MB and keeps 3 files
+  (`docker-compose.yml`). nginx logs rotate daily through the system logrotate.

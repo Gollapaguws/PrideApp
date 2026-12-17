@@ -49,6 +49,12 @@ services:
       POLICY_PUBLISHED: ${POLICY_PUBLISHED:-0}
     volumes:
       - agecheckmedia:/app/private
+    # Keep container logs small on disk: rotate at 10 MB, keep 3 files.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "3002:3000"
     depends_on:
