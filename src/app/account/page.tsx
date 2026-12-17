@@ -15,6 +15,7 @@ import { ConsentToggle, DeleteAccount, ProfileForm } from "./account-forms";
 import AgeCheckForm from "./age-check-form";
 import BlockedList from "./blocked-list";
 import PushSettings from "./push-settings";
+import { TrustBadge, isPublicTrustStatus } from "@/components/trust-badge";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,17 @@ export default async function AccountPage() {
       to: { select: { id: true, profile: { select: { displayName: true, handle: true } } } },
     },
   });
+  const myListings = await prisma.listing.findMany({
+    where: { submittedById: user.id, deletedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { slug: true, name: true, trustStatus: true, createdAt: true },
+  });
+  const myEvents = await prisma.event.findMany({
+    where: { organiserUserId: user.id },
+    orderBy: [{ startsAt: "asc" }],
+    select: { slug: true, title: true, status: true, startsAt: true },
+  });
+
   const blockedPeople = blocks.map((row) => ({
     userId: row.to.id,
     name: row.to.profile?.displayName?.trim() || "Member",
@@ -199,6 +211,75 @@ export default async function AccountPage() {
           </Link>
           <Link href="/rooms" className="btn">
             Rooms
+          </Link>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl">My suggestions</h2>
+        <p className="text-sm muted">
+          Listings and events you sent us. A person checks each one before it goes in public.
+        </p>
+        {myListings.length === 0 && myEvents.length === 0 ? (
+          <p className="panel p-4 text-sm muted">You have not suggested a listing or an event yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {myListings.map((listing) => (
+              <li key={`listing-${listing.slug}`} className="panel space-y-1 p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{listing.name}</span>
+                  <span className="text-xs muted">Listing</span>
+                  {isPublicTrustStatus(listing.trustStatus) ? (
+                    <TrustBadge status={listing.trustStatus} />
+                  ) : (
+                    <span className="text-xs muted">Waiting for review. Hidden from the directory.</span>
+                  )}
+                </div>
+                <p className="text-xs faint">
+                  Sent {when(listing.createdAt)}
+                  {isPublicTrustStatus(listing.trustStatus) ? (
+                    <>
+                      {" · "}
+                      <Link href={`/directory/${listing.slug}`} className="underline">
+                        View listing
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+            {myEvents.map((event) => (
+              <li key={`event-${event.slug}`} className="panel space-y-1 p-4 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{event.title}</span>
+                  <span className="text-xs muted">Event</span>
+                  {event.status === "published" ? (
+                    <span className="text-xs muted">On the calendar</span>
+                  ) : (
+                    <span className="text-xs muted">Waiting for review. Hidden from the calendar.</span>
+                  )}
+                </div>
+                <p className="text-xs faint">
+                  Starts {when(event.startsAt)}
+                  {event.status === "published" ? (
+                    <>
+                      {" · "}
+                      <Link href={`/events/${event.slug}`} className="underline">
+                        View event
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <Link href="/directory/submit" className="btn">
+            Suggest a listing
+          </Link>
+          <Link href="/events/submit" className="btn">
+            Suggest an event
           </Link>
         </div>
       </section>
