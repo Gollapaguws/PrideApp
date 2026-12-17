@@ -11,6 +11,26 @@ The host lives in `.env` / `docker-compose.yml` (`NEXT_PUBLIC_SITE_URL`) and
 
 The certificate is for `prideapp.site` and `www.prideapp.site` and renews automatically with certbot. The old host `glimmertrail.refraktapps.com` redirects to `https://prideapp.site` with a 301.
 
+## Mail
+
+- Sending mailbox: `notifications@prideapp.site` is the wanted mailbox. It needs
+a Hostinger mailbox (the MX for `prideapp.site` is Hostinger) and its own
+password. Until then the app sends as `PrideApp.Site <curator@essentialsedm.com>`
+with the existing Hostinger login, because Hostinger rejects a from address that
+does not match the login.
+
+## Backup and restore
+
+- `/usr/local/sbin/backup-cron.sh` (nightly 03:15, restic) now dumps
+`prideapp-db-1` and includes the PrideApp compose, `.env`, schema and nginx
+site in the snapshot.
+- Restore test on 2026-12-17: took a dump from `prideapp-db-1`, loaded it into a
+scratch `postgres:16-alpine` container, and got the same 33 tables and the same
+row counts (User 1, Event 14, Listing 200, Guide 5, Session 5, Consent 6).
+- The offsite restic upload currently fails with S3 Access Denied (IDrive e2
+keys in `/etc/restic/env`), so no new offsite snapshots are made. This needs
+new keys.
+
 ## Server limits and logs
 
 - nginx limits `/admin` and `/api/admin` to 30 requests a minute per IP address,
