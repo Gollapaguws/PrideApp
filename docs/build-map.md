@@ -60,6 +60,7 @@ cost weeks without making the safety features better.
 
 1. Policy text and publication: the drafted pages are built and ready in the app (`/policies/privacy`, `/policies/paia`) but off by default. They wait for a South African privacy lawyer, the legal entity details, the Information Officer registration, the operator agreements, then filled placeholders, `npm run policy:check`, `POLICY_PUBLISHED=1` and a rebuild. See `docs/popia/README.md`.
 2. Lawyering open points in the retention schedule (consent retention period, reported-message rule, open reports older than 36 months, backups and log retention).
+3. An adult dating feature (working name Pride Connect) has a design spec in `docs/dating-connect-spec.md`. It is a proposal only, off by default, and needs owner sign-off, a scope change and a lawyer review before any build starts.
 
 ## Rules that stay true in code
 
