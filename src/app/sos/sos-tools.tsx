@@ -188,7 +188,7 @@ export default function SosTools({
           </button>
         </form>
 
-        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        {error ? <p className="text-sm text-[var(--magenta)]">{error}</p> : null}
 
         {contacts.length > 0 ? (
           <ul className="space-y-2">
@@ -204,14 +204,14 @@ export default function SosTools({
                 <div className="flex gap-2">
                   <a
                     href={`tel:${contact.number.replace(/[^+\d]/g, "")}`}
-                    className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm"
+                    className="rounded-none border border-[var(--line)] px-3 py-1 text-sm"
                   >
                     Call
                   </a>
                   <button
                     type="button"
                     onClick={() => removeContact(contact)}
-                    className="rounded-lg border border-[var(--line)] px-3 py-1 text-sm muted"
+                    className="rounded-none border border-[var(--line)] px-3 py-1 text-sm muted"
                   >
                     Remove
                   </button>

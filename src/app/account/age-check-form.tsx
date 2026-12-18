@@ -313,7 +313,7 @@ export default function AgeCheckForm({
           autoPlay
           muted
           playsInline
-          className="w-full max-w-md rounded border border-[var(--line)] bg-black"
+          className="w-full max-w-md rounded-none border border-[var(--line)] bg-black"
           style={{ aspectRatio: "4 / 3", objectFit: "cover" }}
         />
 
@@ -335,7 +335,7 @@ export default function AgeCheckForm({
                     key={url}
                     src={url}
                     alt={`Selfie frame ${index + 1}`}
-                    className="h-24 w-32 rounded border border-[var(--line)] object-cover"
+                    className="h-24 w-32 rounded-none border border-[var(--line)] object-cover"
                   />
                 ))}
               </div>
@@ -378,7 +378,7 @@ export default function AgeCheckForm({
                   <img
                     src={idFrontPreview}
                     alt="ID front preview"
-                    className="h-28 w-44 rounded border border-[var(--line)] object-cover"
+                    className="h-28 w-44 rounded-none border border-[var(--line)] object-cover"
                   />
                   <figcaption className="text-xs faint">Front (photo page)</figcaption>
                 </figure>
@@ -389,7 +389,7 @@ export default function AgeCheckForm({
                   <img
                     src={idBackPreview}
                     alt="ID back preview"
-                    className="h-28 w-44 rounded border border-[var(--line)] object-cover"
+                    className="h-28 w-44 rounded-none border border-[var(--line)] object-cover"
                   />
                   <figcaption className="text-xs faint">Back (optional)</figcaption>
                 </figure>

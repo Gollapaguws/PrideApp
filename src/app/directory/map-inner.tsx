@@ -7,9 +7,9 @@ import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import type { MapPoint } from "./map";
 
 const COLOURS: Record<string, string> = {
-  VERIFIED_OWNED: "#3b28cc",
-  VERIFIED_FRIENDLY: "#06a37c",
-  COMMUNITY_SUPPORTER: "#ff6b4a",
+  VERIFIED_OWNED: "#ff2d6f",
+  VERIFIED_FRIENDLY: "#c8ff3d",
+  COMMUNITY_SUPPORTER: "#f4efe6",
 };
 
 function dot(status: string) {

@@ -92,7 +92,7 @@ function useAction() {
 function Message({ result }: { result: Result | null }) {
   if (!result) return null;
   return (
-    <p className={`text-xs ${result.ok ? "text-green-700" : "text-red-700"}`} role="status">
+    <p className={`text-xs ${result.ok ? "text-[var(--lime)]" : "text-[var(--magenta)]"}`} role="status">
       {result.message}
     </p>
   );
@@ -1561,7 +1561,7 @@ export function ImportEventsForm() {
           />
         </label>
         {fileName ? <span className="text-xs faint">Loaded: {fileName}</span> : null}
-        {fileError ? <span className="text-xs text-red-700">{fileError}</span> : null}
+        {fileError ? <span className="text-xs text-[var(--magenta)]">{fileError}</span> : null}
       </div>
       <label className="sr-only" htmlFor="event-import-data">
         CSV or JSON rows
@@ -1597,7 +1597,7 @@ export function ImportEventsForm() {
         <Message result={result} />
       </div>
       {result?.errors && result.errors.length > 0 ? (
-        <ul className="space-y-0.5 text-xs text-red-700">
+        <ul className="space-y-0.5 text-xs text-[var(--magenta)]">
           {result.errors.map((item, index) => (
             <li key={`${item.row}-${index}`}>
               Row {item.row}: {item.error}

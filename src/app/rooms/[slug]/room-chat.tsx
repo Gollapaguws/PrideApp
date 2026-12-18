@@ -301,7 +301,7 @@ export default function RoomChat({
                     event.preventDefault();
                     void report(message.id);
                   }}
-                  className="space-y-2 rounded border border-white/10 p-3 text-xs"
+                  className="space-y-2 rounded-none border border-white/10 p-3 text-xs"
                 >
                   <label className="block space-y-1">
                     <span className="font-medium">Why are you reporting this message?</span>
