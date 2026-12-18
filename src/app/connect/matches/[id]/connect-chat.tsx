@@ -513,7 +513,7 @@ export default function ConnectChat({
                     <span className="pg-bubble-time">
                       {TIME.format(new Date(message.createdAt))}
                       {message.removed ? " · removed" : ""}
-                      {seen ? " · Seen" : ""}
+                      {seen ? <span className="pg-bubble-seen">Seen</span> : null}
                     </span>
                     {!message.mine && !message.removed ? (
                       <div style={{ marginTop: 4 }}>
@@ -579,7 +579,7 @@ export default function ConnectChat({
               <button
                 type="submit"
                 disabled={busy || !text.trim() || recording}
-                className="pg-btn pg-btn--magenta"
+                className="pg-btn pg-btn--lime"
               >
                 {busy ? "Sending…" : "Send"}
               </button>

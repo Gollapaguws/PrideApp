@@ -15,6 +15,7 @@
   --pg-dark-muted: #b9b1a8;
   --pg-magenta: #ff2d6f;
   --pg-magenta-hover: #ff5a8c;
+  --pg-lime: #c8ff3d;
   --pg-indigo: #ff2d6f;
   --pg-display: var(--font-anton), Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;
   --pg-body: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -121,6 +122,36 @@
 
 .pg-aside a:hover {
   text-decoration: underline;
+}
+
+/* Obsidian header band with the lime signal rule (used by the chat). */
+.pg-band--dark {
+  background: var(--pg-bg);
+  color: var(--pg-chalk);
+  border-bottom: 2px solid var(--pg-lime);
+}
+
+.pg-band--dark h1 {
+  color: var(--pg-chalk);
+}
+
+.pg-band--dark .pg-eyebrow {
+  color: var(--pg-lime);
+}
+
+.pg-band--dark .pg-crumb,
+.pg-band--dark .pg-crumb a {
+  color: var(--pg-dark-muted);
+}
+
+.pg-band--dark .pg-crumb a:hover {
+  color: var(--pg-lime);
+}
+
+.pg-band--dark .pg-tag {
+  background: transparent;
+  border-color: var(--pg-border-strong);
+  color: var(--pg-chalk);
 }
 
 .pg-tags {
@@ -459,6 +490,27 @@
   transform: translateY(-1px);
 }
 
+/* Night Atlas lime action: obsidian ink on the lime signal. */
+.pg-btn--lime {
+  background: var(--pg-lime);
+  color: var(--pg-ink);
+  border-color: var(--pg-lime);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pg-btn--lime:hover {
+  background: #dcff7a;
+  border-color: #dcff7a;
+  transform: translateY(-1px);
+}
+
+.pg-btn--lime:disabled {
+  opacity: 0.55;
+  transform: none;
+}
+
 .pg-btn--ghost {
   background: var(--pg-surface);
   color: var(--pg-chalk);
@@ -577,12 +629,15 @@
   display: block;
 }
 
+/* Night Atlas chat: obsidian ground, lime signal on the left rail and the
+   sender's own bubbles, square edges throughout. */
 .pg-chat {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
   border: 1px solid var(--pg-border);
+  border-top: 2px solid var(--pg-lime);
   border-radius: 0;
   padding: 16px;
   min-height: 160px;
@@ -594,8 +649,9 @@
   max-width: 82%;
   padding: 9px 13px;
   border-radius: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--pg-surface-hover);
   border: 1px solid var(--pg-border);
+  border-left: 2px solid var(--pg-lime);
   font-size: 0.92rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -603,16 +659,35 @@
 
 .pg-bubble--mine {
   align-self: flex-end;
-  background: var(--pg-magenta);
-  border-color: var(--pg-magenta);
-  color: #fff;
+  background: var(--pg-lime);
+  border-color: var(--pg-lime);
+  color: var(--pg-ink);
 }
 
 .pg-bubble-time {
   display: block;
-  font-size: 0.68rem;
-  opacity: 0.7;
-  margin-top: 3px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-top: 4px;
+}
+
+.pg-bubble-seen {
+  display: inline-block;
+  margin-left: 6px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.pg-chat .pg-empty {
+  background: transparent;
+  border: 0;
+  color: var(--pg-dark-muted);
+  font-family: var(--pg-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* Photos and voice notes inside a bubble */
@@ -669,8 +744,23 @@
   background: var(--pg-dark-muted);
 }
 
+.pg-live.is-live {
+  color: var(--pg-lime);
+}
+
 .pg-live.is-live::before {
-  background: var(--lime);
+  background: var(--pg-lime);
+  animation: pg-live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pg-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .pg-chip-btn {
@@ -687,12 +777,15 @@
 
 .pg-chip-btn:hover {
   background: var(--pg-surface-hover);
+  border-color: var(--pg-lime);
+  color: var(--pg-lime);
 }
 
 .pg-safety-panel {
   display: grid;
   gap: 10px;
-  border: 1px solid var(--pg-border-strong);
+  border: 1px solid var(--pg-border);
+  border-left: 2px solid var(--pg-lime);
   background: var(--pg-surface);
   padding: 14px 16px;
 }
@@ -709,14 +802,20 @@
 
 .pg-typing {
   margin: 2px 0;
-  font-size: 0.78rem;
-  color: var(--pg-dark-muted);
-  font-style: italic;
+  font-family: var(--pg-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-lime);
 }
 
 .pg-composer {
   display: grid;
   gap: 8px;
+}
+
+.pg-composer textarea:focus {
+  outline-color: var(--pg-lime);
 }
 
 .pg-composer__row {
