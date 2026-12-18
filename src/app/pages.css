@@ -2,23 +2,23 @@
    pills, then an obsidian body with dark cards. Matches /directory and / . */
 
 .pg {
-  --pg-bg: #0e0e14;
-  --pg-surface: #16161f;
-  --pg-surface-hover: #1d1d28;
-  --pg-border: rgba(255, 255, 255, 0.08);
-  --pg-border-strong: rgba(255, 255, 255, 0.14);
-  --pg-chalk: #f8f7f4;
+  --pg-bg: #0b0b10;
+  --pg-surface: #12121a;
+  --pg-surface-hover: #1b1b25;
+  --pg-border: rgba(244, 239, 230, 0.14);
+  --pg-border-strong: rgba(244, 239, 230, 0.28);
+  --pg-chalk: #f4efe6;
   --pg-white: #ffffff;
-  --pg-border-light: rgba(14, 14, 20, 0.1);
-  --pg-ink: #0e0e14;
-  --pg-chalk-muted: #5a5a6e;
-  --pg-dark-muted: #9b9bae;
-  --pg-magenta: #e62a76;
-  --pg-magenta-hover: #ff3b8b;
-  --pg-indigo: #3b28cc;
-  --pg-display: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
-  --pg-body: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --pg-pill: 9999px;
+  --pg-border-light: rgba(11, 11, 16, 0.18);
+  --pg-ink: #0b0b10;
+  --pg-chalk-muted: #5c5560;
+  --pg-dark-muted: #b9b1a8;
+  --pg-magenta: #ff2d6f;
+  --pg-magenta-hover: #ff5a8c;
+  --pg-indigo: #ff2d6f;
+  --pg-display: var(--font-anton), Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;
+  --pg-body: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --pg-pill: 0;
   background: var(--pg-bg);
   color: var(--pg-chalk);
 }

@@ -1,34 +1,42 @@
 @import "tailwindcss";
 
-/* PrideApp.Site design system: obsidian and warm chalk, magenta and coral
-   accents, indigo trust badges. Matches the landing page (.lp). */
+/* PrideApp.Site design system: Night Atlas. Obsidian ground, cream paper,
+   magenta and lime signal. Condensed uppercase display type, square edges. */
 :root {
-  --obsidian: #0e0e14;
-  --obsidian-2: #16161f;
-  --obsidian-3: #1e1e2a;
-  --chalk: #f8f7f4;
-  --magenta: #e62a76;
-  --coral: #ff6b4a;
-  --gold: #ffd166;
-  --mint: #06d6a0;
-  --indigo: #3b28cc;
-  --horizon: linear-gradient(90deg, #e62a76 0%, #ff6b4a 25%, #ffd166 50%, #06d6a0 75%, #3b28cc 100%);
-  --ink: #14131a;
-  --ink-dim: #5c5969;
-  --dark-dim: #a4a1b3;
-  --line-dark: rgba(255, 255, 255, 0.09);
-  --line-chalk: #e6e3dc;
+  --obsidian: #0b0b10;
+  --obsidian-2: #12121a;
+  --obsidian-3: #1b1b25;
+  --chalk: #f4efe6;
+  --magenta: #ff2d6f;
+  --magenta-deep: #c4124d;
+  --lime: #c8ff3d;
+  --coral: #ff2d6f;
+  --gold: #c8ff3d;
+  --mint: #c8ff3d;
+  --indigo: #ff2d6f;
+  --horizon: linear-gradient(90deg, #ff2d6f 0%, #c8ff3d 100%);
+  --ink: #0b0b10;
+  --ink-dim: #5c5560;
+  --dark-dim: #b9b1a8;
+  --line-dark: rgba(244, 239, 230, 0.14);
+  --line-chalk: #d8d0c4;
   /* Old token names, kept so existing pages pick up the new palette. */
-  --plum: #0e0e14;
-  --plum-2: #16161f;
-  --plum-3: #1e1e2a;
-  --cream: #f8f7f4;
-  --cream-dim: #a9a6b8;
-  --pink: #e62a76;
-  --cyan: #ff6b4a;
-  --line: rgba(255, 255, 255, 0.12);
-  --serif: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --plum: #0b0b10;
+  --plum-2: #12121a;
+  --plum-3: #1b1b25;
+  --cream: #f4efe6;
+  --cream-dim: #b9b1a8;
+  --pink: #ff2d6f;
+  --cyan: #c8ff3d;
+  --line: rgba(244, 239, 230, 0.16);
+  --panel: #12121a;
+  --panel-2: #16161d;
+  --panel-3: #1b1b25;
+  --line-cream: rgba(244, 239, 230, 0.14);
+  --line-cream-2: rgba(244, 239, 230, 0.3);
+  --line-ink: rgba(11, 11, 16, 0.25);
+  --serif: Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 html {
@@ -36,12 +44,67 @@ html {
 }
 
 body {
+  /* The webfont variables live on <body> (next/font), so the display and body
+     stacks are declared here where they can resolve. */
+  --display: var(--font-anton), Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;
+  --body: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
   background: var(--obsidian);
   color: var(--chalk);
-  font-family: var(--sans);
-  font-size: 16.5px;
+  font-family: var(--body);
+  font-size: 16px;
   line-height: 1.6;
+  padding-left: 44px;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Night Atlas spine: the tick-marked rail down the left edge of every page. */
+.lp-spine {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  z-index: 70;
+  pointer-events: none;
+  background-color: var(--obsidian);
+  border-right: 2px solid var(--magenta);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 9px,
+    var(--magenta) 9px,
+    var(--magenta) 10px
+  );
+  background-size: 14px 10px;
+  background-repeat: repeat-y;
+  background-position: right top;
+}
+
+.lp-spine::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 49px,
+    var(--magenta) 49px,
+    var(--magenta) 51px
+  );
+}
+
+@media (max-width: 760px) {
+  body {
+    padding-left: 0;
+  }
+
+  .lp-spine {
+    display: none;
+  }
 }
 
 h1,
@@ -49,7 +112,7 @@ h2,
 h3,
 h4,
 .serif {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -61,7 +124,7 @@ a {
 
 ::selection {
   background: var(--magenta);
-  color: #fff;
+  color: var(--ink);
 }
 
 /* Layout */
@@ -103,7 +166,7 @@ a {
 .panel {
   background: var(--plum-2);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 0;
   color: var(--cream);
 }
 
@@ -111,7 +174,7 @@ a {
   display: block;
   background: var(--plum-2);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 0;
   padding: 24px;
   transition: 0.2s;
   position: relative;
@@ -140,7 +203,7 @@ a {
   white-space: nowrap;
   align-items: center;
   gap: 8px;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 9px 18px;
   font-size: 15px;
   line-height: 1.2;
@@ -226,7 +289,7 @@ select option {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0;
   padding: 4px 12px;
   font-size: 14px;
   background: var(--plum-2);
