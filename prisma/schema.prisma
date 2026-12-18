@@ -122,6 +122,7 @@ model User {
   connectMatchesA  ConnectMatch[] @relation("ConnectMatchA")
   connectMatchesB  ConnectMatch[] @relation("ConnectMatchB")
   connectMessages  ConnectMessage[] @relation("ConnectMessageSender")
+  connectTyping    ConnectTyping[]
 
   @@index([homeCountry])
 }
@@ -773,17 +774,29 @@ model ConnectMatch {
   userA    User             @relation("ConnectMatchA", fields: [userAId], references: [id], onDelete: Cascade)
   userB    User             @relation("ConnectMatchB", fields: [userBId], references: [id], onDelete: Cascade)
   messages ConnectMessage[]
+  typing   ConnectTyping[]
 
   @@unique([userAId, userBId])
   @@index([userBId])
 }
 
-// Text only, and only inside a match. Soft delete keeps the row for moderators.
+// One message in a match: text, a photo or a voice note. Soft delete keeps the
+// row for moderators. Photo and voice files live on the private Connect volume.
 model ConnectMessage {
   id          String    @id @default(cuid())
   matchId     String
   senderId    String
-  body        String
+  // text | photo | voice
+  kind        String    @default("text")
+  // Empty for a photo or voice note with no caption.
+  body        String    @default("")
+  mediaPath   String?
+  mediaMime   String?
+  mediaBytes  Int?
+  // Voice notes only, in milliseconds.
+  durationMs  Int?
+  // Set when the other person's open chat has shown this message.
+  readAt      DateTime?
   createdAt   DateTime  @default(now())
   removedAt   DateTime?
   removedById String?
@@ -793,6 +806,22 @@ model ConnectMessage {
 
   @@index([matchId, createdAt])
   @@index([senderId, createdAt])
+}
+
+// "Typing…" state. One row per person per match, refreshed while they type and
+// ignored once stale. Nothing here is kept after the chat closes.
+model ConnectTyping {
+  id        String   @id @default(cuid())
+  matchId   String
+  userId    String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  match ConnectMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, userId])
+  @@index([matchId])
 }
 
 // The 14-day Pride Pass must never charge the user automatically.

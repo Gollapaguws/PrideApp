@@ -58,7 +58,7 @@ export default async function ConnectMatchesPage() {
       messages: {
         orderBy: { createdAt: "desc" },
         take: 1,
-        select: { body: true, senderId: true, removedAt: true },
+        select: { body: true, kind: true, senderId: true, removedAt: true },
       },
     },
   });
@@ -77,7 +77,16 @@ export default async function ConnectMatchesPage() {
         partnerName: partner.connectProfile?.displayName ?? "Member",
         photoId: photo?.id ?? null,
         preview: last
-          ? `${last.senderId === me ? "You: " : ""}${last.removedAt ? "[removed]" : last.body}`
+          ? `${last.senderId === me ? "You: " : ""}${
+              last.removedAt
+                ? "[removed]"
+                : last.body ||
+                  (last.kind === "photo"
+                    ? "Sent a photo"
+                    : last.kind === "voice"
+                      ? "Sent a voice note"
+                      : "")
+            }`
           : "You matched. Say hello.",
       };
     });
@@ -92,8 +101,8 @@ export default async function ConnectMatchesPage() {
           <p className="pg-eyebrow">Both of you tapped Interested</p>
           <h1>Matches</h1>
           <p className="pg-lead">
-            A chat opens only when two people tap Interested. Text only. Unmatch hides the chat for
-            both people at once.
+            A chat opens only when two people tap Interested. Send text, a photo or a voice note.
+            Unmatch hides the chat for both people at once.
           </p>
           <div className="pg-actions">
             <Link href="/connect/discover" className="pg-btn pg-btn--ghost">

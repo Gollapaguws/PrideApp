@@ -507,6 +507,7 @@ export default async function AdminPage({
           where: { id: { in: connectReportMessageIds } },
           select: {
             id: true,
+            kind: true,
             body: true,
             createdAt: true,
             removedAt: true,
@@ -1529,7 +1530,14 @@ export default async function AdminPage({
                             {message.removedAt ? " · already removed" : ""}
                           </p>
                           <p className="whitespace-pre-wrap break-words">
-                            {message.removedAt ? "[removed]" : message.body}
+                            {message.removedAt
+                              ? "[removed]"
+                              : message.body ||
+                                (message.kind === "photo"
+                                  ? "[photo]"
+                                  : message.kind === "voice"
+                                    ? "[voice note]"
+                                    : "")}
                           </p>
                         </div>
                       ) : null}
