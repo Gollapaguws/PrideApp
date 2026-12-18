@@ -11,6 +11,7 @@ import {
 } from "@/lib/age-check-media";
 import { AuthError, getSessionUser } from "@/lib/age-gate";
 import { prisma } from "@/lib/prisma";
+import { notifyAdminsOfAgeCheck } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -145,6 +146,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         },
       });
     });
+
+    // Tell admins who turned on push notifications. A push failure never blocks
+    // the upload: the check is already saved in the review queue.
+    try {
+      await notifyAdminsOfAgeCheck();
+    } catch (error) {
+      console.error("Age check push failed:", error);
+    }
 
     return NextResponse.json({ ok: true, files: rows.length }, { status: 201 });
   } catch (error) {

@@ -218,6 +218,13 @@
   content: none;
 }
 
+/* The adult gate: a door in the nav, not another content page. */
+.lp-links a.lp-link-gate,
+.lp-mobile-nav a.lp-link-gate {
+  color: var(--magenta);
+  opacity: 1;
+}
+
 .lp-nav-cta {
   flex-shrink: 0;
 }
