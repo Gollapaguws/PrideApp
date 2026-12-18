@@ -29,10 +29,13 @@ export default function DirectoryMapInner({ points }: { points: MapPoint[] }) {
   return (
     <div className="h-full w-full">
       <MapContainer center={centre} zoom={11} scrollWheelZoom={false} className="h-full w-full">
+        {/* tile.openstreetmap.org answers 403 for app traffic, so the map uses
+            Esri's keyless dark basemap plus its label layer. */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
         />
+        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}" />
         {points.map((point) => (
           <Marker key={point.slug} position={[point.lat, point.lng]} icon={dot(point.trustStatus)}>
             <Popup>

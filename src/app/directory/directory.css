@@ -376,10 +376,6 @@
   font-family: var(--dir-body);
 }
 
-.dir-map-shell .leaflet-tile-pane {
-  filter: brightness(0.6) invert(1) contrast(2.3) hue-rotate(210deg) saturate(0.32);
-}
-
 .dir-map-shell .leaflet-control-zoom a {
   background: #1b1b25;
   color: var(--dir-chalk);
