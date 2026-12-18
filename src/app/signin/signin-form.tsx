@@ -97,7 +97,7 @@ export default function SignInForm({
       </form>
 
       {demoToken ? (
-        <p className="panel border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+        <p className="pg-notice text-xs">
           Demo build: no email was sent. Press Use this link to sign in now.
         </p>
       ) : null}
@@ -124,7 +124,7 @@ export default function SignInForm({
         </div>
       </form>
 
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-[var(--magenta)]">{error}</p> : null}
 
       {signedIn ? (
         <button type="button" onClick={signOut} className="text-sm underline">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CONNECT_CLOSED_MESSAGE, connectEnabled, getConnectAccess } from "@/lib/connect";
+import { chatMessageSelect, serialiseChatMessage, type ChatMessage } from "@/lib/connect-chat";
 import { getBlockedIds } from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
 import ConnectChat from "./connect-chat";
@@ -54,7 +55,7 @@ export default async function ConnectChatPage({
 
   const closed = Boolean(match.closedAt);
   let blocked = false;
-  let messages: { id: string; body: string; mine: boolean; createdAt: string; removed: boolean }[] = [];
+  let messages: ChatMessage[] = [];
 
   if (!closed) {
     const blockedIds = await getBlockedIds(me);
@@ -65,20 +66,14 @@ export default async function ConnectChatPage({
       where: { matchId: match.id },
       orderBy: { createdAt: "asc" },
       take: 200,
-      select: { id: true, senderId: true, body: true, createdAt: true, removedAt: true },
+      select: chatMessageSelect,
     });
-    messages = rows.map((row) => ({
-      id: row.id,
-      body: row.removedAt ? "[removed]" : row.body,
-      mine: row.senderId === me,
-      createdAt: row.createdAt.toISOString(),
-      removed: Boolean(row.removedAt),
-    }));
+    messages = rows.map((row) => serialiseChatMessage(row, me));
   }
 
   return (
     <div className="pg">
-      <section className="pg-band">
+      <section className="pg-band pg-band--dark">
         <div className="pg-container pg-container--narrow">
           <nav className="pg-crumb">
             <Link href="/connect/matches">Matches</Link> / Chat
@@ -89,7 +84,8 @@ export default async function ConnectChatPage({
               <h1>{partnerName}</h1>
               <div className="pg-tags">
                 <span className="pg-tag">Verified adult</span>
-                <span className="pg-tag">Text only</span>
+                <span className="pg-tag">Photos &amp; voice</span>
+                <span className="pg-tag">Live</span>
                 <span className="pg-tag">No paid features</span>
               </div>
             </div>

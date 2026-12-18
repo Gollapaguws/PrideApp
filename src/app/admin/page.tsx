@@ -507,6 +507,7 @@ export default async function AdminPage({
           where: { id: { in: connectReportMessageIds } },
           select: {
             id: true,
+            kind: true,
             body: true,
             createdAt: true,
             removedAt: true,
@@ -921,7 +922,7 @@ export default async function AdminPage({
           {auditLogs.map((row) => (
             <article key={row.id} className="space-y-2 panel p-4 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{row.action}</span>
+                <span className="pg-chip">{row.action}</span>
                 <span className="font-medium">{row.entity}</span>
                 <span className="text-xs faint">{row.entityId}</span>
               </div>
@@ -935,13 +936,13 @@ export default async function AdminPage({
                   <div className="grid gap-2 pt-2 md:grid-cols-2">
                     <div>
                       <p className="faint">Before</p>
-                      <pre className="overflow-x-auto rounded border border-white/10 p-2">
+                      <pre className="overflow-x-auto rounded-none border border-white/10 p-2">
                         {row.before === null ? "—" : JSON.stringify(row.before, null, 2)}
                       </pre>
                     </div>
                     <div>
                       <p className="faint">After</p>
-                      <pre className="overflow-x-auto rounded border border-white/10 p-2">
+                      <pre className="overflow-x-auto rounded-none border border-white/10 p-2">
                         {row.after === null ? "—" : JSON.stringify(row.after, null, 2)}
                       </pre>
                     </div>
@@ -1032,14 +1033,14 @@ export default async function AdminPage({
             <li key={item.id} className="space-y-2 panel p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{item.email}</span>
-                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                <span className="pg-chip">
                   {item.role}
                 </span>
                 {item.status !== "active" ? (
-                  <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">{item.status}</span>
+                  <span className="pg-chip pg-chip--danger">{item.status}</span>
                 ) : null}
                 {isMuted(item.mutedUntil) ? (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                  <span className="pg-chip pg-chip--warn">
                     Muted until {muteLabel(item.mutedUntil)}
                   </span>
                 ) : null}
@@ -1066,12 +1067,12 @@ export default async function AdminPage({
                   >
                     {room.name}
                   </Link>
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{room.status}</span>
+                  <span className="pg-chip">{room.status}</span>
                   {room.isSample ? (
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Sample room</span>
+                    <span className="pg-chip pg-chip--warn">Sample room</span>
                   ) : null}
                   {room.ageRestricted ? (
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">ID check needed</span>
+                    <span className="pg-chip">ID check needed</span>
                   ) : null}
                   <span className="text-xs faint">
                     {room._count.members} of {room.maxMembers} members · {room._count.messages} messages
@@ -1095,11 +1096,11 @@ export default async function AdminPage({
                   >
                     {group.name}
                   </Link>
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                  <span className="pg-chip">
                     {group.country.flag ? `${group.country.flag} ` : ""}
                     {group.country.name}
                   </span>
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                  <span className="pg-chip">
                     {group.moderationState}
                   </span>
                   <span className="text-xs faint">
@@ -1118,19 +1119,19 @@ export default async function AdminPage({
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{contact.label}</span>
                 <span className="text-xs muted">{contact.region}</span>
-                <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{contact.kind}</span>
+                <span className="pg-chip">{contact.kind}</span>
                 {!contact.isActive ? (
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">Hidden</span>
+                  <span className="pg-chip">Hidden</span>
                 ) : null}
                 {contact.verifiedAt ? (
                   <span className="text-xs faint">
                     Checked {formatDate(contact.verifiedAt)}
                   </span>
                 ) : (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Not checked</span>
+                  <span className="pg-chip pg-chip--warn">Not checked</span>
                 )}
                 {contact.needsRecheck ? (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">Needs recheck</span>
+                  <span className="pg-chip pg-chip--warn">Needs recheck</span>
                 ) : null}
               </div>
               <SosForm
@@ -1166,11 +1167,11 @@ export default async function AdminPage({
                   ) : (
                     <span className="font-medium">{event.title}</span>
                   )}
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                  <span className="pg-chip">
                     {event.status}
                   </span>
                   {event.isSample ? (
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                    <span className="pg-chip pg-chip--warn">
                       Sample event
                     </span>
                   ) : null}
@@ -1231,11 +1232,11 @@ export default async function AdminPage({
                   ) : (
                     <span className="font-medium">{guide.title}</span>
                   )}
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                  <span className="pg-chip">
                     {guide.status}
                   </span>
                   {guide.isSample ? (
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                    <span className="pg-chip pg-chip--warn">
                       Sample guide
                     </span>
                   ) : null}
@@ -1284,11 +1285,11 @@ export default async function AdminPage({
                   ) : (
                     <span className="font-medium">{resource.name}</span>
                   )}
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                  <span className="pg-chip">
                     {resource.status}
                   </span>
                   {resource.isSample ? (
-                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs">
+                    <span className="pg-chip pg-chip--warn">
                       Sample entry
                     </span>
                   ) : null}
@@ -1359,7 +1360,7 @@ export default async function AdminPage({
                             <img
                               src={media(file.id)}
                               alt="Live selfie frame"
-                              className="h-36 w-48 rounded border border-white/10 object-cover"
+                              className="h-36 w-48 rounded-none border border-white/10 object-cover"
                             />
                           </a>
                         ))}
@@ -1375,7 +1376,7 @@ export default async function AdminPage({
                               <img
                                 src={media(file.id)}
                                 alt="ID photo page"
-                                className="h-36 w-56 rounded border border-white/10 object-cover"
+                                className="h-36 w-56 rounded-none border border-white/10 object-cover"
                               />
                             </a>
                           ))}
@@ -1392,7 +1393,7 @@ export default async function AdminPage({
                               <img
                                 src={media(file.id)}
                                 alt="ID back"
-                                className="h-36 w-56 rounded border border-white/10 object-cover"
+                                className="h-36 w-56 rounded-none border border-white/10 object-cover"
                               />
                             </a>
                           ))}
@@ -1470,11 +1471,11 @@ export default async function AdminPage({
                           {REPORT_REASONS[report.reason as keyof typeof REPORT_REASONS] ?? report.reason}
                         </span>
                         {isUrgentReport(report.reason) ? (
-                          <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                          <span className="pg-chip pg-chip--danger">
                             Urgent: same-day review
                           </span>
                         ) : null}
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                        <span className="pg-chip">
                           {report.state}
                         </span>
                         <span className="text-xs faint">
@@ -1487,7 +1488,7 @@ export default async function AdminPage({
                       </div>
                       {report.detail ? <p className="muted">“{report.detail}”</p> : null}
                       {profile ? (
-                        <div className="space-y-1 rounded border border-white/10 p-2 text-xs">
+                        <div className="space-y-1 rounded-none border border-white/10 p-2 text-xs">
                           <p className="faint">
                             Profile: {profile.displayName} ({profile.user.email}) · {profile.area}
                             {profile.user.status !== "active" ? ` · ${profile.user.status}` : ""}
@@ -1523,13 +1524,20 @@ export default async function AdminPage({
                         </div>
                       ) : null}
                       {message ? (
-                        <div className="space-y-1 rounded border border-white/10 p-2 text-xs">
+                        <div className="space-y-1 rounded-none border border-white/10 p-2 text-xs">
                           <p className="faint">
                             By {owner?.name} ({owner?.email})
                             {message.removedAt ? " · already removed" : ""}
                           </p>
                           <p className="whitespace-pre-wrap break-words">
-                            {message.removedAt ? "[removed]" : message.body}
+                            {message.removedAt
+                              ? "[removed]"
+                              : message.body ||
+                                (message.kind === "photo"
+                                  ? "[photo]"
+                                  : message.kind === "voice"
+                                    ? "[voice note]"
+                                    : "")}
                           </p>
                         </div>
                       ) : null}
@@ -1619,22 +1627,22 @@ export default async function AdminPage({
                   <li key={profile.id} className="space-y-2 panel p-4 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{profile.displayName}</span>
-                      <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                      <span className="pg-chip">
                         {profile.area}
                       </span>
                       {profile.hiddenByAdmin ? (
-                        <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                        <span className="pg-chip pg-chip--danger">
                           Hidden by admin
                         </span>
                       ) : profile.isVisible ? (
-                        <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-xs">Visible</span>
+                        <span className="pg-chip pg-chip--ok">Visible</span>
                       ) : (
-                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                        <span className="pg-chip">
                           Hidden by owner
                         </span>
                       )}
                       {profile.user.status !== "active" ? (
-                        <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                        <span className="pg-chip pg-chip--danger">
                           {profile.user.status}
                         </span>
                       ) : null}
@@ -1732,7 +1740,7 @@ export default async function AdminPage({
                   <span className="font-medium">
                     {REPORT_REASONS[report.reason as keyof typeof REPORT_REASONS] ?? report.reason}
                   </span>
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">{report.state}</span>
+                  <span className="pg-chip">{report.state}</span>
                   <span className="text-xs faint">
                     {report.targetType} report · {formatDate(report.createdAt)}
                     {report.reporter?.email ? ` · by ${report.reporter.email}` : ""}
@@ -1741,7 +1749,7 @@ export default async function AdminPage({
                 {report.detail ? <p className="muted">“{report.detail}”</p> : null}
                 {report.targetType === "message" ? (
                   message ? (
-                    <div className="rounded border border-white/10 p-2 text-xs">
+                    <div className="rounded-none border border-white/10 p-2 text-xs">
                       <p className="faint">
                         In {message.room.name} · by {author?.name} ({author?.email})
                         {message.deletedAt ? " · already removed" : ""}

@@ -64,7 +64,7 @@ export default function GroupJoin({
       </div>
       {notice ? <p className="text-xs faint">{notice}</p> : null}
       {error ? (
-        <p role="alert" className="text-xs text-red-300">
+        <p role="alert" className="text-xs text-[var(--magenta)]">
           {error}
         </p>
       ) : null}

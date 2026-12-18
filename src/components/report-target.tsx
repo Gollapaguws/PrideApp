@@ -21,7 +21,7 @@ export default function ReportTarget({
   targetType,
   targetId,
 }: {
-  targetType: "listing" | "event" | "connect_profile" | "connect_message";
+  targetType: "listing" | "event" | "user" | "connect_profile" | "connect_message";
   targetId: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -31,13 +31,16 @@ export default function ReportTarget({
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
-  const connect = targetType === "connect_profile" || targetType === "connect_message";
+  const connect =
+    targetType === "connect_profile" || targetType === "connect_message" || targetType === "user";
   const noun =
     targetType === "connect_profile"
       ? "profile"
       : targetType === "connect_message"
         ? "message"
-        : targetType;
+        : targetType === "user"
+          ? "person"
+          : targetType;
   const reasons = connect
     ? [...BASE_REASONS.slice(0, 4), UNDER_18, BASE_REASONS[4]]
     : BASE_REASONS;

@@ -10,7 +10,8 @@
     "db:push": "prisma db push",
     "policy:check": "node scripts/policy-check.mjs",
     "db:seed": "node prisma/seed.js",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:connect": "node --test tests/connect-messaging.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

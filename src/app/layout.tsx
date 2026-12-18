@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./globals.css";
 import "./landing.css";
 import "./pages.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const anton = Anton({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-jakarta",
+  weight: "400",
+  variable: "--font-anton",
   display: "swap",
 });
 
@@ -30,8 +30,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`antialiased ${jakarta.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth">
+      <body className={`antialiased ${anton.variable} ${inter.variable}`}>
+        <div className="lp-spine" aria-hidden="true" />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

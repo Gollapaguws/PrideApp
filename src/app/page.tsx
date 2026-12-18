@@ -12,12 +12,26 @@ export const metadata = {
     "PrideApp.Site is a global LGBTQ+ travel, nightlife, events and safe-spaces platform launching from Cape Town for WorldPride 2028. A discussion proposal, not a live or officially endorsed service.",
 };
 
+const IMG = {
+  hero: "https://media.base44.com/images/public/6b249547a55033d46a33b935/55627c749d46fb8949663c65fbdf11d2_generated_7d46a52d.jpg",
+  capeTown:
+    "https://media.base44.com/images/public/6b249547a55033d46a33b935/ffe74c14a6f1aa8caae94b6e27a002ca_generated_fa8887d4.jpg",
+  berlin:
+    "https://media.base44.com/images/public/6b249547a55033d46a33b935/6c257a5d7a557e6bd8bd5961ca41482c_generated_66793161.jpg",
+  saoPaulo:
+    "https://media.base44.com/images/public/6b249547a55033d46a33b935/48b8e1c17f961625c8b82dd76ddae237_generated_741f8134.jpg",
+  tokyo:
+    "https://media.base44.com/images/public/6b249547a55033d46a33b935/3bdb5c767bdfb80735094474cb5f5843_generated_788b6cad.jpg",
+};
+
 const CITIES = [
-  { name: "Berlin", slug: "berlin", img: "/landing/berlin.jpg", venues: "86 venues", tag: "Year-round nightlife" },
-  { name: "São Paulo", slug: "sao-paulo", img: "/landing/sao-paulo.jpg", venues: "74 venues", tag: "Pride month giant" },
-  { name: "Tokyo", slug: "tokyo", img: "/landing/tokyo.jpg", venues: "61 venues", tag: "Quiet corners & neon" },
-  { name: "Bangkok", slug: "bangkok", img: "/landing/bangkok.jpg", venues: "58 venues", tag: "Rooftops & river nights" },
+  { n: "02", name: "Berlin", slug: "berlin", img: IMG.berlin, venues: "86 venues", tag: "Year-round nightlife", hue: false },
+  { n: "03", name: "São Paulo", slug: "sao-paulo", img: IMG.saoPaulo, venues: "74 venues", tag: "Pride month giant", hue: false },
+  { n: "04", name: "Tokyo", slug: "tokyo", img: IMG.tokyo, venues: "61 venues", tag: "Quiet corners & neon", hue: false },
+  { n: "05", name: "Bangkok", slug: "bangkok", img: IMG.berlin, venues: "58 venues", tag: "Rooftops & river nights", hue: true },
 ];
+
+const JUMP_CITIES = ["Cape Town", "Berlin", "São Paulo", "Tokyo", "Bangkok"];
 
 const CATEGORIES = [
   { slug: "", label: "Any category" },
@@ -27,6 +41,15 @@ const CATEGORIES = [
   { slug: "health-wellness", label: "Health & care" },
   { slug: "safety-legal", label: "Safety & legal" },
   { slug: "connect-dating", label: "Community" },
+];
+
+const PARTNER_SLOTS: Array<[string, string]> = [
+  ["Hotels & stays", "Founding slots open"],
+  ["Bars & clubs", "Founding slots open"],
+  ["Tour operators", "Founding slots open"],
+  ["Health clinics", "Free NGO listing"],
+  ["Community NGOs", "Free NGO listing"],
+  ["Travel partners", "Founding slots open"],
 ];
 
 const FALLBACK_EVENTS: LandingEvent[] = [
@@ -71,30 +94,54 @@ export default async function HomePage() {
 
   return (
     <div className="lp">
-      {/* 2. Hero */}
+      {/* Hero */}
       <section className="lp-hero">
         <div className="lp-hero-bg">
           <Image
-            src="/landing/hero-cape-town.jpg"
-            alt="Friends laughing at a Cape Town street party at dusk with Table Mountain behind"
+            src={IMG.hero}
+            alt="Crowd at a Cape Town street party at dusk with Table Mountain silhouette"
             fill
             priority
             sizes="100vw"
           />
         </div>
+        <div className="lp-scrim" aria-hidden="true" />
+
         <div className="lp-wrap lp-hero-inner">
-          <span className="lp-eyebrow">
-            <span className="lp-dot" aria-hidden="true" />
+          <span className="lp-eyebrow lp-lab">
+            <i className="lp-dot" aria-hidden="true" />
             Cape Town · WorldPride 2028
           </span>
-          <h1>
-            Every city. Every story. <em>Every pride.</em>
+
+          <h1 className="lp-cond">
+            <span>
+              <b>Every city.</b>
+            </span>
+            <span>
+              <b>Every story.</b>
+            </span>
+            <span>
+              <b>Every pride.</b>
+            </span>
           </h1>
+
           <p className="lp-hero-sub">
             Find the bars, stays, clinics and people that welcome you as you are — in Cape Town
             for WorldPride 2028, and in the cities you love all year round.
           </p>
+        </div>
 
+        <div className="lp-hero-index lp-cond">
+          <span className="lp-lab">Jump to:</span>
+          {JUMP_CITIES.map((city, i) => (
+            <a key={city} href="#cities">
+              <i>{String(i + 1).padStart(2, "0")}</i>
+              {city}
+            </a>
+          ))}
+        </div>
+
+        <div className="lp-hero-foot">
           <form className="lp-search" action="/directory" method="get" role="search">
             <div className="lp-search-field">
               <label htmlFor="lp-city">City</label>
@@ -114,14 +161,14 @@ export default async function HomePage() {
                 ))}
               </select>
             </div>
-            <button type="submit" className="lp-btn lp-btn--magenta lp-search-submit">
+            <button type="submit" className="lp-btn lp-search-submit">
               Search
             </button>
           </form>
 
           <div className="lp-chips">
-            <span className="lp-chips-label">Jump to:</span>
-            {["Cape Town", "Berlin", "São Paulo", "Tokyo", "Bangkok"].map((city) => (
+            <span className="lp-lab">Jump to:</span>
+            {JUMP_CITIES.map((city) => (
               <a key={city} href="#cities" className="lp-chip">
                 <i aria-hidden="true" />
                 {city}
@@ -137,13 +184,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. City grid */}
-      <section className="lp-sec lp-sec--chalk" id="cities">
+      {/* City strip */}
+      <section className="lp-sec" id="cities">
         <div className="lp-wrap">
           <div className="lp-sec-head">
             <div>
-              <p className="lp-kicker">Where to next</p>
-              <h2>Five cities on the Pride trail.</h2>
+              <p className="lp-kicker lp-lab">Where to next</p>
+              <h2 className="lp-cond">Five cities on the Pride trail.</h2>
               <div className="lp-hr" aria-hidden="true" />
               <p className="lp-lead">
                 Start in Cape Town, then follow the trail to the cities our community calls home.
@@ -154,63 +201,66 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="lp-cities">
-            <Link href="/directory" className="lp-city lp-city--feature">
-              <Image
-                src="/landing/cape-town.jpg"
-                alt="Colourful Bo-Kaap street in Cape Town with Table Mountain behind"
-                fill
-                sizes="(max-width: 920px) 100vw, 40vw"
-              />
-              <div className="lp-city-body">
-                <div>
-                  <p className="lp-city-label">Launch city · WorldPride 2028</p>
-                  <h3>Cape Town</h3>
-                  <div className="lp-city-meta">
-                    <span className="lp-city-count">132 venues</span>
+          <div className="lp-vp">
+            <div className="lp-strip">
+              <Link href="/directory" className="lp-post lp-post--ft">
+                <Image src={IMG.capeTown} alt="Cape Town portrait poster" fill sizes="400px" />
+                <div className="lp-sc" aria-hidden="true" />
+                <span className="lp-n lp-cond">01</span>
+                <span className="lp-go" aria-hidden="true">
+                  →
+                </span>
+                <div className="lp-bd">
+                  <p className="lp-lab">Launch city · WorldPride 2028</p>
+                  <h3 className="lp-cond">Cape Town</h3>
+                  <div className="lp-m">
+                    <span>132 venues</span>
                     <span>48 events this season</span>
                   </div>
                 </div>
-                <span className="lp-city-go" aria-hidden="true">
-                  →
-                </span>
-              </div>
-            </Link>
+              </Link>
 
-            {CITIES.map((city) => (
-              <Link key={city.slug} href={`/directory?q=${encodeURIComponent(city.name)}`} className="lp-city">
-                <Image
-                  src={city.img}
-                  alt={`${city.name} at night`}
-                  fill
-                  sizes="(max-width: 600px) 100vw, (max-width: 920px) 50vw, 30vw"
-                />
-                <div className="lp-city-body">
-                  <div>
-                    <p className="lp-city-label">{city.tag}</p>
-                    <h3>{city.name}</h3>
-                    <div className="lp-city-meta">
-                      <span className="lp-city-count">{city.venues}</span>
-                    </div>
-                  </div>
-                  <span className="lp-city-go" aria-hidden="true">
+              {CITIES.map((city) => (
+                <Link
+                  key={city.slug}
+                  href={`/directory?q=${encodeURIComponent(city.name)}`}
+                  className="lp-post"
+                  style={city.hue ? { background: "#1a0b14" } : undefined}
+                >
+                  <Image
+                    src={city.img}
+                    alt={`${city.name} at night`}
+                    fill
+                    sizes="320px"
+                    style={city.hue ? { filter: "hue-rotate(40deg)" } : undefined}
+                  />
+                  <div className="lp-sc" aria-hidden="true" />
+                  <span className="lp-n lp-cond">{city.n}</span>
+                  <span className="lp-go" aria-hidden="true">
                     →
                   </span>
-                </div>
-              </Link>
-            ))}
+                  <div className="lp-bd">
+                    <p className="lp-lab">{city.tag}</p>
+                    <h3 className="lp-cond">{city.name}</h3>
+                    <div className="lp-m">
+                      <span>{city.venues}</span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
           <p className="lp-note">Early venue counts from the pilot sample. Final numbers are checked before launch.</p>
         </div>
       </section>
 
-      {/* 4. Map preview */}
-      <section className="lp-sec lp-sec--dark" id="safe-spaces">
+      {/* Safe spaces */}
+      <section className="lp-sec lp-sec--chalk" id="safe-spaces">
         <div className="lp-wrap">
           <div className="lp-sec-head">
             <div>
-              <p className="lp-kicker">Safe spaces</p>
-              <h2>Know it is safe before you walk in.</h2>
+              <p className="lp-kicker lp-lab">Safe spaces</p>
+              <h2 className="lp-cond">Know it is safe before you walk in.</h2>
               <div className="lp-hr" aria-hidden="true" />
               <p className="lp-lead">
                 Every space carries a label checked by our team. A label is earned, never bought.
@@ -221,14 +271,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Events calendar */}
-      <section className="lp-sec lp-sec--chalk" id="events">
+      {/* Events */}
+      <section className="lp-sec" id="events">
         <span id="worldpride" style={{ display: "block", scrollMarginTop: "90px" }} aria-hidden="true" />
         <div className="lp-wrap">
           <div className="lp-sec-head">
             <div>
-              <p className="lp-kicker">Events &amp; Pride calendar · WorldPride 2028</p>
-              <h2>Something happening every night.</h2>
+              <p className="lp-kicker lp-lab">Events &amp; Pride calendar · WorldPride 2028</p>
+              <h2 className="lp-cond">Something happening every night.</h2>
               <div className="lp-hr" aria-hidden="true" />
               <p className="lp-lead">
                 Parties, marches, markets and quiet mornings. Save what you like, then plan the trip.
@@ -243,139 +293,117 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6. Mobile app showcase */}
-      <section className="lp-sec lp-sec--dark" id="app">
-        <div className="lp-wrap lp-app-grid">
-          <div>
-            <p className="lp-kicker">In your pocket</p>
-            <h2>The whole city, one tap away.</h2>
-            <div className="lp-hr" aria-hidden="true" />
-            <ul className="lp-app-list">
-              <li>Find verified safe spaces near you, day or night.</li>
-              <li>Save events to your trip and get a reminder before doors open.</li>
-              <li>Emergency numbers are always free and never behind a paywall.</li>
-              <li>Your data is never sold. No ads, no tracking for profit.</li>
-            </ul>
+      {/* App + partners sheet */}
+      <section className="lp-sheet" id="app">
+        <div className="lp-sa">
+          <p className="lp-kicker lp-lab">In your pocket</p>
+          <h2 className="lp-cond">The whole city, one tap away.</h2>
+          <div className="lp-hr" aria-hidden="true" />
 
-            <div className="lp-stores" aria-label="Store availability">
-              <span className="lp-store">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M16.4 12.7c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .7 1.1 1.6 2.3 2.8 2.3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.4-.9-2.4-3.8zM14.2 5.9c.6-.8 1-1.8.9-2.9-.9.1-2 .6-2.7 1.4-.6.7-1 1.8-.9 2.8 1 .1 2-.6 2.7-1.3z" />
-                </svg>
-                <span>
-                  <small>Coming 2028</small>
-                  <strong>App Store</strong>
-                </span>
+          <ul className="lp-al">
+            <li>Find verified safe spaces near you, day or night.</li>
+            <li>Save events to your trip and get a reminder before doors open.</li>
+            <li>Emergency numbers are always free and never behind a paywall.</li>
+            <li>Your data is never sold. No ads, no tracking for profit.</li>
+          </ul>
+
+          <div className="lp-st" aria-label="Store availability">
+            <span className="lp-store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.4 12.7c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.3.8-.7 0-1.7-.8-2.9-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .7 1.1 1.6 2.3 2.8 2.3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.4-.9-2.4-3.8zM14.2 5.9c.6-.8 1-1.8.9-2.9-.9.1-2 .6-2.7 1.4-.6.7-1 1.8-.9 2.8 1 .1 2-.6 2.7-1.3z" />
+              </svg>
+              <span>
+                <small>Coming 2028</small>
+                <strong>App Store</strong>
               </span>
-              <span className="lp-store">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M4 3.2v17.6c0 .5.6.8 1 .5l9.3-9.3L5 2.7c-.4-.3-1 0-1 .5zm11 6.1L6.4 2.1l10.9 6.2-.3 1zM17.5 9l2.8 1.6c.8.5.8 1.6 0 2.1L17.5 14 15 12l2.5-3zM6.4 21.9l8.6-5.2.3 1-8.9 4.2z" />
-                </svg>
-                <span>
-                  <small>Coming 2028</small>
-                  <strong>Google Play</strong>
-                </span>
+            </span>
+            <span className="lp-store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M4 3.2v17.6c0 .5.6.8 1 .5l9.3-9.3L5 2.7c-.4-.3-1 0-1 .5zm11 6.1L6.4 2.1l10.9 6.2-.3 1zM17.5 9l2.8 1.6c.8.5.8 1.6 0 2.1L17.5 14 15 12l2.5-3zM6.4 21.9l8.6-5.2.3 1-8.9 4.2z" />
+              </svg>
+              <span>
+                <small>Coming 2028</small>
+                <strong>Google Play</strong>
               </span>
+            </span>
+          </div>
+
+          <div className="lp-qr">
+            <div className="lp-q">
+              <Image src="/landing/qr.png" alt="QR code that opens prideapp.site" width={90} height={90} />
             </div>
-
-            <div className="lp-qr-card">
-              <Image src="/landing/qr.png" alt="QR code that opens prideapp.site" width={106} height={106} />
-              <div>
-                <strong>Scan to open the pilot.</strong>
-                <p>
-                  The web app works right now at <em>prideapp.site</em>. Native apps follow for
-                  WorldPride 2028.
-                </p>
-              </div>
+            <div>
+              <strong>Scan to open the pilot.</strong>
+              <p>
+                The web app works right now at <em>prideapp.site</em>. Native apps follow for
+                WorldPride 2028.
+              </p>
             </div>
           </div>
 
-          <div className="lp-phone-wrap">
-            <div className="lp-phone" aria-hidden="true">
-              <div className="lp-screen">
-                <div className="lp-notch" />
-                <div className="lp-screen-top">
-                  <Image src="/logo-mark.png" alt="" width={22} height={31} />
-                  <span>PrideApp.Site</span>
-                </div>
-                <div className="lp-mini-search">Search Cape Town…</div>
-                <div className="lp-mini-map">
-                  <Image src="/logo-mark.png" alt="" width={18} height={26} />
-                </div>
-                <div className="lp-mini-card">
-                  <div className="lp-mini-row">
-                    <strong>Zer021 Social Club</strong>
-                    <span className="lp-badge lp-badge--verified" style={{ fontSize: "9px", padding: "3px 7px" }}>
-                      Verified Safe
-                    </span>
-                  </div>
-                  <small>De Waterkant · Open now</small>
-                </div>
-                <div className="lp-mini-card">
-                  <div className="lp-mini-row">
-                    <strong>Drag brunch</strong>
-                    <span className="lp-badge lp-badge--soft" style={{ fontSize: "9px", padding: "3px 7px" }}>
-                      Saved
-                    </span>
-                  </div>
-                  <small>7 Feb · De Waterkant</small>
-                </div>
-                <div className="lp-mini-card">
-                  <div className="lp-mini-row">
-                    <strong>Emergency help</strong>
-                    <span style={{ color: "#ff9bbb", fontWeight: 700, fontSize: "11px" }}>Always free</span>
-                  </div>
-                  <small>One tap to a helpline</small>
-                </div>
+          <div className="lp-ph" aria-hidden="true">
+            <div className="lp-nt" />
+            <div className="lp-stp">
+              <Image src="/logo-mark.png" alt="" width={14} height={20} />
+              <span>PrideApp.Site</span>
+            </div>
+            <div className="lp-ms">Search Cape Town…</div>
+            <div className="lp-mm">
+              <Image src="/logo-mark.png" alt="" width={14} height={20} />
+            </div>
+            <div className="lp-mc">
+              <div className="lp-mr">
+                <strong>Zer021 Social Club</strong>
+                <span className="lp-bdg">Verified Safe</span>
               </div>
+              <small>De Waterkant · Open now</small>
+            </div>
+            <div className="lp-mc">
+              <div className="lp-mr">
+                <strong>Drag brunch</strong>
+                <span className="lp-bdg lp-bdg--s">Saved</span>
+              </div>
+              <small>7 Feb · De Waterkant</small>
+            </div>
+            <div className="lp-mc">
+              <div className="lp-mr">
+                <strong>Emergency help</strong>
+                <span className="lp-free">Always free</span>
+              </div>
+              <small>One tap to a helpline</small>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* 7. Partners strip */}
-      <section className="lp-sec lp-sec--chalk" id="venues">
-        <div className="lp-wrap lp-partners">
-          <div>
-            <p className="lp-kicker">Founding Partners &amp; Venues</p>
-            <h2>Open your doors to the world.</h2>
-            <div className="lp-hr" aria-hidden="true" />
-            <p className="lp-lead">
-              Founding venues, hotels, clinics and community groups help shape the pilot. Free
-              listings for NGOs and essential care. No sponsor can buy a trust label.
-            </p>
-            <div style={{ marginTop: "26px", display: "flex", flexWrap: "wrap", gap: "10px" }}>
-              <Link href="/directory/submit" className="lp-btn lp-btn--magenta">
-                List Your Venue
-              </Link>
-              <Link href="/directory" className="lp-btn lp-btn--outline-ink">
-                See who is listed
-              </Link>
-            </div>
+        <div className="lp-sb" id="venues">
+          <p className="lp-kicker lp-lab">Founding Partners &amp; Venues</p>
+          <h2 className="lp-cond">Open your doors to the world.</h2>
+          <div className="lp-hr" aria-hidden="true" />
+          <p className="lp-lead">
+            Founding venues, hotels, clinics and community groups help shape the pilot. Free
+            listings for NGOs and essential care. No sponsor can buy a trust label.
+          </p>
+          <div className="lp-bt">
+            <Link href="/directory/submit" className="lp-btn">
+              List Your Venue
+            </Link>
+            <Link href="/directory" className="lp-btn lp-btn--outline-ink">
+              See who is listed
+            </Link>
           </div>
-          <div>
-            <div className="lp-partner-grid">
-              {[
-                ["Hotels & stays", "Founding slots open"],
-                ["Bars & clubs", "Founding slots open"],
-                ["Tour operators", "Founding slots open"],
-                ["Health clinics", "Free NGO listing"],
-                ["Community NGOs", "Free NGO listing"],
-                ["Travel partners", "Founding slots open"],
-              ].map(([title, note]) => (
-                <div key={title} className="lp-partner-slot">
-                  {title}
-                  <small>{note}</small>
-                </div>
-              ))}
-            </div>
-            <p className="lp-note">
-              Partner names are shown only with permission. Sample layout for the proposal deck.
-            </p>
+          <div className="lp-pg">
+            {PARTNER_SLOTS.map(([title, note]) => (
+              <div key={title} className="lp-ps">
+                {title}
+                <small>{note}</small>
+              </div>
+            ))}
           </div>
+          <p className="lp-note">
+            Partner names are shown only with permission. Sample layout for the proposal deck.
+          </p>
         </div>
       </section>
-
     </div>
   );
 }

@@ -39,7 +39,9 @@ location. It is adult-only and verified-only.
   sorting by "distance" or "online now". No "last active" is shown.
 - Interest: tap "Interested". If the other person also taps it, a match opens.
   If not, the other person never sees the tap.
-- Matched chat: text only. No images, no voice notes, no links previews in v1.
+- Matched chat: text, one photo or a voice note per message, delivered live in
+  both directions with a typing line and "Seen" on your last message. No link
+  previews, no files, no live location.
 - Safety: block, report, SOS link, "Share my plan" (a text summary the user
   copies and sends to a trusted contact, with no live location).
 - Admin: a `Connect` tab in `/admin` for reports, photo review and account
@@ -85,8 +87,10 @@ location. It is adult-only and verified-only.
 5. Open a profile: photo, name, age, area, bio, prompts. Buttons: Interested,
    Block, Report.
 6. If both tap Interested: a match row and a chat open. Both see "You matched".
-7. Chat: text only, slow mode after the first messages, clear block and report
-   actions, SOS link in the header. An unmatched user cannot send.
+7. Chat: text, photos and voice notes on a live feed (new messages, typing and
+   Seen arrive without a refresh), slow mode after the first messages, a Safety
+   panel with block, report, unmatch and a screenshot warning, SOS in the header.
+   An unmatched user cannot send.
 8. Either person can unmatch (chat hides at once for both, kept for moderation
    only), block or report.
 
@@ -104,8 +108,13 @@ All tables are new and prefixed `Connect`.
 - `ConnectMatch`: `id`, `userAId`, `userBId` (stored in sorted order, unique),
   `createdAt`, `closedAt`, `closedByUserId`. A match is created when the
   second interest arrives.
-- `ConnectMessage`: `id`, `matchId`, `senderId`, `body`, `createdAt`,
-  `removedAt`, `removedById`. Text only, max 1000 characters.
+- `ConnectMessage`: `id`, `matchId`, `senderId`, `kind` (`text` | `photo` |
+  `voice`), `body` (max 1000 characters, empty for media), `mediaPath`,
+  `mediaMime`, `mediaBytes`, `durationMs` (voice only), `readAt`, `createdAt`,
+  `removedAt`, `removedById`. Media lives on the private Connect volume and is
+  served only to the two people in the match, with `no-store`.
+- `ConnectTyping`: `matchId`, `userId`, `updatedAt`. One row per person per
+  match, ignored once older than a few seconds.
 - `ConnectBlock` reuses the existing block table if possible; else a
   `ConnectBlock` row. A block hides both sides from each other in Discover and
   chat and explains nothing to the other person.

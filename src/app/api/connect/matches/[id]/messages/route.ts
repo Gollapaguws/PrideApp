@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { AuthError } from "@/lib/age-gate";
+import { CONNECT_LIMITS, connectEnabled, isActiveConnectMember, requireConnectUser } from "@/lib/connect";
 import {
-  CONNECT_CLOSED_MESSAGE,
-  CONNECT_LIMITS,
-  connectEnabled,
-  isActiveConnectMember,
-  requireConnectUser,
-} from "@/lib/connect";
-import { getBlockedIds } from "@/lib/moderation";
+  chatMessageSelect,
+  markChatRead,
+  openChat,
+  sendLimitError,
+  serialiseChatMessage,
+} from "@/lib/connect-chat";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -22,59 +22,39 @@ function fail(error: unknown) {
 
 type Context = { params: Promise<{ id: string }> };
 
-function partnerOf(match: { userAId: string; userBId: string }, me: string) {
-  return match.userAId === me ? match.userBId : match.userAId;
-}
-
-async function findMyMatch(id: string, userId: string) {
-  const match = await prisma.connectMatch.findUnique({
-    where: { id },
-    select: { id: true, userAId: true, userBId: true, closedAt: true },
-  });
-  if (!match) return null;
-  if (match.userAId !== userId && match.userBId !== userId) return null;
-  return match;
-}
-
 // Read the chat. Both people must be in the match and not blocked either way.
+// Opening it marks the other person's messages as read.
 export async function GET(_request: Request, context: Context) {
   try {
     if (!connectEnabled()) return NextResponse.json({ error: "Not found." }, { status: 404 });
     const user = await requireConnectUser();
     const { id } = await context.params;
 
-    const match = await findMyMatch(id, user.id);
-    if (!match) return NextResponse.json({ error: "No such chat." }, { status: 404 });
-    if (match.closedAt) return NextResponse.json({ error: CONNECT_CLOSED_MESSAGE }, { status: 403 });
-
-    const blockedIds = await getBlockedIds(user.id);
-    if (blockedIds.includes(partnerOf(match, user.id))) {
-      return NextResponse.json({ error: "No such chat." }, { status: 404 });
+    const chat = await openChat(id, user.id);
+    if ("error" in chat) {
+      return NextResponse.json({ error: chat.error }, { status: chat.status });
     }
 
     const rows = await prisma.connectMessage.findMany({
-      where: { matchId: match.id },
+      where: { matchId: chat.match.id },
       orderBy: { createdAt: "asc" },
       take: 200,
-      select: { id: true, senderId: true, body: true, createdAt: true, removedAt: true },
+      select: chatMessageSelect,
     });
+
+    await markChatRead(chat.match.id, chat.partnerId);
 
     return NextResponse.json({
       ok: true,
-      messages: rows.map((row) => ({
-        id: row.id,
-        body: row.removedAt ? "[removed]" : row.body,
-        mine: row.senderId === user.id,
-        createdAt: row.createdAt.toISOString(),
-        removed: Boolean(row.removedAt),
-      })),
+      messages: rows.map((row) => serialiseChatMessage(row, user.id)),
     });
   } catch (error) {
     return fail(error);
   }
 }
 
-// Send a text message (1 to 1000 characters, text only).
+// Send a text message (1 to 1000 characters). Photos and voice notes go to the
+// media route and share the same slow mode and daily caps.
 //
 // Limits: the first 5 messages in a new match have no slow mode; after that
 // there is a 30-second slow mode between your own messages. Across all chats a
@@ -86,14 +66,12 @@ export async function POST(request: Request, context: Context) {
     const user = await requireConnectUser();
     const { id } = await context.params;
 
-    const match = await findMyMatch(id, user.id);
-    if (!match) return NextResponse.json({ error: "No such chat." }, { status: 404 });
-    if (match.closedAt) return NextResponse.json({ error: CONNECT_CLOSED_MESSAGE }, { status: 403 });
-
-    const partnerId = partnerOf(match, user.id);
-    const blockedIds = await getBlockedIds(user.id);
-    if (blockedIds.includes(partnerId) || !(await isActiveConnectMember(partnerId))) {
-      return NextResponse.json({ error: CONNECT_CLOSED_MESSAGE }, { status: 403 });
+    const chat = await openChat(id, user.id);
+    if ("error" in chat) {
+      return NextResponse.json({ error: chat.error }, { status: chat.status });
+    }
+    if (!(await isActiveConnectMember(chat.partnerId))) {
+      return NextResponse.json({ error: "This chat is closed." }, { status: 403 });
     }
 
     const payload = (await request.json().catch(() => null)) as { body?: unknown } | null;
@@ -105,61 +83,23 @@ export async function POST(request: Request, context: Context) {
       );
     }
 
-    const now = Date.now();
-    const minuteAgo = new Date(now - 60 * 1000);
-    const dayAgo = new Date(now - 24 * 60 * 60 * 1000);
-
-    const [sentInMatch, lastInMatch, lastMinute, lastDay] = await Promise.all([
-      prisma.connectMessage.count({ where: { matchId: match.id, senderId: user.id } }),
-      prisma.connectMessage.findFirst({
-        where: { matchId: match.id, senderId: user.id },
-        orderBy: { createdAt: "desc" },
-        select: { createdAt: true },
-      }),
-      prisma.connectMessage.count({ where: { senderId: user.id, createdAt: { gte: minuteAgo } } }),
-      prisma.connectMessage.count({ where: { senderId: user.id, createdAt: { gte: dayAgo } } }),
-    ]);
-
-    if (sentInMatch >= CONNECT_LIMITS.freeMessagesPerMatch && lastInMatch) {
-      const waitMs = lastInMatch.createdAt.getTime() + CONNECT_LIMITS.slowModeSeconds * 1000 - now;
-      if (waitMs > 0) {
-        const wait = Math.ceil(waitMs / 1000);
-        return NextResponse.json(
-          { error: `Slow mode: wait ${wait} more ${wait === 1 ? "second" : "seconds"}.` },
-          { status: 429, headers: { "retry-after": String(wait) } },
-        );
-      }
-    }
-
-    if (lastMinute >= CONNECT_LIMITS.messagesPerMinute) {
+    const limited = await sendLimitError(chat.match.id, user.id);
+    if (limited) {
+      const { error, status, retryAfter } = limited;
       return NextResponse.json(
-        { error: `You reached the limit of ${CONNECT_LIMITS.messagesPerMinute} messages a minute.` },
-        { status: 429 },
-      );
-    }
-    if (lastDay >= CONNECT_LIMITS.messagesPerDay) {
-      return NextResponse.json(
-        { error: `You reached the limit of ${CONNECT_LIMITS.messagesPerDay} messages a day.` },
-        { status: 429 },
+        { error },
+        { status, ...(retryAfter ? { headers: { "retry-after": String(retryAfter) } } : {}) },
       );
     }
 
     const created = await prisma.connectMessage.create({
-      data: { matchId: match.id, senderId: user.id, body },
-      select: { id: true, body: true, createdAt: true },
+      data: { matchId: chat.match.id, senderId: user.id, kind: "text", body },
+      select: chatMessageSelect,
     });
+    await prisma.connectTyping.deleteMany({ where: { matchId: chat.match.id, userId: user.id } });
 
     return NextResponse.json(
-      {
-        ok: true,
-        message: {
-          id: created.id,
-          body: created.body,
-          mine: true,
-          createdAt: created.createdAt.toISOString(),
-          removed: false,
-        },
-      },
+      { ok: true, message: serialiseChatMessage(created, user.id) },
       { status: 201 },
     );
   } catch (error) {

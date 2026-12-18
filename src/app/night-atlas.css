@@ -1,0 +1,21 @@
+/* Night Atlas theme: the single source of truth for the palette.
+   Obsidian ground, cream paper, magenta and lime signal. Every page theme
+   (globals, pages, the Pride Connect chat) aliases these values instead of
+   repeating hex codes, so a palette change happens in one place. */
+:root {
+  --na-obsidian: #0b0b10;
+  --na-obsidian-2: #12121a;
+  --na-obsidian-3: #1b1b25;
+  --na-chalk: #f4efe6;
+  --na-chalk-dim: #b9b1a8;
+  --na-ink-dim: #5c5560;
+  --na-magenta: #ff2d6f;
+  --na-magenta-bright: #ff5a8c;
+  --na-magenta-deep: #c4124d;
+  --na-lime: #c8ff3d;
+  --na-lime-bright: #dcff7a;
+  --na-horizon: linear-gradient(90deg, var(--na-magenta) 0%, var(--na-lime) 100%);
+  --na-line-dark: rgba(244, 239, 230, 0.14);
+  --na-line-dark-strong: rgba(244, 239, 230, 0.28);
+  --na-line-chalk: #d8d0c4;
+}

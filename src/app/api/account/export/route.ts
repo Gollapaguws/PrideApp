@@ -192,7 +192,7 @@ export async function GET() {
       prisma.connectMessage.findMany({
         where: { senderId: user.id },
         orderBy: { createdAt: "asc" },
-        select: { matchId: true, body: true, createdAt: true, removedAt: true },
+        select: { matchId: true, kind: true, body: true, createdAt: true, removedAt: true },
       }),
     ]);
 

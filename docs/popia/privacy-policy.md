@@ -190,16 +190,21 @@ Pride Connect is off in the pilot. When it is switched on:
 - **Area only.** You choose one area from a fixed list. The app does not
   collect GPS, coordinates, distance or a map pin.
 - **Consent first.** A chat opens only when two people each tap
-  "Interested". A one-way tap is never shown to the other person. Chats are
-  text only and can be unmatched, blocked or reported at any time.
-- **Private photos.** Dating photos sit on a private storage volume. They are
-  served only to a signed-in verified adult on Pride Connect, with no public
-  link and no cache. Admin views of a reported photo are logged.
+  "Interested". A one-way tap is never shown to the other person. A message
+  can be text, a photo or a voice note of up to 60 seconds. Shared media is
+  stored privately and served only to the two people in that chat, with no
+  public link and no cache. Either person can still save or screenshot what
+  they receive. Block, report and unmatch work the same for every message
+  type.
+- **Private dating photos.** Dating photos sit on a private storage volume.
+  They are served only to a signed-in verified adult on Pride Connect, with
+  no public link and no cache. Admin views of a reported photo are logged.
 - **No age or last-active data.** We do not store your age or date of birth
   on Pride Connect, and we do not record when you were last active.
-- **Limits we tell you plainly.** Screenshots cannot be blocked. We never
-  store ID numbers, so a banned person may try to sign up again; the check
-  fee and manual review are the practical brake.
+- **Limits we tell you plainly.** Screenshots cannot be blocked. A photo
+  blurs while the tab is in the background, but that is a small deterrent
+  only. We never store ID numbers, so a banned person may try to sign up
+  again; the check fee and manual review are the practical brake.
 
 [Lawyer to review this section and the dating parts of the retention
 schedule before Pride Connect is switched on.]
