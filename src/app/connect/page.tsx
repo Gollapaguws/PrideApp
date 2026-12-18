@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connectEnabled, CONNECT_NAME, getConnectAccess } from "@/lib/connect";
+import {
+  connectEnabled,
+  CONNECT_NAME,
+  CONNECT_PENDING_MESSAGE,
+  getConnectAccess,
+} from "@/lib/connect";
 import { prisma } from "@/lib/prisma";
 import { ConnectConsent } from "./connect-forms";
 
@@ -14,6 +19,7 @@ export const metadata: Metadata = {
 
 const RULES = [
   "Verified adults only. Every person passed the identity and age check.",
+  "No account starts with access. An admin approves the ID photo and the liveness check first.",
   "One area you choose. No GPS, no map pin, no distance.",
   "Both people must tap Interested before a chat opens. No cold messages.",
   "Fixed tags from a list. No free text filters.",
@@ -86,6 +92,18 @@ export default async function ConnectPage() {
                 </p>
                 <Link href="/account#adult-check" className="pg-btn pg-btn--magenta">
                   Pass the adult check
+                </Link>
+              </div>
+            ) : null}
+
+            {access.state === "pending" ? (
+              <div className="pg-card pg-card--plain" style={{ padding: 20 }}>
+                <p style={{ color: "var(--pg-dark-muted)", marginBottom: 10 }}>
+                  {CONNECT_PENDING_MESSAGE} No account starts with chat access, not even a registered
+                  one. You can check again later, or start a new check if the last one was denied.
+                </p>
+                <Link href="/account#adult-check" className="pg-btn pg-btn--ghost">
+                  See my check
                 </Link>
               </div>
             ) : null}
