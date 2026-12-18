@@ -1,38 +1,40 @@
 @import "tailwindcss";
+@import "./night-atlas.css";
 
 /* PrideApp.Site design system: Night Atlas. Obsidian ground, cream paper,
-   magenta and lime signal. Condensed uppercase display type, square edges. */
+   magenta and lime signal. Condensed uppercase display type, square edges.
+   The palette itself lives in night-atlas.css; these are page-level aliases. */
 :root {
-  --obsidian: #0b0b10;
-  --obsidian-2: #12121a;
-  --obsidian-3: #1b1b25;
-  --chalk: #f4efe6;
-  --magenta: #ff2d6f;
-  --magenta-deep: #c4124d;
-  --lime: #c8ff3d;
-  --coral: #ff2d6f;
-  --gold: #c8ff3d;
-  --mint: #c8ff3d;
-  --indigo: #ff2d6f;
-  --horizon: linear-gradient(90deg, #ff2d6f 0%, #c8ff3d 100%);
-  --ink: #0b0b10;
-  --ink-dim: #5c5560;
-  --dark-dim: #b9b1a8;
-  --line-dark: rgba(244, 239, 230, 0.14);
-  --line-chalk: #d8d0c4;
+  --obsidian: var(--na-obsidian);
+  --obsidian-2: var(--na-obsidian-2);
+  --obsidian-3: var(--na-obsidian-3);
+  --chalk: var(--na-chalk);
+  --magenta: var(--na-magenta);
+  --magenta-deep: var(--na-magenta-deep);
+  --lime: var(--na-lime);
+  --coral: var(--na-magenta);
+  --gold: var(--na-lime);
+  --mint: var(--na-lime);
+  --indigo: var(--na-magenta);
+  --horizon: var(--na-horizon);
+  --ink: var(--na-obsidian);
+  --ink-dim: var(--na-ink-dim);
+  --dark-dim: var(--na-chalk-dim);
+  --line-dark: var(--na-line-dark);
+  --line-chalk: var(--na-line-chalk);
   /* Old token names, kept so existing pages pick up the new palette. */
-  --plum: #0b0b10;
-  --plum-2: #12121a;
-  --plum-3: #1b1b25;
-  --cream: #f4efe6;
-  --cream-dim: #b9b1a8;
-  --pink: #ff2d6f;
-  --cyan: #c8ff3d;
+  --plum: var(--na-obsidian);
+  --plum-2: var(--na-obsidian-2);
+  --plum-3: var(--na-obsidian-3);
+  --cream: var(--na-chalk);
+  --cream-dim: var(--na-chalk-dim);
+  --pink: var(--na-magenta);
+  --cyan: var(--na-lime);
   --line: rgba(244, 239, 230, 0.16);
-  --panel: #12121a;
+  --panel: var(--na-obsidian-2);
   --panel-2: #16161d;
-  --panel-3: #1b1b25;
-  --line-cream: rgba(244, 239, 230, 0.14);
+  --panel-3: var(--na-obsidian-3);
+  --line-cream: var(--na-line-dark);
   --line-cream-2: rgba(244, 239, 230, 0.3);
   --line-ink: rgba(11, 11, 16, 0.25);
   --serif: Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;

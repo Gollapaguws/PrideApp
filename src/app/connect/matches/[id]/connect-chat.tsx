@@ -84,6 +84,7 @@ export default function ConnectChat({
   const [actionError, setActionError] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const [shotWarning, setShotWarning] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(false);
@@ -93,17 +94,36 @@ export default function ConnectChat({
   const chunksRef = useRef<Blob[]>([]);
   const recordStartRef = useRef(0);
   const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const shotTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setSafety(window.localStorage.getItem(SAFETY_KEY) !== "ok");
   }, []);
 
-  // Photos blur while the tab is in the background, so a glance over a shoulder
-  // or a screenshot shortcut is less useful.
+  // Photos blur while the tab is in the background, and a screenshot shortcut
+  // raises a warning. Neither can actually stop a screenshot, so we say so.
   useEffect(() => {
-    const onVisibility = () => setBlurMedia(document.hidden);
+    function warn() {
+      setShotWarning(true);
+      if (shotTimerRef.current) clearTimeout(shotTimerRef.current);
+      shotTimerRef.current = setTimeout(() => setShotWarning(false), 8000);
+    }
+    function onKey(event: KeyboardEvent) {
+      const printScreen = event.key === "PrintScreen";
+      const macShot = event.metaKey && event.shiftKey && ["3", "4", "5"].includes(event.key);
+      if (printScreen || macShot) warn();
+    }
+    function onVisibility() {
+      setBlurMedia(document.hidden);
+      if (document.hidden) warn();
+    }
+    window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (shotTimerRef.current) clearTimeout(shotTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -430,6 +450,18 @@ export default function ConnectChat({
             </a>
           </div>
 
+          {shotWarning ? (
+            <div className="pg-shot-warning" role="status">
+              <span>
+                A screenshot was just taken. Screenshots and screen recording cannot be blocked, and
+                photos blur only while this tab is hidden. Send only what you are happy to share.
+              </span>
+              <button type="button" onClick={() => setShotWarning(false)} className="pg-chip-btn">
+                Dismiss
+              </button>
+            </div>
+          ) : null}
+
           {safetyOpen ? (
             <div className="pg-safety-panel">
               <p className="pg-safety-panel__line">
@@ -495,13 +527,17 @@ export default function ConnectChat({
                           alt={message.mine ? "Photo you sent" : `Photo from ${partnerName}`}
                           className={`pg-bubble-photo ${blurMedia ? "is-blurred" : ""}`}
                           loading="lazy"
+                          draggable={false}
+                          onContextMenu={(event) => event.preventDefault()}
                         />
                       ) : (
                         <audio
                           controls
+                          controlsList="nodownload"
                           preload="none"
                           src={message.media.url}
                           className="pg-bubble-audio"
+                          onContextMenu={(event) => event.preventDefault()}
                         >
                           Your browser cannot play this voice note.
                         </audio>

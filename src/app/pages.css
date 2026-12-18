@@ -2,20 +2,22 @@
    pills, then an obsidian body with dark cards. Matches /directory and / . */
 
 .pg {
-  --pg-bg: #0b0b10;
-  --pg-surface: #12121a;
-  --pg-surface-hover: #1b1b25;
-  --pg-border: rgba(244, 239, 230, 0.14);
-  --pg-border-strong: rgba(244, 239, 230, 0.28);
-  --pg-chalk: #f4efe6;
+  /* Aliases of the Night Atlas theme in night-atlas.css. */
+  --pg-bg: var(--na-obsidian);
+  --pg-surface: var(--na-obsidian-2);
+  --pg-surface-hover: var(--na-obsidian-3);
+  --pg-border: var(--na-line-dark);
+  --pg-border-strong: var(--na-line-dark-strong);
+  --pg-chalk: var(--na-chalk);
   --pg-white: #ffffff;
   --pg-border-light: rgba(11, 11, 16, 0.18);
-  --pg-ink: #0b0b10;
-  --pg-chalk-muted: #5c5560;
-  --pg-dark-muted: #b9b1a8;
-  --pg-magenta: #ff2d6f;
-  --pg-magenta-hover: #ff5a8c;
-  --pg-lime: #c8ff3d;
+  --pg-ink: var(--na-obsidian);
+  --pg-chalk-muted: var(--na-ink-dim);
+  --pg-dark-muted: var(--na-chalk-dim);
+  --pg-magenta: var(--na-magenta);
+  --pg-magenta-hover: var(--na-magenta-bright);
+  --pg-lime: var(--na-lime);
+  --pg-lime-bright: var(--na-lime-bright);
   --pg-indigo: #ff2d6f;
   --pg-display: var(--font-anton), Impact, "Arial Narrow", "Franklin Gothic Condensed", "Helvetica Neue", sans-serif;
   --pg-body: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -501,8 +503,8 @@
 }
 
 .pg-btn--lime:hover {
-  background: #dcff7a;
-  border-color: #dcff7a;
+  background: var(--pg-lime-bright);
+  border-color: var(--pg-lime-bright);
   transform: translateY(-1px);
 }
 
@@ -788,6 +790,30 @@
   border-left: 2px solid var(--pg-lime);
   background: var(--pg-surface);
   padding: 14px 16px;
+}
+
+/* Raised when a screenshot shortcut or a hidden tab is detected. */
+.pg-shot-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--pg-lime);
+  background: var(--pg-surface);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--pg-chalk);
+}
+
+.pg-shot-warning .pg-chip-btn {
+  flex: none;
+}
+
+/* Shared photos and voice notes resist casual saving from the page itself. */
+.pg-bubble-photo,
+.pg-bubble-audio {
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .pg-safety-panel__line {
