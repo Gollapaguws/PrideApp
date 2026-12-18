@@ -908,3 +908,62 @@
     padding: 22px 20px;
   }
 }
+
+/* Pride Connect on a phone: the thread takes the screen and the composer sits
+   in thumb reach, the way a messaging app behaves. Desktop keeps the framed
+   card. */
+@media (max-width: 640px) {
+  .pg-chat-page .pg-band,
+  .pg-matches-page .pg-band {
+    padding: 18px 0 16px;
+  }
+
+  .pg-chat-page .pg-crumb,
+  .pg-matches-page .pg-crumb {
+    margin-bottom: 8px;
+  }
+
+  .pg-chat-page .pg-head-row h1,
+  .pg-matches-page .pg-band h1 {
+    font-size: 1.6rem;
+  }
+
+  /* The trust tags and the long lead cost half a screen before the messages. */
+  .pg-chat-page .pg-tags {
+    display: none;
+  }
+
+  .pg-matches-page .pg-lead {
+    font-size: 0.92rem;
+  }
+
+  .pg-matches-page .pg-actions .pg-btn {
+    flex: 1 1 45%;
+    justify-content: center;
+  }
+
+  .pg-chat {
+    height: 58dvh;
+    max-height: none;
+    padding: 12px;
+  }
+
+  .pg-bubble {
+    max-width: 88%;
+  }
+
+  .pg-composer {
+    position: sticky;
+    bottom: 8px;
+    z-index: 2;
+    background: var(--pg-bg);
+    border: 1px solid var(--pg-border);
+    border-top: 2px solid var(--pg-lime);
+    padding: 10px 12px 12px;
+  }
+
+  .pg-composer__row .pg-btn--lime {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+}

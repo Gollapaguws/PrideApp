@@ -92,7 +92,7 @@ export default async function ConnectMatchesPage() {
     });
 
   return (
-    <div className="pg">
+    <div className="pg pg-matches-page">
       <section className="pg-band">
         <div className="pg-container pg-container--narrow">
           <nav className="pg-crumb">

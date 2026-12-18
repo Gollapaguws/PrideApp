@@ -72,7 +72,7 @@ export default async function ConnectChatPage({
   }
 
   return (
-    <div className="pg">
+    <div className="pg pg-chat-page">
       <section className="pg-band pg-band--dark">
         <div className="pg-container pg-container--narrow">
           <nav className="pg-crumb">
