@@ -30,6 +30,8 @@ export const CONNECT_PLUS_MESSAGE =
 export const CONNECT_CONSENT_MESSAGE =
   "Give dating consent in Pride Connect before you go further.";
 export const CONNECT_CLOSED_MESSAGE = "This chat is closed.";
+export const CONNECT_PENDING_MESSAGE =
+  "Your adult check is waiting for an admin. The chat opens only after an admin approves it.";
 
 export const CONNECT_AREAS = [
   "Cape Town",
@@ -234,15 +236,27 @@ export type ConnectUser = { id: string; role: string };
 export type ConnectAccess =
   | { state: "anon" }
   | { state: "age" }
+  | { state: "pending" }
   | { state: "plus" }
   | { state: "consent" }
   | { state: "ok"; user: ConnectUser };
 
-/** Where a viewer stands on the Pride Connect gate. Runs on the server. */
+/**
+ * Where a viewer stands on the Pride Connect gate. Runs on the server.
+ *
+ * Nobody starts with access, not even a registered account: the only way in is
+ * an age check that an admin approved. A check that is still waiting shows the
+ * pending step, so the member knows an admin has not decided yet.
+ */
 export async function getConnectAccess(): Promise<ConnectAccess> {
   const session = await getSessionUser();
   if (!session) return { state: "anon" };
-  if (!session.ageVerifiedAt) return { state: "age" };
+  if (!session.ageVerifiedAt) {
+    const waiting = await prisma.ageCheck.count({
+      where: { userId: session.id, state: "PENDING", files: { some: {} } },
+    });
+    return { state: waiting > 0 ? "pending" : "age" };
+  }
 
   const row = await prisma.user.findUnique({
     where: { id: session.id },
@@ -268,6 +282,7 @@ export async function requireConnectUser(): Promise<ConnectUser> {
   if (access.state === "ok") return access.user;
   if (access.state === "anon") throw new AuthError(401, "Sign in first.");
   if (access.state === "age") throw new AuthError(403, ADULT_ONLY_MESSAGE);
+  if (access.state === "pending") throw new AuthError(403, CONNECT_PENDING_MESSAGE);
   if (access.state === "plus") throw new AuthError(403, CONNECT_PLUS_MESSAGE);
   throw new AuthError(403, CONNECT_CONSENT_MESSAGE);
 }

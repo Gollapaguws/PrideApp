@@ -794,6 +794,19 @@ export default async function AdminPage({
         <div className="pg-container">
           <div className="space-y-8">
 
+      {pendingAgeCheckCount > 0 && view !== "age-checks" ? (
+        <p className="pg-notice" style={{ margin: 0 }}>
+          <strong>
+            {pendingAgeCheckCount} adult {pendingAgeCheckCount === 1 ? "check is" : "checks are"} waiting.
+          </strong>{" "}
+          A photo ID and a liveness selfie are in the queue and need a decision.{" "}
+          <Link href={href({ tab: "age-checks", page: 1 })} style={{ textDecoration: "underline" }}>
+            Review and allow or deny
+          </Link>
+          .
+        </p>
+      ) : null}
+
       {(view === "listings" || view === "users" || view === "events" || view === "audit") ? (
       <form action="/admin" method="get" className="flex flex-wrap gap-2" role="search">
         {view === "listings" ? <input type="hidden" name="tab" value="listings" /> : null}

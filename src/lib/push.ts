@@ -172,3 +172,31 @@ export async function notifyAdminsOfReport(report: {
   }
   return sent;
 }
+
+/**
+ * Tell admins who turned on push notifications that an identity and age check
+ * is waiting for a decision. The member is never told. A push failure never
+ * blocks the upload: the check is already in the admin queue.
+ */
+export async function notifyAdminsOfAgeCheck(): Promise<number> {
+  if (!pushConfigured()) return 0;
+
+  const admins = await prisma.user.findMany({
+    where: { role: "ADMIN", status: "active", deletedAt: null },
+    select: { id: true },
+  });
+  if (admins.length === 0) return 0;
+
+  const message: PushMessage = {
+    title: "Adult check waiting",
+    body: "A live selfie and ID photo are in the queue. Allow or deny access.",
+    url: "/admin?tab=age-checks",
+    tag: "admin-age-checks",
+  };
+
+  let sent = 0;
+  for (const admin of admins) {
+    sent += await sendPushToUser(admin.id, message);
+  }
+  return sent;
+}

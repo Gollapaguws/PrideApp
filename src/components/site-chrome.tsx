@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connectEnabled } from "@/lib/connect";
 import { POLICIES, policyPublished } from "@/lib/policy";
 
 /** Shared header for every page, styled like the front page. */
 export function SiteHeader() {
+  const connectOn = connectEnabled();
+
   return (
     <header className="lp-head">
       <div className="lp-wrap lp-nav">
@@ -21,6 +24,11 @@ export function SiteHeader() {
           <Link href="/guides">Guides</Link>
           <Link href="/care">Care</Link>
           <Link href="/sos">SOS</Link>
+          {connectOn ? (
+            <Link href="/connect" className="lp-link-gate">
+              Adults Only
+            </Link>
+          ) : null}
         </nav>
         <Link href="/#app" className="lp-btn lp-btn--magenta lp-nav-cta">
           Get the App
@@ -33,6 +41,11 @@ export function SiteHeader() {
         <Link href="/guides">Guides</Link>
         <Link href="/care">Care</Link>
         <Link href="/sos">SOS</Link>
+        {connectOn ? (
+          <Link href="/connect" className="lp-link-gate">
+            Adults Only
+          </Link>
+        ) : null}
         <Link href="/signin">Sign in</Link>
       </nav>
     </header>
