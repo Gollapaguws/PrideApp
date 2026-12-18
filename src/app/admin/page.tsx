@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSessionUser } from "@/lib/age-gate";
-import { isMuted, muteLabel, REPORT_REASONS } from "@/lib/moderation";
+import { connectEnabled } from "@/lib/connect";
+import {
+  isConnectReportTarget,
+  isMuted,
+  isUrgentReport,
+  muteLabel,
+  REPORT_REASONS,
+} from "@/lib/moderation";
 import { prisma } from "@/lib/prisma";
 import { dayKey, dayLabel, shortDate, timeLabel } from "@/lib/dates";
 import { TrustBadge } from "@/components/trust-badge";
@@ -9,6 +16,8 @@ import {
   AgeCheckDecisionForm,
   AgeForm,
   CareForm,
+  ConnectActionForm,
+  PridePlusForm,
   EventForm,
   GroupForm,
   GuideForm,
@@ -80,6 +89,7 @@ export default async function AdminPage({
   }
 
   const { tab, q, page } = await searchParams;
+  const connectOn = connectEnabled();
   const view =
     tab === "listings"
       ? "listings"
@@ -101,9 +111,11 @@ export default async function AdminPage({
                       ? "care"
                       : tab === "age-checks"
                         ? "age-checks"
-                        : tab === "audit"
-                          ? "audit"
-                          : "overview";
+                        : tab === "connect" && connectOn
+                          ? "connect"
+                          : tab === "audit"
+                            ? "audit"
+                            : "overview";
   const query = (q ?? "").trim();
   const currentPage = Math.max(1, Number(page) || 1);
 
@@ -119,6 +131,7 @@ export default async function AdminPage({
     careCount,
     pendingAgeCheckCount,
     auditCount,
+    connectReportCount,
   ] = await Promise.all([
     prisma.listing.count({ where: { deletedAt: null } }),
     prisma.user.count({ where: { deletedAt: null } }),
@@ -131,6 +144,12 @@ export default async function AdminPage({
     prisma.careResource.count(),
     prisma.ageCheck.count({ where: { state: "PENDING" } }),
     prisma.auditLog.count(),
+    prisma.report.count({
+      where: {
+        targetType: { in: ["connect_profile", "connect_message"] },
+        state: { in: ["OPEN", "REVIEWING"] },
+      },
+    }),
   ]);
 
   const listingWhere = {
@@ -170,6 +189,8 @@ export default async function AdminPage({
         ? await prisma.auditLog.count({ where: auditWhere })
         : view === "age-checks"
       ? pendingAgeCheckCount
+      : view === "connect"
+        ? connectReportCount
       : view === "reports"
         ? openReportCount
         : view === "users"
@@ -433,6 +454,109 @@ export default async function AdminPage({
         })
       : [];
 
+  const connectReports =
+    view === "connect"
+      ? await prisma.report.findMany({
+          where: { targetType: { in: ["connect_profile", "connect_message"] } },
+          orderBy: [{ state: "asc" }, { createdAt: "desc" }],
+          take: 100,
+          select: {
+            id: true,
+            targetType: true,
+            targetId: true,
+            reason: true,
+            detail: true,
+            state: true,
+            resolution: true,
+            createdAt: true,
+            handledAt: true,
+            reporter: { select: { email: true } },
+          },
+        })
+      : [];
+
+  const connectReportProfileIds = connectReports
+    .filter((r) => r.targetType === "connect_profile")
+    .map((r) => r.targetId);
+  const connectReportMessageIds = connectReports
+    .filter((r) => r.targetType === "connect_message")
+    .map((r) => r.targetId);
+
+  const connectReportProfiles =
+    view === "connect" && connectReportProfileIds.length > 0
+      ? await prisma.connectProfile.findMany({
+          where: { id: { in: connectReportProfileIds } },
+          select: {
+            id: true,
+            userId: true,
+            displayName: true,
+            bio: true,
+            area: true,
+            tags: true,
+            isVisible: true,
+            hiddenByAdmin: true,
+            user: { select: { email: true, status: true, mutedUntil: true } },
+            photos: { orderBy: { sortOrder: "asc" }, select: { id: true } },
+          },
+        })
+      : [];
+
+  const connectReportMessages =
+    view === "connect" && connectReportMessageIds.length > 0
+      ? await prisma.connectMessage.findMany({
+          where: { id: { in: connectReportMessageIds } },
+          select: {
+            id: true,
+            body: true,
+            createdAt: true,
+            removedAt: true,
+            matchId: true,
+            senderId: true,
+            sender: {
+              select: {
+                email: true,
+                status: true,
+                mutedUntil: true,
+                connectProfile: { select: { displayName: true } },
+              },
+            },
+          },
+        })
+      : [];
+
+  const connectReportProfileById = new Map(connectReportProfiles.map((p) => [p.id, p]));
+  const connectReportMessageById = new Map(connectReportMessages.map((m) => [m.id, m]));
+
+  const connectSenderIds = [...new Set(connectReportMessages.map((m) => m.senderId))];
+  const connectSenderProfiles =
+    view === "connect" && connectSenderIds.length > 0
+      ? await prisma.connectProfile.findMany({
+          where: { userId: { in: connectSenderIds } },
+          select: { id: true, userId: true },
+        })
+      : [];
+  const connectSenderProfileByUser = new Map(
+    connectSenderProfiles.map((p) => [p.userId, p.id]),
+  );
+
+  const connectMembers =
+    view === "connect"
+      ? await prisma.connectProfile.findMany({
+          orderBy: { updatedAt: "desc" },
+          take: 50,
+          select: {
+            id: true,
+            displayName: true,
+            area: true,
+            isVisible: true,
+            hiddenByAdmin: true,
+            updatedAt: true,
+            user: { select: { id: true, email: true, status: true, pridePlusUntil: true } },
+            photos: { orderBy: { sortOrder: "asc" }, select: { id: true } },
+          },
+        })
+      : [];
+
   const overview =
     view === "overview"
       ? {
@@ -596,6 +720,15 @@ export default async function AdminPage({
         >
           Reports <span className="pg-count">{openReportCount}</span>
         </Link>
+        {connectOn ? (
+          <Link
+            href={href({ tab: "connect", page: 1 })}
+            className="pg-pill"
+            aria-current={view === "connect" ? true : undefined}
+          >
+            Pride Connect <span className="pg-count">{connectReportCount}</span>
+          </Link>
+        ) : null}
         <Link
           href={href({ tab: "rooms", page: 1 })}
           className="pg-pill"
@@ -709,6 +842,8 @@ export default async function AdminPage({
             ? `${total} audit ${total === 1 ? "row" : "rows"}${query ? ` that match "${query}"` : ""}; the newest are shown first.`
             : view === "age-checks"
           ? `${pendingAgeCheckCount} ${pendingAgeCheckCount === 1 ? "check is" : "checks are"} waiting for review. The photos are deleted when you save a decision.`
+          : view === "connect"
+            ? `${connectReportCount} open Pride Connect ${connectReportCount === 1 ? "report" : "reports"}; the newest are shown first. Reports marked under 18 are urgent.`
           : view === "reports"
             ? `${openReportCount} open ${openReportCount === 1 ? "report" : "reports"}; the newest are shown first.`
             : view === "rooms"
@@ -733,6 +868,9 @@ export default async function AdminPage({
               { label: "Suggested listings to review", value: overview.suggestedListings, tab: "listings", note: "Hidden until reviewed" },
               { label: "Open reports", value: openReportCount, tab: "reports", note: "Newest first" },
               { label: "Age checks waiting", value: pendingAgeCheckCount, tab: "age-checks", note: "Photos deleted on save" },
+              ...(connectOn
+                ? [{ label: "Pride Connect reports", value: connectReportCount, tab: "connect", note: "Urgent if under 18" }]
+                : []),
               { label: "Suggested events in draft", value: overview.suggestedEvents, tab: "events", note: "Not on the calendar" },
               { label: "Proof waiting on checks", value: overview.pendingVerifications, tab: "listings", note: "Trust label claims" },
               { label: "SOS numbers to check", value: overview.sosToCheck, tab: "sos", note: "No check date or needs recheck" },
@@ -1287,6 +1425,280 @@ export default async function AdminPage({
             </section>
           ) : null}
         </div>
+      ) : view === "connect" ? (
+        <div className="space-y-8">
+          <section className="space-y-2">
+            <h2 className="serif text-lg">Open reports</h2>
+            {connectReports.length === 0 ? (
+              <p className="panel p-4 text-sm muted">No Pride Connect reports.</p>
+            ) : (
+              <ul className="space-y-2">
+                {connectReports.map((report) => {
+                  const profile =
+                    report.targetType === "connect_profile"
+                      ? connectReportProfileById.get(report.targetId)
+                      : undefined;
+                  const message =
+                    report.targetType === "connect_message"
+                      ? connectReportMessageById.get(report.targetId)
+                      : undefined;
+                  const owner = message
+                    ? {
+                        userId: message.senderId,
+                        name: message.sender.connectProfile?.displayName ?? "Member",
+                        email: message.sender.email,
+                        status: message.sender.status,
+                        mutedUntil: message.sender.mutedUntil,
+                      }
+                    : profile
+                      ? {
+                          userId: profile.userId,
+                          name: profile.displayName,
+                          email: profile.user.email,
+                          status: profile.user.status,
+                          mutedUntil: profile.user.mutedUntil,
+                        }
+                      : null;
+                  const profileId =
+                    profile?.id ??
+                    (message ? connectSenderProfileByUser.get(message.senderId) : undefined);
+                  const closed = report.state === "RESOLVED" || report.state === "DISMISSED";
+                  return (
+                    <li key={report.id} className="space-y-2 panel p-4 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">
+                          {REPORT_REASONS[report.reason as keyof typeof REPORT_REASONS] ?? report.reason}
+                        </span>
+                        {isUrgentReport(report.reason) ? (
+                          <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                            Urgent: same-day review
+                          </span>
+                        ) : null}
+                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                          {report.state}
+                        </span>
+                        <span className="text-xs faint">
+                          {report.targetType === "connect_profile"
+                            ? "Pride Connect profile"
+                            : "Pride Connect message"}{" "}
+                          report · {formatDate(report.createdAt)}
+                          {report.reporter?.email ? ` · by ${report.reporter.email}` : ""}
+                        </span>
+                      </div>
+                      {report.detail ? <p className="muted">“{report.detail}”</p> : null}
+                      {profile ? (
+                        <div className="space-y-1 rounded border border-white/10 p-2 text-xs">
+                          <p className="faint">
+                            Profile: {profile.displayName} ({profile.user.email}) · {profile.area}
+                            {profile.user.status !== "active" ? ` · ${profile.user.status}` : ""}
+                            {profile.hiddenByAdmin
+                              ? " · hidden by admin"
+                              : profile.isVisible
+                                ? " · visible"
+                                : " · hidden by owner"}
+                          </p>
+                          {profile.bio ? (
+                            <p className="whitespace-pre-wrap break-words">{profile.bio}</p>
+                          ) : null}
+                          {profile.tags.length > 0 ? (
+                            <p className="muted">Tags: {profile.tags.join(", ")}</p>
+                          ) : null}
+                          {profile.photos.length > 0 ? (
+                            <p className="flex flex-wrap gap-2">
+                              {profile.photos.map((photo, index) => (
+                                <a
+                                  key={photo.id}
+                                  href={`/api/admin/connect/photos/${encodeURIComponent(photo.id)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline"
+                                >
+                                  Open photo {index + 1}
+                                </a>
+                              ))}
+                            </p>
+                          ) : (
+                            <p className="muted">No photos.</p>
+                          )}
+                        </div>
+                      ) : null}
+                      {message ? (
+                        <div className="space-y-1 rounded border border-white/10 p-2 text-xs">
+                          <p className="faint">
+                            By {owner?.name} ({owner?.email})
+                            {message.removedAt ? " · already removed" : ""}
+                          </p>
+                          <p className="whitespace-pre-wrap break-words">
+                            {message.removedAt ? "[removed]" : message.body}
+                          </p>
+                        </div>
+                      ) : null}
+                      {report.targetType === "connect_profile" && !profile ? (
+                        <p className="text-xs muted">The reported profile no longer exists.</p>
+                      ) : null}
+                      {report.targetType === "connect_message" && !message ? (
+                        <p className="text-xs muted">The reported message no longer exists.</p>
+                      ) : null}
+                      {!closed ? (
+                        <div className="space-y-2">
+                          {message && !message.removedAt ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <ConnectActionForm
+                                action="remove_message"
+                                targetId={message.id}
+                                label="Remove message"
+                              />
+                            </div>
+                          ) : null}
+                          {owner ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <UserModerationForm
+                                userId={owner.userId}
+                                status={owner.status}
+                                muted={isMuted(owner.mutedUntil)}
+                              />
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {profileId ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <ConnectActionForm action="hide_profile" targetId={profileId} label="Hide profile" />
+                          {profile?.hiddenByAdmin ? (
+                            <ConnectActionForm
+                              action="unhide_profile"
+                              targetId={profileId}
+                              label="Restore profile"
+                              tone="solid"
+                            />
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {profile && profile.photos.length > 0 && !closed ? (
+                        <details className="text-xs">
+                          <summary className="cursor-pointer underline">
+                            Remove a reported profile photo
+                          </summary>
+                          <div className="space-y-2 pt-2">
+                            {profile.photos.map((photo, index) => (
+                              <ConnectActionForm
+                                key={photo.id}
+                                action="remove_photo"
+                                targetId={photo.id}
+                                label={`Remove photo ${index + 1}`}
+                              />
+                            ))}
+                          </div>
+                        </details>
+                      ) : null}
+                      <ReportForm reportId={report.id} state={report.state} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="serif text-lg">Pride+ access</h2>
+            <p className="text-xs muted">
+              Pride Connect is part of Pride+. No payment is taken in the pilot, so an admin grants
+              30 days here. A reason is needed and every grant writes an audit row. When Pride+
+              ends, the profile hides from Discover and open chats close.
+            </p>
+            <PridePlusForm />
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="serif text-lg">Profiles ({connectMembers.length})</h2>
+            {connectMembers.length === 0 ? (
+              <p className="panel p-4 text-sm muted">No Pride Connect profiles yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {connectMembers.map((profile) => (
+                  <li key={profile.id} className="space-y-2 panel p-4 text-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{profile.displayName}</span>
+                      <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                        {profile.area}
+                      </span>
+                      {profile.hiddenByAdmin ? (
+                        <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                          Hidden by admin
+                        </span>
+                      ) : profile.isVisible ? (
+                        <span className="rounded-full bg-green-500/20 px-2 py-0.5 text-xs">Visible</span>
+                      ) : (
+                        <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs muted">
+                          Hidden by owner
+                        </span>
+                      )}
+                      {profile.user.status !== "active" ? (
+                        <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-xs">
+                          {profile.user.status}
+                        </span>
+                      ) : null}
+                      <span className="text-xs faint">{profile.user.email}</span>
+                    </div>
+                    <p className="text-xs muted">
+                      Pride+:{" "}
+                      {profile.user.pridePlusUntil && profile.user.pridePlusUntil > new Date()
+                        ? `active until ${formatDate(profile.user.pridePlusUntil)}`
+                        : "not active"}{" "}
+                      · Updated {formatDate(profile.updatedAt)}
+                    </p>
+                    {profile.photos.length > 0 ? (
+                      <p className="flex flex-wrap gap-2 text-xs">
+                        {profile.photos.map((photo, index) => (
+                          <a
+                            key={photo.id}
+                            href={`/api/admin/connect/photos/${encodeURIComponent(photo.id)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline"
+                          >
+                            Open photo {index + 1}
+                          </a>
+                        ))}
+                      </p>
+                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ConnectActionForm action="hide_profile" targetId={profile.id} label="Hide profile" />
+                      {profile.hiddenByAdmin ? (
+                        <ConnectActionForm
+                          action="unhide_profile"
+                          targetId={profile.id}
+                          label="Restore profile"
+                          tone="solid"
+                        />
+                      ) : null}
+                    </div>
+                    {profile.photos.length > 0 ? (
+                      <details className="text-xs">
+                        <summary className="cursor-pointer underline">Remove a photo</summary>
+                        <div className="space-y-2 pt-2">
+                          {profile.photos.map((photo, index) => (
+                            <ConnectActionForm
+                              key={photo.id}
+                              action="remove_photo"
+                              targetId={photo.id}
+                              label={`Remove photo ${index + 1}`}
+                            />
+                          ))}
+                        </div>
+                      </details>
+                    ) : null}
+                    <UserModerationForm
+                      userId={profile.user.id}
+                      status={profile.user.status}
+                      muted={false}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       ) : (
         <ul className="space-y-2">
           {reports.map((report) => {
@@ -1438,6 +1850,8 @@ export default async function AdminPage({
               : "No audit rows yet."
             : view === "reports"
               ? "The report queue is empty."
+              : view === "connect"
+                ? "No Pride Connect reports."
               : view === "rooms"
                 ? "No rooms yet. Make the first one above."
                 : view === "groups"
@@ -1485,6 +1899,11 @@ export default async function AdminPage({
         published here; the app does not sell tickets, and ticket links go to the organiser. Guides
         and care entries carry a named source where they rely on one; a care entry always shows its
         source and last-checked date, has no claim of vetting, and keeps the sample label.
+        {" "}
+        On the Pride Connect tab (shown only while CONNECT_ENABLED=1), every action needs a reason and
+        writes an audit row; opening a dating photo writes a connect.media_view row; a report marked
+        under 18 is urgent; and because the pilot takes no payment, an admin grant of Pride+ time is
+        the only way into Pride Connect.
       </p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AuthError, getSessionUser } from "@/lib/age-gate";
+import { connectEnabled } from "@/lib/connect";
 import { prisma } from "@/lib/prisma";
 import { notifyAdminsOfReport } from "@/lib/push";
 import {
@@ -97,6 +98,70 @@ export async function POST(request: Request) {
       });
       if (existing) {
         return NextResponse.json({ error: "You already reported this person." }, { status: 409 });
+      }
+    } else if (targetType === "connect_profile" || targetType === "connect_message") {
+      // Pride Connect reports. These need the flag on and a passed adult check.
+      // Reporting never tells the person. "under_18" reports are urgent.
+      if (!connectEnabled()) {
+        return NextResponse.json({ error: "Unknown report target." }, { status: 404 });
+      }
+      if (!user.ageVerifiedAt) {
+        return NextResponse.json(
+          { error: "Only adults who passed the age check can report a Pride Connect profile or message." },
+          { status: 403 },
+        );
+      }
+      if (targetType === "connect_profile") {
+        const profile = await prisma.connectProfile.findUnique({
+          where: { id: targetId },
+          select: { id: true, userId: true },
+        });
+        if (!profile) {
+          return NextResponse.json({ error: "No such profile." }, { status: 404 });
+        }
+        if (profile.userId === user.id) {
+          return NextResponse.json({ error: "You cannot report yourself." }, { status: 400 });
+        }
+      } else {
+        const message = await prisma.connectMessage.findUnique({
+          where: { id: targetId },
+          select: {
+            id: true,
+            senderId: true,
+            removedAt: true,
+            match: { select: { userAId: true, userBId: true } },
+          },
+        });
+        if (
+          !message ||
+          message.removedAt ||
+          (message.match.userAId !== user.id && message.match.userBId !== user.id)
+        ) {
+          return NextResponse.json({ error: "No such message." }, { status: 404 });
+        }
+        if (message.senderId === user.id) {
+          return NextResponse.json({ error: "You cannot report your own message." }, { status: 400 });
+        }
+      }
+      const existing = await prisma.report.findFirst({
+        where: {
+          reporterId: user.id,
+          targetType,
+          targetId,
+          state: { in: ["OPEN", "REVIEWING"] },
+        },
+        select: { id: true },
+      });
+      if (existing) {
+        return NextResponse.json(
+          {
+            error:
+              targetType === "connect_profile"
+                ? "You already reported this profile."
+                : "You already reported this message.",
+          },
+          { status: 409 },
+        );
       }
     } else {
       // Listing and event reports: the target is a public directory entry or

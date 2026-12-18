@@ -2518,3 +2518,107 @@ export function AgeCheckDecisionForm({ id }: { id: string }) {
     </form>
   );
 }
+
+/** Pride Connect moderation action. Needs a reason of 5+ characters. */
+export function ConnectActionForm({
+  action,
+  targetId,
+  label,
+  tone = "danger",
+}: {
+  action: "remove_message" | "remove_photo" | "hide_profile" | "unhide_profile";
+  targetId: string;
+  label: string;
+  tone?: "danger" | "solid";
+}) {
+  const { busy, result, run } = useAction();
+  const [reason, setReason] = useState("");
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run("/api/admin/connect/action", { action, targetId, reason });
+      }}
+      className="flex flex-wrap items-center gap-2"
+    >
+      <label className="sr-only" htmlFor={`connect-action-${action}-${targetId}`}>
+        Reason
+      </label>
+      <input
+        id={`connect-action-${action}-${targetId}`}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        required
+        minLength={5}
+        placeholder="Reason (5+ characters)"
+        className="w-48 field px-2 py-1 text-xs"
+      />
+      <button
+        type="submit"
+        disabled={busy || reason.trim().length < 5}
+        className={`${tone === "danger" ? "btn-danger" : "btn-solid"} px-2 py-1 text-xs disabled:opacity-50`}
+      >
+        {busy ? "Saving…" : label}
+      </button>
+      <Message result={result} />
+    </form>
+  );
+}
+
+/** Grant or remove Pride+ time for an account by email. No payment is taken. */
+export function PridePlusForm() {
+  const { busy, result, run } = useAction();
+  const [email, setEmail] = useState("");
+  const [reason, setReason] = useState("");
+  const ready = email.includes("@") && reason.trim().length >= 5 && !busy;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="connect-plus-email">
+          Account email
+        </label>
+        <input
+          id="connect-plus-email"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="Account email"
+          className="w-64 field px-2 py-1 text-xs"
+        />
+        <label className="sr-only" htmlFor="connect-plus-reason">
+          Reason
+        </label>
+        <input
+          id="connect-plus-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          placeholder="Reason (5+ characters)"
+          className="w-48 field px-2 py-1 text-xs"
+        />
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() =>
+            void run("/api/admin/connect/action", { action: "grant_plus", email, reason })
+          }
+          className="btn-solid px-2 py-1 text-xs disabled:opacity-50"
+        >
+          Grant 30 days
+        </button>
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() =>
+            void run("/api/admin/connect/action", { action: "revoke_plus", email, reason })
+          }
+          className="btn-danger px-2 py-1 text-xs disabled:opacity-50"
+        >
+          Remove Pride+
+        </button>
+      </div>
+      <Message result={result} />
+    </div>
+  );
+}

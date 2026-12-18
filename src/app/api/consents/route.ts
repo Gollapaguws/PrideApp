@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AuthError, getSessionUser } from "@/lib/age-gate";
+import { connectEnabled } from "@/lib/connect";
 import { CONSENT_KINDS, POLICY_VERSION, REQUIRED_CONSENTS, type ConsentKind } from "@/lib/consent";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +27,10 @@ export async function POST(request: Request) {
     if (!kind || !(kind in CONSENT_KINDS)) {
       return NextResponse.json({ error: "Unknown consent." }, { status: 400 });
     }
+    // Dating consent exists only while Pride Connect is on.
+    if (kind === "dating" && !connectEnabled()) {
+      return NextResponse.json({ error: "Unknown consent." }, { status: 400 });
+    }
     if (typeof body?.granted !== "boolean") {
       return NextResponse.json({ error: "Send granted: true or false." }, { status: 400 });
     }
@@ -48,6 +53,7 @@ export async function POST(request: Request) {
     });
 
     const now = new Date();
+    const source = kind === "dating" ? "connect" : "settings";
 
     if (granted && !open) {
       await prisma.consent.create({
@@ -56,7 +62,7 @@ export async function POST(request: Request) {
           kind,
           version: POLICY_VERSION,
           grantedAt: now,
-          source: "settings",
+          source,
         },
       });
     }
@@ -70,7 +76,7 @@ export async function POST(request: Request) {
             kind,
             version: POLICY_VERSION,
             revokedAt: now,
-            source: "settings",
+            source,
           },
         }),
       ]);
@@ -79,6 +85,33 @@ export async function POST(request: Request) {
     // Withdrawing push consent also removes every device subscription at once.
     if (!granted && kind === "push") {
       await prisma.pushSubscription.deleteMany({ where: { userId: user.id } });
+    }
+
+    // Withdrawing dating consent hides the Connect profile and closes every
+    // open chat at once, for both people.
+    if (!granted && kind === "dating") {
+      await prisma.$transaction([
+        prisma.connectProfile.updateMany({
+          where: { userId: user.id },
+          data: { isVisible: false },
+        }),
+        prisma.connectMatch.updateMany({
+          where: {
+            OR: [{ userAId: user.id }, { userBId: user.id }],
+            closedAt: null,
+          },
+          data: { closedAt: now, closedByUserId: user.id },
+        }),
+        prisma.auditLog.create({
+          data: {
+            actorId: user.id,
+            action: "connect.consent_withdrawn",
+            entity: "User",
+            entityId: user.id,
+            after: { profileHidden: true, chatsClosed: true },
+          },
+        }),
+      ]);
     }
 
     return NextResponse.json({ ok: true, kind, granted });

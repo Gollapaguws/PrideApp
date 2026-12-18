@@ -17,6 +17,7 @@
  */
 
 import { deleteAgeCheckFile } from "@/lib/age-check-media";
+import { deleteConnectFile } from "@/lib/connect-media";
 import { prisma } from "@/lib/prisma";
 
 const HOUR = 60 * 60 * 1000;
@@ -48,6 +49,7 @@ export type PurgeSummary = {
   expiredReports: number;
   expiredModerationRecords: number;
   expiredMessages: number;
+  expiredConnectMessages: number;
   expiredAuditRecords: number;
 };
 
@@ -105,6 +107,12 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
         { trustedContacts: { some: {} } },
         { pushSubscriptions: { some: {} } },
         { sessions: { some: {} } },
+        { connectProfile: { isNot: null } },
+        { connectInterestsSent: { some: {} } },
+        { connectInterestsReceived: { some: {} } },
+        { connectMatchesA: { some: {} } },
+        { connectMatchesB: { some: {} } },
+        { connectMessages: { some: {} } },
       ],
     },
     select: { id: true },
@@ -130,6 +138,14 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
       }
     }
 
+    const connectPhotos = await prisma.connectPhoto.findMany({
+      where: { profile: { userId: { in: deletedIds } } },
+      select: { path: true },
+    });
+    for (const photo of connectPhotos) {
+      await deleteConnectFile(photo.path);
+    }
+
     const results = await prisma.$transaction([
       prisma.rsvp.deleteMany({ where: { userId: { in: deletedIds } } }),
       prisma.relationship.deleteMany({
@@ -149,6 +165,14 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
       prisma.trustedContact.deleteMany({ where: { userId: { in: deletedIds } } }),
       prisma.pushSubscription.deleteMany({ where: { userId: { in: deletedIds } } }),
       prisma.session.deleteMany({ where: { userId: { in: deletedIds } } }),
+      prisma.connectMessage.deleteMany({ where: { senderId: { in: deletedIds } } }),
+      prisma.connectMatch.deleteMany({
+        where: { OR: [{ userAId: { in: deletedIds } }, { userBId: { in: deletedIds } }] },
+      }),
+      prisma.connectInterest.deleteMany({
+        where: { OR: [{ fromUserId: { in: deletedIds } }, { toUserId: { in: deletedIds } }] },
+      }),
+      prisma.connectProfile.deleteMany({ where: { userId: { in: deletedIds } } }),
       prisma.user.updateMany({
         where: { id: { in: deletedIds } },
         data: {
@@ -171,7 +195,11 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
       results[7].count +
       results[8].count +
       results[9].count +
-      results[10].count;
+      results[10].count +
+      results[11].count +
+      results[12].count +
+      results[13].count +
+      results[14].count;
   }
 
   // 4. Reports and moderation records older than 36 months.
@@ -206,6 +234,29 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
     },
   });
 
+  // The same 24-month rule for Pride Connect chats. A message named in a kept
+  // Connect report or a Connect moderation record stays until that ages out.
+  const protectedConnectReports = await prisma.report.findMany({
+    where: { targetType: "connect_message" },
+    select: { targetId: true },
+  });
+  const protectedConnectModeration = await prisma.moderationLog.findMany({
+    where: { targetType: "ConnectMessage" },
+    select: { targetId: true },
+  });
+  const protectedConnectIds = [
+    ...new Set([
+      ...protectedConnectReports.map((row) => row.targetId),
+      ...protectedConnectModeration.map((row) => row.targetId),
+    ]),
+  ];
+  const connectMessages = await prisma.connectMessage.deleteMany({
+    where: {
+      createdAt: { lt: messageCutoff },
+      ...(protectedConnectIds.length > 0 ? { id: { notIn: protectedConnectIds } } : {}),
+    },
+  });
+
   // 6. Audit records older than 36 months, then record this run.
   const auditRecords = await prisma.auditLog.deleteMany({
     where: { createdAt: { lt: recordCutoff } },
@@ -224,6 +275,7 @@ export async function runRetentionPurge(now = new Date()): Promise<PurgeSummary>
     expiredReports: reports.count,
     expiredModerationRecords: moderationRecords.count,
     expiredMessages: messages.count,
+    expiredConnectMessages: connectMessages.count,
     expiredAuditRecords: auditRecords.count,
   };
 

@@ -35,6 +35,10 @@ export async function GET() {
       reports,
       ageChecks,
       pushSubscriptions,
+      connectProfile,
+      connectInterests,
+      connectMatches,
+      connectOwnMessages,
     ] = await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
@@ -148,6 +152,48 @@ export async function GET() {
         orderBy: { createdAt: "asc" },
         select: { endpoint: true, userAgent: true, createdAt: true },
       }),
+      prisma.connectProfile.findUnique({
+        where: { userId: user.id },
+        select: {
+          displayName: true,
+          bio: true,
+          area: true,
+          tags: true,
+          relationshipStyle: true,
+          prompt1: true,
+          prompt2: true,
+          isVisible: true,
+          hiddenByAdmin: true,
+          createdAt: true,
+          updatedAt: true,
+          photos: {
+            orderBy: { sortOrder: "asc" },
+            select: { sortOrder: true, createdAt: true },
+          },
+        },
+      }),
+      prisma.connectInterest.findMany({
+        where: { fromUserId: user.id },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+      }),
+      prisma.connectMatch.findMany({
+        where: { OR: [{ userAId: user.id }, { userBId: user.id }] },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          createdAt: true,
+          closedAt: true,
+          userAId: true,
+          userA: { select: { connectProfile: { select: { displayName: true } } } },
+          userB: { select: { connectProfile: { select: { displayName: true } } } },
+        },
+      }),
+      prisma.connectMessage.findMany({
+        where: { senderId: user.id },
+        orderBy: { createdAt: "asc" },
+        select: { matchId: true, body: true, createdAt: true, removedAt: true },
+      }),
     ]);
 
     await prisma.auditLog.create({
@@ -204,6 +250,31 @@ export async function GET() {
       reportsFiled: reports,
       ageChecks,
       pushSubscriptions,
+      connect: {
+        profile: connectProfile,
+        interestsSent: connectInterests.map((row) => ({ sentAt: row.createdAt })),
+        matches: connectMatches.map((row) => ({
+          matchedAt: row.createdAt,
+          closedAt: row.closedAt,
+          with:
+            (row.userAId === user.id ? row.userB : row.userA).connectProfile?.displayName ??
+            "Member",
+        })),
+        myMessages: connectOwnMessages.map((row) => {
+          const match = connectMatches.find((item) => item.id === row.matchId);
+          const partner = match
+            ? match.userAId === user.id
+              ? match.userB
+              : match.userA
+            : null;
+          return {
+            with: partner?.connectProfile?.displayName ?? "Member",
+            body: row.removedAt ? "[removed]" : row.body,
+            createdAt: row.createdAt,
+            removedAt: row.removedAt,
+          };
+        }),
+      },
     };
 
     const filename = `prideapp-my-data-${now.toISOString().slice(0, 10)}.json`;

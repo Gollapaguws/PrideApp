@@ -162,7 +162,7 @@ export async function notifyAdminsOfReport(report: {
   const message: PushMessage = {
     title: "New report in the queue",
     body: `${reasonLabel} · ${report.targetType} report. Open the moderation queue.`,
-    url: "/admin?tab=reports",
+    url: report.targetType.startsWith("connect_") ? "/admin?tab=connect" : "/admin?tab=reports",
     tag: "admin-reports",
   };
 

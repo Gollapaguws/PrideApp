@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/age-gate";
+import { connectEnabled } from "@/lib/connect";
 import {
   CONSENT_KINDS,
   CONSENT_TEXT,
@@ -78,6 +79,7 @@ export default async function AccountPage() {
   });
 
   const state = consentState(consents);
+  const connectOn = connectEnabled();
   const pushDeviceCount = await prisma.pushSubscription.count({ where: { userId: user.id } });
 
   const pendingCheck = await prisma.ageCheck.findFirst({
@@ -154,6 +156,31 @@ export default async function AccountPage() {
               <AgeCheckForm verifiedAt={ageCheckPassedOn} waiting={waitingForReview} />
             </section>
 
+            {connectOn ? (
+              <section>
+                <h2 className="pg-section-title">Pride Connect</h2>
+                <p style={{ color: "var(--pg-dark-muted)", fontSize: "0.88rem", marginBottom: 10 }}>
+                  Pride Connect is adult dating for verified people. It is part of Pride+. Your
+                  dating profile is separate from your public profile, and it shows
+                  &quot;Verified adult&quot; only.
+                </p>
+                <div className="panel px-4 py-2" style={{ marginBottom: 12 }}>
+                  <ConsentToggle
+                    kind="dating"
+                    label={CONSENT_TEXT.dating}
+                    granted={Boolean(state.get("dating"))}
+                    required={false}
+                  />
+                </div>
+                <p style={{ color: "var(--pg-dark-muted)", fontSize: "0.82rem", marginBottom: 12 }}>
+                  Withdrawing dating consent hides your profile and closes your chats at once.
+                </p>
+                <Link href="/connect" className="pg-btn pg-btn--ghost">
+                  Open Pride Connect
+                </Link>
+              </section>
+            ) : null}
+
             <section>
               <h2 className="pg-section-title">Push notifications</h2>
               <PushSettings
@@ -205,7 +232,7 @@ export default async function AccountPage() {
             <section>
               <h2 className="pg-section-title">Blocked people</h2>
               <p style={{ color: "var(--pg-dark-muted)", fontSize: "0.88rem", marginBottom: 10 }}>
-                A block hides your messages from each other in rooms. The other person is not told.
+                A block hides your messages from each other in rooms{connectOn ? " and in Pride Connect" : ""}. The other person is not told.
               </p>
               {blockedPeople.length > 0 ? (
                 <BlockedList people={blockedPeople} />
@@ -219,8 +246,9 @@ export default async function AccountPage() {
             <section>
               <h2 className="pg-section-title">Groups and rooms</h2>
               <p style={{ color: "var(--pg-dark-muted)", fontSize: "0.88rem", marginBottom: 12 }}>
-                Find people by country in Groups, or talk in the open in Rooms. There are no private
-                messages.
+                {connectOn
+                  ? "Find people by country in Groups, or talk in the open in Rooms. Private chats exist only on Pride Connect, and only between matched verified adults."
+                  : "Find people by country in Groups, or talk in the open in Rooms. There are no private messages."}
               </p>
               <div className="pg-actions" style={{ marginTop: 0 }}>
                 <Link href="/groups" className="pg-btn pg-btn--ghost">
@@ -324,7 +352,7 @@ export default async function AccountPage() {
               <p style={{ color: "var(--pg-dark-muted)", fontSize: "0.88rem", marginBottom: 12 }}>
                 Get a copy of your own data as a JSON file: your account, profile, consents, RSVPs,
                 group and room memberships, your room messages, blocks, reports you filed and age check
-                decisions. Session tokens, push keys and ID photos are not included. ID photos are
+                decisions{connectOn ? ", plus your Pride Connect profile, interests sent, matches and your own chats" : ""}. Session tokens, push keys and ID photos are not included. ID photos are
                 deleted after the decision.
               </p>
               <a href="/api/account/export" className="pg-btn pg-btn--ink" download>

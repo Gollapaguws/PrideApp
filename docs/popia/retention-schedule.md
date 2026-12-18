@@ -27,6 +27,9 @@ run writes one `system.retention_purge` audit row with the counts.
 | Identity and age check photos | Three live selfie frames, ID photo page, optional back | Deleted as soon as an admin saves a decision. Stale pending check deleted after 24 hours. A new attempt replaces older photos | Done: files and file rows are deleted on save and on stale cleanup. The daily purge deletes any pending check older than 24 hours and its files, including checks left by an account deleted more than 30 days ago | None |
 | Identity and age check decision | State, reason, the four check flags, reviewing admin, time; no ID number, no date of birth | While the account is active, then as part of the audit trail for the same period as audit records | Deleted by the daily purge 30 days after account deletion. The related audit row (`age_check.passed` / `age_check.failed`) stays under the 36-month rule | Lawyer to confirm |
 | Push subscriptions | Endpoint address, encryption keys, user id, dates | Until push is turned off, consent is withdrawn, the browser rejects the endpoint, or the account is deleted | Removed on opt-out, consent withdrawal, delivery failure (404/410), suspension and account deletion. The daily purge removes any left for an account deleted more than 30 days ago | None |
+| Pride Connect profile and photos (only when Pride Connect is on) | Display name, bio, area from a fixed list, fixed tags, optional relationship style and prompt answers, one to three photos on the private volume. No age, date of birth, coordinates or last-active field | While the account is active. Photos and profile removed at once when you remove them, withdraw dating consent or delete your account | Withdrawal of dating consent hides the profile and closes chats at once. Account deletion deletes the profile and photo files at once. The daily purge deletes any Connect profile, photos and related rows left for an account deleted more than 30 days ago | Lawyer to review before Pride Connect is switched on |
+| Pride Connect interests and matches (only when Pride Connect is on) | Who tapped Interested, matches (two user ids), closed time and who closed it | While the account is active; closed matches are kept for moderation | Matches close when either person unmatches, blocks, withdraws dating consent, loses Pride+ or deletes the account. The daily purge deletes them for accounts deleted more than 30 days ago | Lawyer to review before Pride Connect is switched on |
+| Pride Connect messages (only when Pride Connect is on) | Match, sender, message body, timestamps, soft-delete flag | Messages: 24 months, unless under a Connect report or moderation record. A reported message stays until that report or record is purged at 36 months | Text only. Soft delete keeps the row for moderators and shows `[removed]`. The daily purge deletes Connect messages older than 24 months, except those named in a kept Connect report or moderation record | Lawyer to confirm the reported-message rule |
 | Sign-in mail content | Email address, link | Not stored by us; the operator keeps delivery logs for [PERIOD] | Sent over SMTP | Confirm the mail operator's log retention |
 | Server and access logs | IP addresses, request paths, errors, at the host or proxy level | [PERIOD — keep short, for example 14 to 30 days] | [Confirm whether the proxy keeps logs and for how long] | Confirm with the hosting provider and write the period here |
 | Backups | Copies of the database and private volume | [PERIOD] | [Confirm whether backups run and where they are kept] | Confirm and write the period here. Note that deleted data can stay in backups until they rotate |
@@ -49,13 +52,18 @@ run writes one `system.retention_purge` audit row with the counts.
 2. Deletes expired sessions.
 3. For accounts deleted more than 30 days ago: deletes RSVPs, blocks and
    relationships, room memberships, group memberships, tickets, bookings,
-   age-check rows (and any leftover files), profiles, trusted contacts, push
-   subscriptions and sessions, clears phone, home country and age-verified
-   fields, and keeps the anonymised user shell and consent rows.
+   age-check rows (and any leftover files), Pride Connect profiles, photos
+   and files, interests, matches and messages, profiles, trusted contacts,
+   push subscriptions and sessions, clears phone, home country and
+   age-verified fields, and keeps the anonymised user shell and consent rows.
 4. Deletes reports, moderation records and audit records older than 36 months.
 5. Deletes messages older than 24 months, except messages named in a report or
    moderation record that is still kept.
-6. Writes one `system.retention_purge` audit row with the counts.
+6. Deletes Pride Connect messages older than 24 months, except those named in
+   a kept Connect report or moderation record.
+7. Deletes audit records older than 36 months, then writes one
+   `system.retention_purge` audit row with the counts (including
+   `expiredConnectMessages`).
 
 The code is in `src/lib/retention.ts` and the endpoint is
 `/api/cron/purge` (header `x-cron-secret`). It runs daily from

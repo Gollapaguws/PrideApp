@@ -35,9 +35,11 @@ This policy covers what happens when you sign in to PrideApp.Site, set up a
 profile, use rooms, RSVP to events, use the SOS page, and use the identity and
 age check.
 
-The pilot has **no direct messages, no dating browsing, no payments and no
-adverts**. The app does not track your location. The SOS page shows numbers
-to call; it does not send help for you.
+The pilot has **no payments and no adverts**. There are no direct messages
+except in Pride Connect. Pride Connect (adult dating browsing and matched
+chats for verified adults) is **off by default**. When it is switched on, it
+works as described in section 6A. The app does not track your location. The
+SOS page shows numbers to call; it does not send help for you.
 
 ## 3. Age: 18 and older only
 
@@ -82,6 +84,12 @@ We keep collection small.
   photos taken after a random prompt, a photo of the photo page of your ID
   document (a back photo is optional), and the decision on the check. The
   check needs its own consent. See section 6.
+- **Pride Connect profile (only if Pride Connect is on and you choose it).**
+  Your display name, short bio, one area chosen from a fixed list, up to six
+  fixed tags, one optional relationship-style choice, two optional prompt
+  answers, and one to three dating photos. It needs its own `dating` consent.
+  No age, date of birth, coordinates, distance or last-active time is stored
+  on Pride Connect. See section 6A.
 
 We do **not** ask for your phone number. We do not ask for your real name,
 street address or exact location. Do not put information you do not want
@@ -127,7 +135,9 @@ We also process consent for:
 - **Terms of use** and **this privacy policy** (each accepted separately);
 - **Email about safety and account matters** (optional, separate);
 - **Push notifications** (optional, separate; see section 4.3);
-- **The identity and age check** (optional, separate; see section 6).
+- **The identity and age check** (optional, separate; see section 6);
+- **Pride Connect dating profile and matching** (optional, separate; only
+  when Pride Connect is on; see section 6A).
 
 No box is pre-ticked. Required consents are needed to use the app; optional
 ones are not. You can withdraw an optional consent in More at any time. To use
@@ -162,6 +172,38 @@ benefit.
 - An admin may not review their own check.
 - You can try the check up to three times in one day.
 
+## 6A. Pride Connect (adult dating, only when switched on)
+
+Pride Connect is off in the pilot. When it is switched on:
+
+- **Verified adults only.** You need a passed identity and age check and an
+  active Pride+ membership. Pride+ never buys more views, a higher place or
+  a boost. No data on Pride Connect is sold or used for advertising.
+- **Separate consent.** Dating consent is asked for on its own screen, not
+  pre-ticked, and recorded with its own consent record. You can withdraw it
+  in More at any time. Withdrawal hides your profile and closes your chats
+  at once.
+- **Separate profile.** Your dating profile is not your public profile. Other
+  verified adults on Pride Connect can see your display name, photos, bio,
+  area, tags, relationship style and prompt answers. They see "Verified
+  adult", never your age, date of birth, distance or last-active time.
+- **Area only.** You choose one area from a fixed list. The app does not
+  collect GPS, coordinates, distance or a map pin.
+- **Consent first.** A chat opens only when two people each tap
+  "Interested". A one-way tap is never shown to the other person. Chats are
+  text only and can be unmatched, blocked or reported at any time.
+- **Private photos.** Dating photos sit on a private storage volume. They are
+  served only to a signed-in verified adult on Pride Connect, with no public
+  link and no cache. Admin views of a reported photo are logged.
+- **No age or last-active data.** We do not store your age or date of birth
+  on Pride Connect, and we do not record when you were last active.
+- **Limits we tell you plainly.** Screenshots cannot be blocked. We never
+  store ID numbers, so a banned person may try to sign up again; the check
+  fee and manual review are the practical brake.
+
+[Lawyer to review this section and the dating parts of the retention
+schedule before Pride Connect is switched on.]
+
 ## 7. Why we use your information
 
 We use personal information to:
@@ -173,6 +215,9 @@ We use personal information to:
 - keep the community safe: handle reports and blocks, moderate rooms, and
   keep audit records;
 - run the identity and age check you asked for;
+- run Pride Connect matching you asked for, when it is on: show your dating
+  profile, record interests, open matched chats, and handle blocks and
+  reports;
 - send you email or push notifications you agreed to;
 - meet our legal duties, for example under POPIA and PAIA.
 
@@ -187,9 +232,13 @@ information, and we do not use it for advertising.
 
 - **Other users.** Your profile and room messages are shown to users as the
   app allows. Event attendance is shown as totals only. We never show an
-  attendee list.
+  attendee list. If Pride Connect is on and you turn it on, your dating
+  profile and photos are shown to other verified adults on Pride Connect,
+  and your messages only to the person you matched with.
 - **Admins and moderators.** They see reports, moderation records and the
-  identity and age check photos while a check is pending.
+  identity and age check photos while a check is pending. Volunteer
+  moderators cover Pride Connect reports under a written operator and
+  confidentiality agreement; they never see age-check photos.
 - **Operators who work for us.** We use a small number of service providers
   to run the app, mail and push. They process information only on our written
   instructions. The current list, with locations, is in the
@@ -230,6 +279,9 @@ full table is in the [retention schedule](retention-schedule.md). In short:
   decision.
 - Room messages: up to 24 months, unless they are part of a report or a
   moderation action.
+- Pride Connect profile and photos: removed when you turn the profile off,
+  withdraw dating consent, remove a photo or delete your account; matches and
+  messages follow the same 24-month rule as room messages.
 - Reports, moderation and audit records: up to 36 months.
 - Consent records: kept to show that consent was given or withdrawn.
 - After you delete your account: your profile is removed, your RSVPs are

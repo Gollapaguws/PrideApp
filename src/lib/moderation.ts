@@ -13,15 +13,33 @@ export const REPORT_REASONS = {
   hate: "Hate speech",
   spam: "Spam or selling",
   safety: "Safety risk or doxxing",
+  under_18: "Someone appears to be under 18",
   other: "Something else",
 } as const;
 
 export type ReportReason = keyof typeof REPORT_REASONS;
 
-export const REPORT_TARGET_TYPES = ["message", "user", "listing", "event"] as const;
+export const REPORT_TARGET_TYPES = [
+  "message",
+  "user",
+  "listing",
+  "event",
+  "connect_profile",
+  "connect_message",
+] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export const MAX_REPORT_DETAIL = 500;
+
+/** Reports that need same-day review. */
+export function isUrgentReport(reason: string): boolean {
+  return reason === "under_18";
+}
+
+/** Report targets that belong to Pride Connect. */
+export function isConnectReportTarget(targetType: string): boolean {
+  return targetType === "connect_profile" || targetType === "connect_message";
+}
 
 /** User ids blocked in either direction, so each side stops seeing the other. */
 export async function getBlockedIds(userId: string): Promise<string[]> {

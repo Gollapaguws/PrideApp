@@ -1,17 +1,18 @@
-# Pride Connect — design spec (working name)
+# Pride Connect — design spec
 
-**Status: PROPOSAL, 17 December 2026. Not built. Off in the pilot.**
+**Status: BUILT BEHIND A FLAG, 18 December 2026. Off in the pilot (`CONNECT_ENABLED=0`).**
 
-This is a spec for an adult dating feature ("something like Grindr, but better").
-It breaks three pilot rules: no dating browsing, no DMs, no exact location.
-Do not start the build until:
+The owner answered the open questions on 18 December 2026 (see section 11).
+The code is in place for rollout phases 1 to 5. The flag stays 0, and no links,
+buttons or empty screens show, until:
 
-1. The owner signs off on the scope change in writing.
-2. A South African privacy lawyer reviews the dating parts of the POPIA drafts.
-3. The moderation plan (hours, people, response times) is agreed.
+1. A South African privacy lawyer reviews the dating parts of the POPIA drafts.
+2. The volunteer moderator roster (names, times, cover) is set and each person
+   has signed a confidentiality and operator agreement.
+3. The owner switches `CONNECT_ENABLED=1` and rebuilds.
 
-The pilot stays as it is until then. No dating links, buttons or empty screens
-show in the app while the feature is off.
+This feature breaks three pilot rules: no dating browsing, no DMs, no exact
+location. It is adult-only and verified-only.
 
 ## 1. What makes it better than Grindr
 
@@ -28,11 +29,14 @@ show in the app while the feature is off.
 ## 2. Scope of the first version
 
 ### In
-- `Connect` profile, separate from the public profile: display name, age (from
-  the check decision, not typed), photo (one to three), short bio, area,
-  "looking for" tags, relationship style and optional prompts.
-- Discover: an area-filtered grid of verified profiles. Free text filters on
-  tags only. No sorting by "distance" or "online now".
+- `Connect` profile, separate from the public profile: display name, a
+  "Verified adult" label from the check decision (no age number or band is
+  stored or shown), photo (one to three), short bio, area, fixed-list tags
+  (up to six), one optional relationship-style choice and two optional prompt
+  answers.
+- Discover: an area-filtered grid of verified profiles. Areas come from a
+  fixed global list; tags come from a fixed list. No free text filter, no
+  sorting by "distance" or "online now". No "last active" is shown.
 - Interest: tap "Interested". If the other person also taps it, a match opens.
   If not, the other person never sees the tap.
 - Matched chat: text only. No images, no voice notes, no links previews in v1.
@@ -52,9 +56,10 @@ show in the app while the feature is off.
 
 - **Verified only.** Every read and write checks `ageVerifiedAt` on the server.
   Clearing the check (as with age-restricted rooms) locks the user out at once.
-- **Area only.** Store one area string from a fixed list (same areas as the
-  directory map). Never store lat/lng, IP-derived location or a GPS fix from
-  the device. No location field is accepted from the client.
+- **Area only.** Store one area string from the fixed global list in
+  `src/lib/connect.ts` (owner decision: global, not Cape Town only). Never
+  store lat/lng, IP-derived location or a GPS fix from the device. No location
+  field is accepted from the client.
 - **Consent first.** A chat starts only when two `Interest` rows exist in
   opposite directions. The chat API returns 403 for any other pair.
 - **No discovery before opt-in.** A profile is hidden until the user turns on
@@ -138,9 +143,14 @@ columns; `closedAt` rows are hidden from users and kept for moderation.
 
 - `/admin?tab=connect`: open reports (newest first), matched profile info, the
   reported message or photo, and actions: remove message, remove photo, hide
-  profile, suspend account. Every action needs a reason and writes an audit row.
-- Response targets in the runbook: urgent reports same day; others within
-  72 hours. If the team cannot hold that, keep the feature off.
+  profile, suspend account, grant or remove Pride+ time. Every action needs a
+  reason and writes an audit row.
+- Weekend cover: appointed volunteer moderators. They act only inside the
+  admin queue with a named account, an operator/confidentiality agreement and
+  no access to age-check photos. The admin audit log names every one of them.
+- Response targets in the runbook: urgent reports ("under 18" or threats) same
+  day; others within 72 hours. If the roster cannot hold that, keep the feature
+  off.
 - Runbook additions: dating reports, under-18 suspicion, photo handling,
   unmatch and block, what an admin must never say or send.
 
@@ -165,22 +175,28 @@ That sentence must change before launch. The lawyer must review:
 
 1. **Flag and consent**: `CONNECT_ENABLED=0` default; routes return 404 and no
    links show while off (same pattern as `POLICY_PUBLISHED`). Add the consent
-   kind and the "not ready" gate.
+   kind and the "not ready" gate. **Done.**
 2. **Profile and photos** behind the flag; private photo route; export and
-   delete updates.
-3. **Discover and interest**; server checks; rate limits.
-4. **Matched chat**; block, report, SOS and safety card.
-5. **Admin Connect tab** and runbook update.
-6. **Lawyer sign-off**, policy text, then flag on for a small area beta.
+   delete updates. **Done.**
+3. **Discover and interest**; server checks; rate limits. **Done.**
+4. **Matched chat**; block, report, SOS and safety card. **Done.**
+5. **Admin Connect tab** and runbook update. **Done.**
+6. **Lawyer sign-off**, policy text, then flag on. **Waiting on the lawyer
+   review and the volunteer moderator roster.**
 
-## 11. Open questions for the owner
+## 11. Owner decisions (18 December 2026)
 
-1. Name: "Pride Connect", "Prism Match", or another?
-2. Beta area: Cape Town only? Which areas?
-3. Age band shown: exact age from the check, or a band (e.g. 25–34)?
-4. Are tags free text or a fixed list? A fixed list is safer and easier to
-   moderate.
-5. Moderation cover: who reviews urgent reports on weekends?
-6. Do we show "last active" at all? It adds pressure; default is no.
-7. Relationship-style fields: which options, and are all optional?
-8. Is the feature free, or part of Pride+ (never paid visibility)?
+| Question | Decision |
+| --- | --- |
+| Name | Pride Connect |
+| Beta area | Global: all areas in the fixed list, chosen by the user. No GPS, no distance, no map pin |
+| Age shown | Adults only: a "Verified adult" label, no age number and no age band. No date of birth or age is stored on Connect tables |
+| Tags | Fixed list of 18 tags; up to 6 on a profile |
+| Weekend moderation | Appointed volunteer moderators. They use named admin accounts, sign an operator and confidentiality agreement, and only see the Connect queue and reports (never age-check photos) |
+| "Last active" | Not shown. No field stores it |
+| Relationship style | One optional choice, skippable: Monogamous, Open relationship, Polyamorous, Figuring it out, Prefer not to say |
+| Pricing | Part of Pride+, with no paid visibility, no boost and no ranking for sale. In the pilot no money moves: an admin sets `User.pridePlusUntil` (30 days per grant) |
+
+Still open before the flag goes on: the lawyer's review of the dating POPIA
+text, the named volunteer moderator roster and cover times, and the final
+privacy policy wording.

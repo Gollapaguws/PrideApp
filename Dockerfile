@@ -32,7 +32,8 @@ COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
 # Private media folder for identity and age check photos. It is a Docker volume,
 # not public/, and only an admin-only route may read from it.
 ENV AGE_CHECK_MEDIA_DIR=/app/private/age-checks
-RUN chmod +x ./docker-entrypoint.sh && mkdir -p /app/private/age-checks && chmod 700 /app/private
+ENV CONNECT_MEDIA_DIR=/app/private/connect
+RUN chmod +x ./docker-entrypoint.sh && mkdir -p /app/private/age-checks /app/private/connect && chmod 700 /app/private
 EXPOSE 3000
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
 CMD ["npm", "run", "start"]

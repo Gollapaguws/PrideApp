@@ -35,6 +35,13 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       # Private photos for the identity and age check. Deleted after the decision.
       AGE_CHECK_MEDIA_DIR: /app/private/age-checks
+      # Private Pride Connect photos. Never in public/.
+      CONNECT_MEDIA_DIR: /app/private/connect
+      # 1 = show Pride Connect (/connect, its APIs and the admin Connect tab).
+      # Keep 0 until the lawyer has reviewed the dating POPIA text and the
+      # volunteer moderator roster is set. While 0, all Connect routes return 404
+      # and no links show.
+      CONNECT_ENABLED: ${CONNECT_ENABLED:-0}
       # Push notifications (Web Push, VAPID). Empty = push is off and the app
       # says so. The private key stays on the server only.
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}

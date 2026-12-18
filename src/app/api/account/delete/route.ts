@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AuthError, getSessionUser, SESSION_COOKIE } from "@/lib/age-gate";
+import { deleteConnectFile } from "@/lib/connect-media";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +31,23 @@ export async function POST(request: Request) {
     const now = new Date();
     const anonEmail = `deleted-${user.id}@deleted.invalid`;
 
+    // Connect photos go from disk at once. The profile row goes too, so the
+    // person leaves Discover straight away. Matches close for both people.
+    const connectPhotos = await prisma.connectPhoto.findMany({
+      where: { profile: { userId: user.id } },
+      select: { path: true },
+    });
+
     await prisma.$transaction(async (tx) => {
       await tx.profile.deleteMany({ where: { userId: user.id } });
+      await tx.connectProfile.deleteMany({ where: { userId: user.id } });
+      await tx.connectMatch.updateMany({
+        where: {
+          OR: [{ userAId: user.id }, { userBId: user.id }],
+          closedAt: null,
+        },
+        data: { closedAt: now, closedByUserId: user.id },
+      });
       await tx.rsvp.updateMany({
         where: { userId: user.id },
         data: { status: "CANCELLED" },
@@ -60,6 +76,10 @@ export async function POST(request: Request) {
         },
       });
     });
+
+    for (const photo of connectPhotos) {
+      await deleteConnectFile(photo.path);
+    }
 
     const response = NextResponse.json({ ok: true });
     response.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });

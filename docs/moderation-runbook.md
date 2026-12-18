@@ -69,7 +69,7 @@ Public labels: `LGBTQ+-owned`, `LGBTQ+-friendly`, `Community supporter`. Everyth
 ## Rooms and groups
 
 - Remove a message when it breaks the rules: hate, threats, selling, spam, doxxing, or private details of another person.
-- No private messages exist in the app. If someone asks for a DM feature, say it is not part of the pilot.
+- Room chat is public to the room. Private matched chats exist only on Pride Connect while `CONNECT_ENABLED=1`. If someone asks for DMs outside Pride Connect, say it is not part of the pilot.
 - Close a group only when it is no longer used. A closed group is hidden from the public. A read-only group stays visible and takes no new joins.
 - Groups show a count only. Never add a member list.
 
@@ -86,6 +86,17 @@ Public labels: `LGBTQ+-owned`, `LGBTQ+-friendly`, `Community supporter`. Everyth
 - Publishing a suggested event, or moving a published event back to draft, emails the person who suggested it once. The email does not include your reason.
 - Any row with `isSample` must keep the sample label. Never present sample data as real.
 - Unpublish an event or guide if it is wrong or unsafe, fix it, then publish again.
+
+## Pride Connect (only when CONNECT_ENABLED=1)
+
+- Open `/admin?tab=connect`. Open reports are newest first. A report marked "Someone appears to be under 18" is urgent: review it the same day, also on weekends. Appointed volunteer moderators cover weekends. Each one uses a named admin account, signs an operator and confidentiality agreement, and sees only the Connect queue and reports. Never give volunteer moderators access to age-check photos.
+- If under-18 suspicion looks real: hide the profile, suspend the account, and close the report with a note. Escalate to the Information Officer. Do not ask the person for an ID or an age photo in chat.
+- Remove a message: "Remove message" soft-deletes it and both people see `[removed]`. Remove a photo: "Remove photo" deletes the row and the file. Hide a profile: "Hide profile" takes it out of Discover until an admin restores it, and the owner cannot turn visibility back on while it is hidden. Suspend an account with the same control as other tabs. Every action needs a reason and writes an audit row and a moderation record.
+- Pride+ access: Pride Connect is part of Pride+. The pilot takes no money, so grant or remove 30 days with a reason under "Pride+ access". When Pride+ ends, the profile drops out of Discover and open chats close.
+- Opening a dating photo in admin writes a `connect.media_view` audit row. Look only at a photo named in a report, or one you need for a decision.
+- Never message a member from an admin account. Never tell a reporter who reported whom. Never share a member's photos, area or messages outside the admin team.
+- Response targets: urgent reports the same day; others within 72 hours. If the roster cannot hold that, ask the owner to set `CONNECT_ENABLED=0` and rebuild.
+- Report and block never fail and have no cap. Interest taps over 10 an hour or 50 a day fail silently (the sender just sees "sent"). Chat slow mode (30 seconds after the first 5 messages in a match) is a rate limit, not a moderation action.
 
 ## Incidents and escalation
 

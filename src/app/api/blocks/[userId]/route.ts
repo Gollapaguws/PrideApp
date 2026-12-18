@@ -41,6 +41,13 @@ export async function POST(_request: Request, context: Context) {
       create: { fromUserId: user.id, toUserId: userId, kind: "BLOCK" },
     });
 
+    // A block also closes any open Pride Connect chat between the two people.
+    const [userAId, userBId] = user.id < userId ? [user.id, userId] : [userId, user.id];
+    await prisma.connectMatch.updateMany({
+      where: { userAId, userBId, closedAt: null },
+      data: { closedAt: new Date(), closedByUserId: user.id },
+    });
+
     return NextResponse.json({ ok: true, blocked: true }, { status: 201 });
   } catch (error) {
     return fail(error);

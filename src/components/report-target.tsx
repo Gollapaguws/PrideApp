@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-const REASONS: [string, string][] = [
+const BASE_REASONS: [string, string][] = [
   ["harassment", "Harassment or threats"],
   ["hate", "Hate speech"],
   ["spam", "Spam or selling"],
@@ -10,15 +10,18 @@ const REASONS: [string, string][] = [
   ["other", "Something else"],
 ];
 
+const UNDER_18: [string, string] = ["under_18", "Someone appears to be under 18"];
+
 /**
- * Small report control for a listing or an event. A report goes to the
- * moderator queue only and never tells the person or venue.
+ * Small report control for a listing, an event, or a Pride Connect profile or
+ * message. A report goes to the moderator queue only and never tells the
+ * reported person or venue.
  */
 export default function ReportTarget({
   targetType,
   targetId,
 }: {
-  targetType: "listing" | "event";
+  targetType: "listing" | "event" | "connect_profile" | "connect_message";
   targetId: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -27,6 +30,17 @@ export default function ReportTarget({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+
+  const connect = targetType === "connect_profile" || targetType === "connect_message";
+  const noun =
+    targetType === "connect_profile"
+      ? "profile"
+      : targetType === "connect_message"
+        ? "message"
+        : targetType;
+  const reasons = connect
+    ? [...BASE_REASONS.slice(0, 4), UNDER_18, BASE_REASONS[4]]
+    : BASE_REASONS;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -67,7 +81,7 @@ export default function ReportTarget({
     return (
       <p className="text-xs muted">
         <button type="button" className="underline" onClick={() => setOpen(true)}>
-          Report this {targetType}
+          Report this {noun}
         </button>
       </p>
     );
@@ -76,7 +90,7 @@ export default function ReportTarget({
   return (
     <form onSubmit={submit} className="panel max-w-md space-y-2 p-3 text-xs">
       <label className="block space-y-1">
-        <span className="font-medium">Why do you report this {targetType}?</span>
+        <span className="font-medium">Why do you report this {noun}?</span>
         <select
           value={reason}
           onChange={(event) => setReason(event.target.value)}
@@ -84,7 +98,7 @@ export default function ReportTarget({
           className="field w-full px-2 py-1"
         >
           <option value="">Pick a reason…</option>
-          {REASONS.map(([value, label]) => (
+          {reasons.map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>

@@ -91,6 +91,9 @@ model User {
   status        String    @default("active")
   // Set by a moderator. While muted a user cannot post in rooms.
   mutedUntil    DateTime?
+  // Pride+ access. Pride Connect is part of Pride+. The pilot takes no money,
+  // so an admin grants time here. No Connect table has payment fields.
+  pridePlusUntil DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   deletedAt     DateTime?
@@ -113,6 +116,12 @@ model User {
   roomMessages     Message[]        @relation("MessageAuthor")
   ageChecks        AgeCheck[]
   pushSubscriptions PushSubscription[]
+  connectProfile   ConnectProfile?
+  connectInterestsSent     ConnectInterest[] @relation("ConnectInterestFrom")
+  connectInterestsReceived ConnectInterest[] @relation("ConnectInterestTo")
+  connectMatchesA  ConnectMatch[] @relation("ConnectMatchA")
+  connectMatchesB  ConnectMatch[] @relation("ConnectMatchB")
+  connectMessages  ConnectMessage[] @relation("ConnectMessageSender")
 
   @@index([homeCountry])
 }
@@ -683,6 +692,107 @@ model CareResource {
   updatedAt      DateTime @updatedAt
 
   @@index([status, sortOrder])
+}
+
+// ---------------------------------------------------------------------------
+// Pride Connect: verified-adult dating. Off unless CONNECT_ENABLED=1.
+// Rules that hold in the schema:
+// - No table here stores payment data, coordinates, distance, age/date of birth
+//   or a "last active" value.
+// - A profile shows only while the owner has passed the age check, has an open
+//   `dating` consent, has active Pride+ time, and turned visibility on.
+// - A chat opens only from a ConnectMatch, which is created when two
+//   ConnectInterest rows point at each other. There is no open DM path.
+// ---------------------------------------------------------------------------
+
+model ConnectProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  displayName       String
+  bio               String?
+  // One value from CONNECT_AREAS. Never coordinates.
+  area              String
+  // Fixed list, up to 6 values from CONNECT_TAGS.
+  tags              String[]  @default([])
+  // Optional. One value from CONNECT_RELATIONSHIP_STYLES or null.
+  relationshipStyle String?
+  prompt1           String?
+  prompt2           String?
+  isVisible         Boolean   @default(false)
+  // Set by an admin. A hidden profile cannot be made visible by the user.
+  hiddenByAdmin     Boolean   @default(false)
+  closedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photos ConnectPhoto[]
+
+  @@index([isVisible, area])
+}
+
+// Dating photos live on the private volume (CONNECT_MEDIA_DIR), never in
+// public/. They are served only through an authorised route with no-store.
+model ConnectPhoto {
+  id        String   @id @default(cuid())
+  profileId String
+  sortOrder Int      @default(0)
+  path      String
+  mime      String
+  size      Int
+  createdAt DateTime @default(now())
+
+  profile ConnectProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, sortOrder])
+}
+
+// A one-way "interested" tap. The target never sees it unless they tap back.
+model ConnectInterest {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  createdAt  DateTime @default(now())
+
+  from User @relation("ConnectInterestFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to   User @relation("ConnectInterestTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId])
+}
+
+// userAId is always the lower user id, so a pair has one row in one order.
+model ConnectMatch {
+  id             String    @id @default(cuid())
+  userAId        String
+  userBId        String
+  createdAt      DateTime  @default(now())
+  closedAt       DateTime?
+  closedByUserId String?
+
+  userA    User             @relation("ConnectMatchA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User             @relation("ConnectMatchB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages ConnectMessage[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+}
+
+// Text only, and only inside a match. Soft delete keeps the row for moderators.
+model ConnectMessage {
+  id          String    @id @default(cuid())
+  matchId     String
+  senderId    String
+  body        String
+  createdAt   DateTime  @default(now())
+  removedAt   DateTime?
+  removedById String?
+
+  match  ConnectMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender User         @relation("ConnectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([senderId, createdAt])
 }
 
 // The 14-day Pride Pass must never charge the user automatically.
