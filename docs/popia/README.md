@@ -94,5 +94,5 @@ document that still contains a bracket.
   deleted after the decision.
 - Attendance counts are totals only. The app never shows who is going to an
   event.
-- No direct messages in the pilot.
+- No direct messages in the pilot, except matched text-only chats inside Pride Connect when it is switched on (separate `dating` consent, verified adults only).
 - Sample data is labelled as sample data.
