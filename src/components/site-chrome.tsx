@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connectEnabled } from "@/lib/connect";
 import { POLICIES, policyPublished } from "@/lib/policy";
 
 /** Shared header for every page, styled like the front page. */
@@ -18,6 +19,7 @@ export function SiteHeader() {
           <Link href="/directory">Directory</Link>
           <Link href="/events">Events</Link>
           <Link href="/rooms">Rooms</Link>
+          {connectEnabled() ? <Link href="/connect">Connect</Link> : null}
           <Link href="/guides">Guides</Link>
           <Link href="/care">Care</Link>
           <Link href="/sos">SOS</Link>
@@ -30,6 +32,7 @@ export function SiteHeader() {
         <Link href="/directory">Directory</Link>
         <Link href="/events">Events</Link>
         <Link href="/rooms">Rooms</Link>
+        {connectEnabled() ? <Link href="/connect">Connect</Link> : null}
         <Link href="/guides">Guides</Link>
         <Link href="/care">Care</Link>
         <Link href="/sos">SOS</Link>
